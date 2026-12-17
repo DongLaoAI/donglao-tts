@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv venv --python ${{ matrix.python-version }} && uv pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: uv venv --python ${{ matrix.python-version }} && uv pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
       - run: uv run --no-sync ruff check src tests scripts
       - run: uv run --no-sync pytest -q
   light-install:   # the ONNX / phoneme path must work without PyTorch
