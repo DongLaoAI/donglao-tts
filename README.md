@@ -10,6 +10,13 @@
 Mã nguồn mở tổng hợp tiếng nói **zero-shot tiếng Việt và tiếng Anh, hỗ trợ nói lẫn hai thứ tiếng**
 ("Xin chào, let's start the meeting at nine"). Chỉ cần một đoạn giọng mẫu ~5 giây và văn bản.
 
+> **Nhanh và nhẹ ngay trên CPU, không cần GPU.** Mô hình student chỉ có **28,6M tham số**. Bản ONNX và GGUF (không dùng PyTorch) cho
+> **tiếng đầu tiên sau chưa đến 50 ms** khi streaming, tạo giọng nói **nhanh gấp khoảng 15–25 lần thời gian thực** trên CPU 4 luồng
+> (1 phút âm thanh trong khoảng 2,5–4 giây) và chỉ dùng **87–178 MiB RAM (GGUF)** hoặc khoảng **430 MiB (ONNX)**. Bản GGUF q8_0 nặng 60 MiB.
+>
+> <sub>Đo trên AMD Threadripper 9960X, 4 luồng, câu dài 4–5 giây, RAM là bộ nhớ tiến trình khi đọc một câu; máy đang bận có thể chậm hơn khoảng 20%. "Tiếng đầu tiên" đo với ONNX qua `stream`
+> và GGUF qua API C / `dtts_cli` (wrapper Python của GGUF hiện trả cả câu một lần). Bảng đầy đủ: [Định dạng và tốc độ](#định-dạng).</sub>
+
 [![CI](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/donglaotts?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![Python](https://img.shields.io/pypi/pyversions/donglaotts?logo=python&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![GitHub](https://img.shields.io/badge/GitHub-donglao--tts-181717?logo=github&logoColor=white)](https://github.com/DongLaoAI/donglao-tts)
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DongLaoAI/donglao-tts/blob/main/examples/quickstart.ipynb) [![Hugging Face PyTorch](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-PyTorch-orange)](https://huggingface.co/DongLao/DongLao-TTS-v1) [![Hugging Face ONNX](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-ONNX-blue)](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) [![Hugging Face GGUF%20f16](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20f16-brightgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) [![Hugging Face GGUF%20q8__0](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20q8__0-yellowgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf)

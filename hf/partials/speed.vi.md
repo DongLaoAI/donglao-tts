@@ -1,6 +1,6 @@
 ## Tốc độ
 
-Đo trên CPU AMD Threadripper 9960X (4 luồng) và GPU NVIDIA RTX 5090, với câu đọc dài khoảng 4,4 giây; sai số khoảng ±15%. Máy của bạn có thể nhanh hơn hoặc chậm hơn.
+Đo trên CPU AMD Threadripper 9960X (4 luồng) và GPU NVIDIA RTX 5090, với câu đọc dài khoảng 4,4 giây; đo khi máy yên tĩnh, sai số khoảng ±15%; máy đang bận có thể chậm hơn khoảng 20%. Máy của bạn có thể nhanh hơn hoặc chậm hơn.
 **Nhanh gấp N lần thời gian thực** nghĩa là tạo 1 phút giọng nói chỉ mất 60/N giây (N = 20 thì mất 3 s). **Tiếng đầu tiên** là thời gian chờ trước khi nghe được âm thanh đầu tiên khi bật streaming.
 RTF = 1 / N (thời gian xử lý chia thời lượng âm thanh; càng nhỏ càng nhanh).
 

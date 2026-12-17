@@ -1,6 +1,6 @@
 ## Speed
 
-Measured on an AMD Threadripper 9960X CPU (4 threads) and an NVIDIA RTX 5090 GPU, reading sentences of about 4.4 s; about ±15% noise. Your machine may be faster or slower.
+Measured on an AMD Threadripper 9960X CPU (4 threads) and an NVIDIA RTX 5090 GPU, reading sentences of about 4.4 s; measured on a quiet machine, about ±15% noise; a busy machine can be about 20% slower. Your machine may be faster or slower.
 **N times faster than real time** means one minute of speech takes only 60/N seconds to generate (N = 20: 3 s). **First sound** is the wait before you hear the first audio when streaming.
 RTF = 1 / N (processing time divided by audio time; lower is faster).
 
