@@ -2,6 +2,14 @@
 // DongLao-TTS web UI. Talks to the local server only: /api/info, /api/presets, /api/voices, /api/tts, /api/phonemize, /api/system.
 const I = {
   vi: {
+    online: "Đã kết nối", offline: "Mất kết nối", checking: "Đang kết nối…", unknown: "Chưa rõ thiết bị",
+    not_downloaded: "Lần đầu tạo giọng sẽ tải mô hình về máy chủ.",
+    unloaded: "Lần đầu tạo giọng sẽ nạp mô hình vào bộ nhớ.",
+    preparing: "Đang chuẩn bị mô hình…", downloading: "Đang tải mô hình về máy chủ…",
+    loading: "Đang nạp mô hình vào bộ nhớ…", readyModel: "Mô hình sẵn sàng",
+    error: "Không nạp được mô hình. Bấm tạo giọng để thử lại.",
+    generating: "Đang tạo giọng nói…", unavailable: "Không lấy được trạng thái mô hình.",
+    planned: "Thiết bị dự kiến",
     speakPh: "Đọc phoneme", done: "Xong", preview: "Nghe thử", theme: "Đổi giao diện", play: "Phát / Tạm dừng", mute: "Bật / Tắt tiếng", actions: "Thao tác khác", chars: "ký tự", local: "Máy cục bộ", nav_tts: "Tạo giọng nói", nav_clone: "Nhân bản giọng", nav_manage: "Quản lý giọng", nav_history: "Lịch sử", nav_settings: "Cấu hình",
     sub: "Chuyển văn bản tiếng Việt và tiếng Anh thành giọng nói tự nhiên, chạy trên máy của bạn", key: "API key",
     t_text: "Văn bản", open: "Mở tệp", paste: "Dán", clear: "Xoá", examples: "Ví dụ",
@@ -15,7 +23,7 @@ const I = {
     language: "Ngôn ngữ", lang_auto: "Tự động", lang_vi: "Tiếng Việt", lang_en: "English",
     gender: "Giới tính", region: "Vùng miền", age: "Độ tuổi", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
     r_: "Chưa gán", r_bac: "Miền Bắc", r_nam: "Miền Nam",
-    adv: "Tuỳ chọn nâng cao", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
+    adv: "Tuỳ chọn nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
     fxnote: "Tốc độ, cao độ và âm lượng được xử lý trên âm thanh sau khi mô hình tạo xong; thay đổi lớn sẽ nghe kém tự nhiên.",
     temp: "Nhiệt độ", maxs: "Tối đa (giây)", showph: "Xem phoneme",
     phhint: "Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên chuỗi phoneme”.", usephon: "Đọc nguyên chuỗi phoneme này thay cho văn bản",
@@ -31,12 +39,20 @@ const I = {
     manage_sub: "Giọng đã lưu, giọng mặc định và nhãn vùng miền của giọng có sẵn.", my_voices: "Giọng đã lưu (clone)", tab_presets: "Giọng có sẵn",
     region_hint: "Nghe rồi gán vùng miền; nhãn được lưu trên máy chủ này.",
     novoice: "Chưa có giọng nào được lưu. Dùng “Clone giọng” để tải lên hoặc ghi âm 3–10 giây, rồi lưu lại.",
-    hist_sub: "Âm thanh chỉ nghe lại được trong phiên này; văn bản được giữ lại để tạo lại.", clearhist: "Xoá lịch sử", nohist: "Chưa có lần tạo nào.", regen: "Dùng văn bản", noaudio: "chỉ còn văn bản",
+    hist_sub: "Mỗi lần tạo được lưu trên máy chủ (cả âm thanh), nghe lại hoặc tải về bất cứ lúc nào.", clearhist: "Xoá lịch sử", nohist: "Chưa có lần tạo nào.", regen: "Dùng văn bản", noaudio: "chỉ còn văn bản",
     set_sub: "Lưu trong trình duyệt này.", keyhint: "Chỉ cần khi server chạy với --api-key.", defvoice: "Giọng mặc định", savesettings: "Lưu cấu hình", ready: "Đã lưu cấu hình",
     sysinfo: "Thông tin hệ thống", s_status: "Trạng thái", s_run: "Đang chạy", s_busy: "Đang tạo", s_model: "Mô hình đã nạp", s_device: "Thiết bị",
     s_vram: "Bộ nhớ GPU", s_cpu: "CPU", s_ram: "RAM", s_notloaded: "chưa nạp (nạp ở lần tạo đầu)", s_version: "Phiên bản", s_max: "Giới hạn ký tự", s_auth: "API key", yes: "Bật", no: "Tắt",
   },
   en: {
+    online: "Connected", offline: "Disconnected", checking: "Connecting…", unknown: "Device unknown",
+    not_downloaded: "The server will download the model on first use.",
+    unloaded: "The model will load into memory on first use.",
+    preparing: "Preparing model…", downloading: "Downloading model to server…",
+    loading: "Loading model into memory…", readyModel: "Model ready",
+    error: "Model failed to load. Generate again to retry.",
+    generating: "Generating speech…", unavailable: "Model status unavailable.",
+    planned: "Expected device",
     speakPh: "Speak phonemes", done: "Done", preview: "Preview", theme: "Toggle theme", play: "Play / Pause", mute: "Mute / Unmute", actions: "More actions", chars: "characters", local: "Local server", nav_tts: "Text to Speech", nav_clone: "Voice cloning", nav_manage: "Manage voices", nav_history: "History", nav_settings: "Settings",
     sub: "Natural Vietnamese and English speech, running on your own machine", key: "API key",
     t_text: "Text", open: "Open file", paste: "Paste", clear: "Clear", examples: "Examples",
@@ -50,7 +66,7 @@ const I = {
     language: "Language", lang_auto: "Auto", lang_vi: "Vietnamese", lang_en: "English",
     gender: "Gender", region: "Region", age: "Age", model: "Model", all: "All", female: "Female", male: "Male",
     r_: "Not set", r_bac: "Northern", r_nam: "Southern",
-    adv: "Advanced options", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
+    adv: "Advanced options", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
     fxnote: "Speed, pitch and volume are applied to the audio after the model has generated it; large changes sound less natural.",
     temp: "Temperature", maxs: "Max seconds", showph: "Show phonemes",
     phhint: "If a word is read wrongly: show the phonemes, edit them, then switch on “Speak these phonemes”.", usephon: "Speak these phonemes as they are, instead of the text",
@@ -66,7 +82,7 @@ const I = {
     manage_sub: "Saved voices, the default voice and the region labels of the built-in voices.", my_voices: "Saved (cloned) voices", tab_presets: "Built-in voices",
     region_hint: "Listen, then set the region; labels are stored on this server.",
     novoice: "No saved voices yet. In Text to Speech, upload or record 3–10 s, then save it.",
-    hist_sub: "Audio can only be replayed during this session; the text is kept so you can regenerate.", clearhist: "Clear history", nohist: "Nothing generated yet.", regen: "Use text", noaudio: "text only",
+    hist_sub: "Every generation is kept on the server (audio included): replay or download it any time.", clearhist: "Clear history", nohist: "Nothing generated yet.", regen: "Use text", noaudio: "text only",
     set_sub: "Stored in this browser.", keyhint: "Only needed when the server runs with --api-key.", defvoice: "Default voice", savesettings: "Save settings", ready: "Settings saved",
     sysinfo: "System", s_status: "Status", s_run: "Running", s_busy: "Generating", s_model: "Loaded models", s_device: "Device",
     s_vram: "GPU memory", s_cpu: "CPU", s_ram: "RAM", s_notloaded: "not loaded (loads on first use)", s_version: "Version", s_max: "Character limit", s_auth: "API key", yes: "On", no: "Off",
@@ -88,7 +104,7 @@ const t = k => I[lang][k] ?? k;
 
 let info = null, presets = [], saved = [], mode = "library", ptab = "all", pending = null, busy = false, lastSys = null, current = null;
 let sel = store.get("sel", null), favs = store.get("favs", []), recentV = store.get("recentv", []), defVoice = store.get("defvoice", null);
-let history = store.get("hist", []).map(h => ({ ...h, url: null }));
+let history = store.get("hist", []).map(h => ({ ...h, url: null }));  // replaced by the server's saved outputs when it keeps them
 
 // ---------------------------------------------------------------- theme, language, fullscreen
 function setTheme(th) { document.documentElement.dataset.theme = th; store.set("theme", th); }
@@ -112,12 +128,13 @@ function applyLang() {
   for (const s of [$("#lang"), $("#setlang")]) [...s.options].forEach(o => o.textContent = t("lang_" + o.value));
   $("#rectxt").textContent = recorder ? t("stop") : t("rec");
   fillExamples(); fillFilters(); if (info) fillVariants();
-  renderVoices(); renderPicked(); renderResultMeta(); renderView();
+  renderVoices(); renderPicked(); renderResultMeta(); renderView(); renderRuntime();
 }
 $$(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; store.set("ui_lang", lang); applyLang(); });
 
 // ---------------------------------------------------------------- views
 let view = "tts";
+let activeModel = null, startedAt = 0, elapsedTimer, pollTimer, pollId = 0, disconnected = false;
 function showView(v) {
   if (view !== v) {
     if (recorder?.state === "recording") recorder.stop();
@@ -228,14 +245,14 @@ function fillVariants() {
   }
   syncDefaults();
 }
-function syncDefaults() { const m = info?.models[$("#variant").value]; if (m) { $("#temp").placeholder = m.temperature; $("#cfg").placeholder = m.cfg ?? "—"; } }
+function syncDefaults() { renderRuntime(); const m = info?.models[$("#variant").value]; if (m) { $("#temp").placeholder = m.temperature; $("#cfg").placeholder = m.cfg ?? "—"; } }
 $("#variant").onchange = () => { syncDefaults(); store.set("variant", $("#variant").value); };
 $("#lang").onchange = () => { resetPhonemes(); store.set("lang", $("#lang").value); };
 $("#fmt").onchange = () => store.set("fmt", $("#fmt").value);
-const SL = { speed: v => (+v).toFixed(2) + "×", pitch: v => (+v > 0 ? "+" : "") + (+v).toFixed(1) + " st", volume: v => v + "%" };
+const SL = { speed: v => (+v).toFixed(2) + "×", pitch: v => (+v > 0 ? "+" : "") + (+v).toFixed(1) + " st", volume: v => v + "%", pauses: v => v + " ms", pausep: v => v + " ms" };
 for (const id of Object.keys(SL)) {
   const r = $("#" + id), upd = () => { $("#" + id + "v").textContent = SL[id](r.value); r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%"); };
-  r.oninput = upd; r.ondblclick = () => { r.value = id === "volume" ? 100 : id === "speed" ? 1 : 0; upd(); }; upd();
+  r.oninput = upd; r.ondblclick = () => { r.value = r.dataset.def ?? (id === "volume" ? 100 : id === "speed" ? 1 : 0); upd(); }; upd();
 }
 
 // ---------------------------------------------------------------- mode (library / upload / mic)
@@ -416,7 +433,7 @@ $("#showph").onclick = async () => {
 // ---------------------------------------------------------------- generate
 const guessLang = s => /[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/i.test(s) ? "VI" : "EN";
 async function generate(opts = {}) {
-  if (busy) return;
+  if (busy || !info || !$("#variant").value) return;
   const usePh = $("#usephon").checked && $("#phon").value.trim() && !$("#phbox").classList.contains("hidden");
   const body = usePh ? $("#phon").value : text.value;
   if (!body.trim()) { text.focus(); return status(t("needtext"), true); }
@@ -434,20 +451,43 @@ async function generate(opts = {}) {
     if (!pending) return status(t("needclip"), true);
     fd.append("reference", pending.blob, "ref.wav"); voiceName = pending.name;
   }
-  fd.append("speed", $("#speed").value); fd.append("pitch", $("#pitch").value); fd.append("volume", String($("#volume").value / 100));
+  fd.append("pause_sentence_ms", $("#pauses").value); fd.append("pause_paragraph_ms", $("#pausep").value); fd.append("speed", $("#speed").value); fd.append("pitch", $("#pitch").value); fd.append("volume", String($("#volume").value / 100));
   for (const [id, k] of [["temp", "temperature"], ["cfg", "cfg"], ["seed", "seed"], ["maxs", "max_seconds"]]) if ($("#" + id).value !== "" && !(opts.newSeed && id === "seed")) fd.append(k, $("#" + id).value);
-  busy = true; $("#go").disabled = true; $("#go").classList.add("busy"); $("#gotxt").textContent = t("working"); status(""); renderSystem();
-  const t0 = performance.now();
+  busy = true;
+  activeModel = fd.get("variant");
+  const t0 = startedAt = performance.now();
+  $("#go").disabled = true;
+  $("#go").classList.add("busy");
+  $("#go").setAttribute("aria-busy", "true");
+  $("#gotxt").textContent = t("working");
+  status("");
+  renderSystem();
+  updateElapsed();
+  elapsedTimer = setInterval(updateElapsed, 1000);
+  schedulePoll(200);
   try {
     const r = await api("/api/tts", { method: "POST", body: fd });
     const blob = await r.blob(), secs = parseFloat(r.headers.get("X-Audio-Seconds")), took = (performance.now() - t0) / 1000, noeos = r.headers.get("X-EOS-Fired") === "false";
+    if (lastSys?.models?.[activeModel]) lastSys.models[activeModel].state = "ready";
     if (noeos) status(t("noeos"), true);
     if (voiceKey) { recentV = [voiceKey, ...recentV.filter(k => k !== voiceKey)].slice(0, 12); store.set("recentv", recentV); }
-    const item = { id: Date.now(), text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
-    history.unshift(item); store.set("hist", history.slice(0, 50).map(({ url, ...h }) => h));
+    const sid = r.headers.get("X-Output-Id");
+    const item = { id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
+    history.unshift(item); if (!sid) store.set("hist", history.slice(0, 50).map(({ url, ...h }) => h));
     await showResult(item, blob); if (ptab === "recent") renderVoices();
   } catch (e) { status(e.message, true); }
-  finally { busy = false; $("#go").disabled = false; $("#go").classList.remove("busy"); syncPhonemes(); renderSystem(); }
+  finally {
+    busy = false;
+    activeModel = null;
+    clearInterval(elapsedTimer);
+    $("#elapsed").textContent = "";
+    $("#go").disabled = false;
+    $("#go").classList.remove("busy");
+    $("#go").removeAttribute("aria-busy");
+    syncPhonemes();
+    renderSystem();
+    pollSystem();
+  }
 }
 $("#go").onclick = () => generate();
 text.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") generate(); });
@@ -533,21 +573,37 @@ for (const player of players) {
     for (const other of players) if (player !== other) other.pause();
   });
 }
+async function loadHistory() {
+  if (!info?.outputs) return;
+  try {
+    const j = await (await api("/api/outputs?limit=200")).json();
+    history = j.items.map(o => ({ id: o.id, server: true, text: o.text, voice: o.voice, secs: o.seconds, took: o.took, model: o.model, lang: guessLang(o.text), ext: o.ext, url: null }));
+    renderHistory();
+  } catch (e) { status(e.message, true); }
+}
+async function histUrl(h) {
+  if (!h.url) h.url = URL.createObjectURL(await (await api(`/api/outputs/${h.id}/audio`)).blob());
+  return h.url;
+}
 function renderHistory() {
   if (view !== "history") return;
   const box = $("#histlist"); box.innerHTML = history.length ? "" : `<div class="empty">${t("nohist")}</div>`;
   for (const h of history) {
     const d = document.createElement("div"); d.className = "it";
-    const pl = document.createElement("button"); pl.className = "pl"; pl.title = t("play"); pl.innerHTML = svg(hpId === h.id ? "pause" : "play"); pl.disabled = !h.url;
-    pl.onclick = () => { if (hpId === h.id) return hp.pause(); hp.src = h.url; hp.play(); hpId = h.id; renderHistory(); }; d.append(pl);
+    const pl = document.createElement("button"); pl.className = "pl"; pl.title = t("play"); pl.innerHTML = svg(hpId === h.id ? "pause" : "play"); pl.disabled = !h.url && !h.server;
+    pl.onclick = async () => { if (hpId === h.id) return hp.pause(); try { hp.src = await histUrl(h); } catch (e) { return status(e.message, true); } hp.play(); hpId = h.id; renderHistory(); }; d.append(pl);
     d.insertAdjacentHTML("beforeend", `<div class="tx"><p><span class="chip ${h.lang === "EN" ? "en" : ""}">${h.lang}</span></p><span class="hint"></span></div>`);
-    d.querySelector("p").append(h.text); d.querySelector(".hint").textContent = `${h.voice} · ${(info?.models[h.model]?.label || t(h.model)).split(" — ")[0]} · ${h.secs.toFixed(1)}s` + (h.url ? "" : " · " + t("noaudio"));
-    if (h.url) { const a = document.createElement("a"); a.className = "btn sm"; a.title = t("download"); a.href = h.url; a.download = `donglaotts-${h.id}.${h.ext}`; a.innerHTML = svg("down"); d.append(a); }
+    d.querySelector("p").append(h.text); d.querySelector(".hint").textContent = `${h.voice} · ${(info?.models[h.model]?.label || t(h.model)).split(" — ")[0]} · ${h.secs.toFixed(1)}s` + (h.url || h.server ? "" : " · " + t("noaudio"));
+    if (h.url || h.server) { const a = document.createElement("a"); a.className = "btn sm"; a.title = t("download"); a.href = h.url || "#"; a.download = `donglaotts-${h.id}.${h.ext}`; a.innerHTML = svg("down"); if (!h.url) a.onclick = async e => { e.preventDefault(); a.href = await histUrl(h); a.onclick = null; a.click(); }; d.append(a); }
     rowButtons(d, [["regen", () => { text.value = h.text; text.oninput(); showView("tts"); text.focus(); }]]);
+    if (h.server) rowButtons(d, [["delhist", async () => { try { await api(`/api/outputs/${h.id}`, { method: "DELETE" }); } catch (e) { return status(e.message, true); } if (hpId === h.id) hp.pause(); history = history.filter(x => x !== h); renderHistory(); }]]);
     box.append(d);
   }
 }
-$("#clearhist").onclick = () => { hp.pause(); history = []; store.set("hist", []); renderHistory(); };
+$("#clearhist").onclick = async () => {
+  if (info?.outputs) { if (!confirm(t("confirmclear"))) return; try { await api("/api/outputs", { method: "DELETE" }); } catch (e) { return status(e.message, true); } }
+  hp.pause(); history = []; store.set("hist", []); renderHistory();
+};
 
 // ---------------------------------------------------------------- settings + system
 function renderSettings() {
@@ -569,20 +625,89 @@ $("#key").placeholder = "API key";
 $("#key").onchange = () => { store.set("key", $("#key").value); location.reload(); };
 const GB = b => (b / 2 ** 30).toFixed(1);
 const bar = f => `<div class="bar"><i style="width:${Math.max(2, Math.min(100, f * 100))}%"></i></div>`;
+function deviceLabel(device) {
+  if (!device) return "—";
+  const [kind, index] = device.split(":");
+  if (kind === "cpu") return "CPU";
+  if (["cuda", "mps", "xpu", "hip"].includes(kind))
+    return "GPU · " + kind.toUpperCase() + (index ? " " + index : "");
+  return device.toUpperCase();
+}
+
+function updateElapsed() {
+  $("#elapsed").textContent = fmtT((performance.now() - startedAt) / 1000);
+}
+
+function renderRuntime() {
+  const key = activeModel || $("#variant").value;
+  const model = lastSys?.models?.[key];
+  const ready = model?.state === "ready" || lastSys?.loaded?.includes(key);
+  let phase = model?.state || (lastSys ? "unavailable" : "checking");
+  if (disconnected) phase = "unavailable";
+  else if (ready) phase = busy ? "generating" : "readyModel";
+  else if (busy && ["unloaded", "not_downloaded"].includes(phase)) phase = "preparing";
+
+  const device = disconnected ? null : model?.device;
+  const label = deviceLabel(device);
+  const hardware = $("#hardware");
+  hardware.textContent = label;
+  const detail = device?.startsWith("cuda") ? lastSys?.gpu?.name : "";
+  hardware.parentElement.title = device
+    ? [t(ready ? "s_device" : "planned"), label, detail].filter(Boolean).join(" · ")
+    : t("unknown");
+  $("#runtime").dataset.phase = phase;
+  $("#runtime").classList.toggle("pending", ["preparing", "loading", "downloading", "generating"].includes(phase));
+  const modelName = info?.models[key]?.label || key;
+  const message = (modelName ? modelName + " · " : "") + t(phase);
+  if ($("#phaseText").textContent !== message) $("#phaseText").textContent = message;
+  $("#connection").textContent = t(disconnected ? "offline" : lastSys ? "online" : "checking");
+  $("#dot").classList.toggle("off", disconnected);
+}
+
 function renderSystem() {
+  renderRuntime();
   if (view !== "settings") return;
-  const s = lastSys, rows = [[t("s_status"), `<span class="pill ${busy ? "busy" : ""}">${busy ? t("s_busy") : t("s_run")}</span>`]];
+  const s = lastSys;
+  const connection = disconnected ? "offline" : !s ? "checking" : busy ? "s_busy" : "s_run";
+  const rows = [[t("s_status"), `<span class="pill ${busy || disconnected ? "busy" : ""}">${t(connection)}</span>`]];
   if (info) rows.push([t("s_version"), "v" + info.version], [t("s_max"), info.max_chars.toLocaleString()], [t("s_auth"), info.auth ? t("yes") : t("no")]);
   if (s) {
     rows.push([t("s_model"), s.loaded.length ? s.loaded.map(v => t(v).split(" — ")[0]).join(", ") : t("s_notloaded")]);
-    rows.push([t("s_device"), s.gpu ? `GPU · ${s.gpu.name}` : "CPU"]);
-    if (s.gpu) rows.push([t("s_vram"), `${bar(s.gpu.used / s.gpu.total)}<span class="hint">${GB(s.gpu.used)} / ${GB(s.gpu.total)} GB</span>`]);
+    const selected = s.models?.[$("#setvariant").value];
+    const device = selected?.device;
+    rows.push([t(selected?.state === "ready" ? "s_device" : "planned"),
+      deviceLabel(device) + (device?.startsWith("cuda") && s.gpu ? " · " + s.gpu.name : "")]);
+    if (device?.startsWith("cuda") && s.gpu) rows.push([t("s_vram"), `${bar(s.gpu.used / s.gpu.total)}<span class="hint">${GB(s.gpu.used)} / ${GB(s.gpu.total)} GB</span>`]);
     if (s.cpu_load_pct != null) rows.push([t("s_cpu"), `${bar(s.cpu_load_pct / 100)}<span class="hint">${s.cpu_load_pct}%</span>`]);
     if (s.ram) rows.push([t("s_ram"), `${bar(s.ram.used / s.ram.total)}<span class="hint">${GB(s.ram.used)} / ${GB(s.ram.total)} GB</span>`]);
   }
   $("#syskv").innerHTML = rows.map(([k, v]) => `<b>${k}</b><div>${v}</div>`).join("");
 }
-async function pollSystem() { try { lastSys = await (await api("/api/system")).json(); $("#dot").classList.remove("off"); } catch { $("#dot").classList.add("off"); } renderSystem(); }
+$("#setvariant").onchange = renderSystem;
+function schedulePoll(delay) {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(pollSystem, delay);
+}
+async function pollSystem() {
+  clearTimeout(pollTimer);
+  const id = ++pollId;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const data = await (await api("/api/system", { signal: controller.signal })).json();
+    if (id !== pollId) return;
+    lastSys = data;
+    disconnected = false;
+  } catch {
+    if (id !== pollId) return;
+    disconnected = true;
+    lastSys = null;
+  } finally {
+    clearTimeout(timeout);
+  }
+  renderSystem();
+  schedulePoll(busy && !disconnected ? 650 : 5000);
+}
 
 // ---------------------------------------------------------------- start
 (async () => {
@@ -593,7 +718,10 @@ async function pollSystem() { try { lastSys = await (await api("/api/system")).j
     const r = await fetch("/api/info", { headers: hdr() });
     if (r.status === 401) { $("#authbox").classList.remove("hidden"); $("#key").value = store.get("key", ""); throw new Error("API key"); }
     info = await r.json(); $("#authbox").classList.toggle("hidden", !info.auth); $("#key").value = store.get("key", "");
-    fillVariants(); count(); await refreshVoices();
-    await pollSystem(); setInterval(pollSystem, 5000);
-  } catch (e) { status(e.message, true); $("#dot").classList.add("off"); }
+    fillVariants(); count();
+    for (const [id, k] of [["pauses", "sentence"], ["pausep", "paragraph"]]) { const r = $("#" + id); r.dataset.def = info.pauses_ms[k]; r.max = info.max_pause_ms > 3000 ? 3000 : info.max_pause_ms; r.value = info.pauses_ms[k]; r.oninput(); }
+    pollSystem(); loadHistory();
+    await refreshVoices();
+    $("#go").disabled = !$("#variant").value;
+  } catch (e) { status(e.message, true); disconnected = true; renderRuntime(); }
 })();

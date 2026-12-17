@@ -24,13 +24,13 @@ base_model_relation: quantized
 **1. Build the C++ runtime once** (needs cmake and a C++17 compiler):
 ```bash
 git clone https://github.com/DongLaoAI/donglao-tts && cd donglao-tts/cpp && tools/build.sh native && cd ../..
-pip install "donglaotts[onnx]" huggingface_hub soundfile        # no PyTorch
+pip install "donglaotts[onnx]"        # no PyTorch
 ```
 **2. Run** (copy this as is; it downloads only this GGUF model and speaks with a built-in voice):
 ```python
 import sys
 import soundfile as sf
-from huggingface_hub import snapshot_download
+from donglaotts.hub import snapshot_download
 from donglaotts.voices import load_preset
 
 sys.path.insert(0, "donglao-tts/cpp/tools")

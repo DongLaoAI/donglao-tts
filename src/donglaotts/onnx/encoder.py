@@ -15,7 +15,6 @@ Needs `pip install "donglaotts[onnx]"`.
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +22,7 @@ import onnxruntime as ort
 import soundfile as sf
 
 from donglaotts.prompt import trim_prompt
+from donglaotts.resample import resample
 
 FILES = ["config.json", "encoder.onnx", "encoder.weights"]
 
@@ -37,10 +37,7 @@ def prepare_reference(
     else:
         w, sr = np.asarray(audio, np.float32).reshape(-1), sample_rate or target_rate
     if sr != target_rate:
-        from scipy.signal import resample_poly
-
-        g = math.gcd(int(sr), target_rate)
-        w = resample_poly(w, target_rate // g, int(sr) // g).astype(np.float32)
+        w = resample(w, int(sr), target_rate)
     w = trim_prompt(w, target_rate, max_sec, frame_size)
     if len(w) < frame_size:
         raise ValueError("reference clip shorter than one frame (80 ms)")
@@ -63,7 +60,7 @@ class VoiceEncoder:
         """A local ONNX folder, or the Hugging Face repo `OWNER/DongLao-TTS-v1-onnx`: only the encoder files are downloaded."""
         path = Path(source)
         if not path.is_dir():
-            from huggingface_hub import snapshot_download
+            from donglaotts._hf import snapshot_download
 
             path = Path(snapshot_download(repo_id=str(source), revision=revision, allow_patterns=FILES))
         return cls(path, **kwargs)

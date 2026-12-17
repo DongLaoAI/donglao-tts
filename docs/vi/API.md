@@ -23,12 +23,27 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | DELETE | `/api/voices/{name}` | xóa giọng đã lưu |
 | POST | `/api/tts` | tổng hợp (các trường form bên dưới) |
 | POST | `/v1/audio/speech` | kiểu OpenAI: JSON `{model, input, voice, response_format, speed, seed}` |
+| GET | `/api/outputs` | các audio server đã tạo, mới nhất trước (`limit`, `offset`): id, văn bản, giọng, model, thời lượng, cấu hình |
+| GET | `/api/outputs/{id}` · `/api/outputs/{id}/audio` | thông tin một mục · file audio đúng như đã trả về |
+| DELETE | `/api/outputs/{id}` · `/api/outputs` | xóa một mục · xóa tất cả |
 
 Các trường form của `/api/tts`: `text` (bắt buộc); `voice` (tên giọng đã lưu) **hoặc** `reference` (tải lên đoạn giọng mẫu, chỉ dùng cho yêu cầu này);
 `variant` (`student`|`teacher`), `temperature` (0,05–1,5), `cfg` (1–4), `seed`, `eos_threshold`, `max_seconds` (1–30),
 `format` (`wav`|`flac`), `lang` (`auto`|`vi`|`en`, ngôn ngữ cho bước chuyển phoneme; `auto` = tiếng Việt nếu văn bản có chữ tiếng Việt),
 `speed` (0,5–2,0), `pitch` (−12…12 bán cung), `volume` (0–2, có giới hạn đỉnh). Tốc độ, cao độ, âm lượng được xử lý trên âm thanh sau khi tạo
-(WSOLA kéo giãn thời gian + resample, chỉ numpy); bản thân mô hình không điều khiển được các đại lượng này, nên thay đổi lớn sẽ nghe kém tự nhiên. Header phản hồi: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`.
+(WSOLA kéo giãn thời gian + resample, chỉ numpy); bản thân mô hình không điều khiển được các đại lượng này, nên thay đổi lớn sẽ nghe kém tự nhiên. Header phản hồi: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`, `X-Output-Id` (id của audio đã được lưu, xem bên dưới).
+
+**Khoảng nghỉ trong văn bản dài.** Văn bản dài được đọc từng câu và giữa các câu có khoảng lặng theo dấu kết thúc câu:
+`pause_sentence_ms` (sau `. ! ? …`, mặc định 400), `pause_paragraph_ms` (sau dấu xuống dòng, mặc định 700), `pause_clause_ms` (chỗ cắt
+tại dấu phẩy khi một câu dài hơn giới hạn đoạn, mặc định 220). Mỗi giá trị từ 0 đến 5000 ms; bỏ trống để dùng mặc định, `0` là không nghỉ.
+Giá trị mặc định có trong `GET /api/info` (`pauses_ms`). Python: `tts.synthesize(text, voice, pauses={"sentence": 500, "paragraph": 900})`,
+ONNX `tts.synthesize_long(..., pauses=...)`, CLI `donglaotts say --pause-sentence 500 --pause-paragraph 900`.
+
+**Server lưu gì.** Mỗi audio được tạo đều được ghi vào `--outputs-dir` (mặc định `outputs/`) cùng cấu hình, nên lịch sử còn nguyên sau khi
+khởi động lại và có thể lấy lại file theo id (`GET /api/outputs/{id}/audio`); `--max-outputs` (mặc định 1000) xóa các mục cũ nhất,
+`--outputs-dir ""` là không lưu. Giọng đã lưu nằm trong `--voices-dir` (`voices/`); prompt đã mã hóa của từng giọng được cache ở
+`voices/_latents/` để không phải mã hóa lại ở mỗi yêu cầu (mã hóa lại khi bạn tải giọng đó lên lần nữa). Lịch sử trên giao diện web đọc từ
+các file này nên không mất khi đổi trình duyệt hay máy.
 Giá trị mặc định khi bỏ trống: student temperature 0,5 / cfg 1,0; teacher 0,7 / cfg 2,0.
 Lỗi trả JSON `{"detail": ...}` với mã 400 (đầu vào sai), 401 (key), 413 (tải lên quá lớn), 422 (không hợp lệ).
 

@@ -15,14 +15,14 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-import torchaudio.functional as AF
 
 from donglaotts.audio import fade_in, fade_out
 from donglaotts.codec import DongLaoCodec
 from donglaotts.models.flow_lm import FlowLMModel
 from donglaotts.models.sampling import generate, generate_iter
 from donglaotts.prompt import trim_prompt
-from donglaotts.text import Phonemes, split_text
+from donglaotts.resample import resample
+from donglaotts.text import Phonemes, check_pauses, pause_after, split_chunks
 from donglaotts.utils.config import Config, load_config
 
 logger = logging.getLogger(__name__)
@@ -64,7 +64,7 @@ def resolve_assets(source: str | Path, variant: str, revision: str | None = None
     path = Path(source)
     if path.is_dir():
         return pytorch_dir(path)
-    from huggingface_hub import snapshot_download
+    from donglaotts._hf import snapshot_download
 
     patterns = [f"{variant}/*", "codec/*", "phonemes.json"]
     return Path(snapshot_download(repo_id=str(source), revision=revision, allow_patterns=patterns))
@@ -135,7 +135,7 @@ class DongLaoTTS:
             sr = sample_rate
         wav = wav.to(self.device)
         if sr != self.sample_rate:
-            wav = AF.resample(wav[None], sr, self.sample_rate)[0]
+            wav = torch.from_numpy(resample(wav.cpu().numpy(), sr, self.sample_rate)).to(self.device)
         # end a long clip at a pause (not in the middle of a word) on the codec frame grid, with a short fade-out
         wav = torch.from_numpy(
             trim_prompt(wav.cpu().numpy(), self.sample_rate, MAX_VOICE_PROMPT_SEC, self.codec.frame_size)
@@ -207,11 +207,15 @@ class DongLaoTTS:
         max_seconds: float = 20.0,
         seed: int | None = None,
         fade_out_ms: float = 40.0,
-        pause_ms: float = 150.0,
+        pause_ms: float | None = None,
+        pauses: dict[str, float] | None = None,
         max_chars: int = 180,
     ) -> Synthesis:
         """Text -> speech in the voice of `voice` (from `encode_voice`). Long text is split into sentences
-        (<= max_chars) that are synthesised one by one with the same voice and joined with `pause_ms` of silence.
+        (<= max_chars) that are synthesised one by one with the same voice and joined with silence: by punctuation (default 0.7 s after a
+        line break, 0.4 s after a sentence, 0.22 s after a comma where a long sentence is cut, 0.08 s at a cut on a space;
+        `donglaotts.text.PAUSE_MS`). Change some of them with `pauses={"sentence": 500, "paragraph": 900}` (ms), or give `pause_ms`
+        for the same silence after every chunk (0 = none).
 
         temperature: sampling noise (defaults: student 0.5, teacher 0.7; lower = steadier, higher = more varied, ~1 = risky);
         cfg: classifier-free guidance (student 1.0 = off, it is baked in; teacher 2.0, >= 3 drops words);
@@ -220,13 +224,18 @@ class DongLaoTTS:
         temperature = c.default_temperature if temperature is None else temperature
         cfg = c.default_cfg_coef if cfg is None else cfg
         eos_threshold = c.default_eos_threshold if eos_threshold is None else eos_threshold
-        chunks = [text] if isinstance(text, Phonemes) else (split_text(text, max_chars) or [text])
+        pauses = check_pauses(pauses)
+        chunks = (
+            [(text, "paragraph")]
+            if isinstance(text, Phonemes)
+            else (split_chunks(text, max_chars) or [(text, "paragraph")])
+        )
         pieces: list[torch.Tensor] = []
         all_fired = True
         with self._lock:
             if seed is not None:
                 torch.manual_seed(seed)
-            for i, chunk in enumerate(chunks):
+            for i, (chunk, boundary) in enumerate(chunks):
                 latents, fired = self._synthesize_one(
                     chunk, voice, temperature, cfg, eos_threshold, eos_countdown, max_seconds
                 )
@@ -237,7 +246,7 @@ class DongLaoTTS:
                 wav = fade_out(fade_in(wav, self.sample_rate, 20.0), self.sample_rate, fade_out_ms)
                 pieces.append(wav.cpu())
                 if i < len(chunks) - 1:
-                    pieces.append(torch.zeros(int(pause_ms * self.sample_rate / 1000)))
+                    pieces.append(torch.zeros(int(pause_after(boundary, pause_ms, pauses) * self.sample_rate / 1000)))
         if not pieces:
             raise RuntimeError("the model generated no audio (empty text, or EOS fired immediately)")
         audio = torch.cat(pieces).numpy()
@@ -510,22 +519,29 @@ class DongLaoTTS:
         max_seconds: float = 20.0,
         seed: int | None = None,
         fade_out_ms: float = 40.0,
-        pause_ms: float = 150.0,
+        pause_ms: float | None = None,
+        pauses: dict[str, float] | None = None,
         max_chars: int = 180,
         chunk_frames: int = 4,
         first_frames: int = 1,
     ):
         """`synthesize` with streaming: a generator of float32 audio pieces (numpy, 24 kHz). The first piece comes after `first_frames` frames
-        (80 ms of audio each); the next ones hold `chunk_frames`. Long text is split into sentences like `synthesize` (`pause_ms` of
-        silence between them); a `Phonemes` value is one utterance. The pieces joined equal `synthesize(...).audio` up to float rounding."""
+        (80 ms of audio each); the next ones hold `chunk_frames`. Long text is split into sentences like `synthesize` (silence between them: `pauses` / `pause_ms`, as in `synthesize`); a `Phonemes` value is one utterance. The pieces joined equal `synthesize(...).audio` up to float rounding."""
         c = self.config
         temperature = c.default_temperature if temperature is None else temperature
         cfg = c.default_cfg_coef if cfg is None else cfg
         eos_threshold = c.default_eos_threshold if eos_threshold is None else eos_threshold
-        chunks = [text] if isinstance(text, Phonemes) else (split_text(text, max_chars) or [text])
-        for i, chunk in enumerate(chunks):
-            if i and pause_ms > 0:
-                yield np.zeros(int(pause_ms * self.sample_rate / 1000), np.float32)
+        pauses = check_pauses(pauses)
+        chunks = (
+            [(text, "paragraph")]
+            if isinstance(text, Phonemes)
+            else (split_chunks(text, max_chars) or [(text, "paragraph")])
+        )
+        for i, (chunk, _boundary) in enumerate(chunks):
+            if i and pause_after(chunks[i - 1][1], pause_ms, pauses) > 0:
+                yield np.zeros(
+                    int(pause_after(chunks[i - 1][1], pause_ms, pauses) * self.sample_rate / 1000), np.float32
+                )
             ids = self._encode_text(chunk)
             for _i, piece, _last in self._stream_rows(
                 [ids],

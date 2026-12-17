@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from donglaotts.inference import VARIANTS, Synthesis, pytorch_dir
-from donglaotts.text import Phonemes, split_text
+from donglaotts.text import Phonemes, check_pauses, pause_after, split_chunks
 
 PRECISIONS = ("f16", "q8_0", "f32")
 LABELS = {
@@ -26,7 +26,6 @@ LABELS = {
     "gguf-f32": "student (GGUF f32)",
 }
 ALL_MODELS = (*VARIANTS, "onnx", *(f"gguf-{p}" for p in PRECISIONS))
-PAUSE_MS = 120.0
 
 
 def onnx_dir(release: str | Path) -> Path | None:
@@ -84,16 +83,20 @@ def available(release: str | Path, remote: str | None = None) -> list[str]:
     return out
 
 
+def needs_download(release: Path, remote: str | None, model_id: str) -> bool:
+    """Use the same cache check for the UI and the on-demand loader."""
+    if not remote:
+        return False
+    if model_id in VARIANTS:
+        return not (pytorch_dir(release) / model_id / "config.yaml").exists()
+    if model_id == "onnx":
+        return onnx_dir(release) is None
+    return gguf_file(release, model_id[5:]) is None
+
+
 def fetch(release: Path, remote: str | None, model_id: str) -> None:
     """Download what `model_id` needs from its own repo (and nothing else) unless it is already there."""
-    if remote is None:
-        return
-    have = {
-        "student": (pytorch_dir(release) / "student" / "config.yaml").exists(),
-        "teacher": (pytorch_dir(release) / "teacher" / "config.yaml").exists(),
-        "onnx": onnx_dir(release) is not None,
-    }
-    if have.get(model_id) or (model_id.startswith("gguf-") and gguf_file(release, model_id[5:])):
+    if not remote or not needs_download(release, remote, model_id):
         return
     from donglaotts.hub import download_release
 
@@ -122,12 +125,27 @@ class OnnxEngine:
             return self.tts.encode_voice(np.asarray(wav, np.float32), sample_rate)[0]
 
     def synthesize(
-        self, text, latents, temperature=None, cfg=None, seed=None, eos_threshold=None, max_seconds=None, **_
+        self,
+        text,
+        latents,
+        temperature=None,
+        cfg=None,
+        seed=None,
+        eos_threshold=None,
+        max_seconds=None,
+        pauses=None,
+        **_,
     ):
         voice = np.ascontiguousarray(np.asarray(latents, np.float32).reshape(1, -1, 64))
         with self._lock:
             wav = self.tts.synthesize_long(
-                text, voice, temp=temperature, eos_threshold=eos_threshold, max_sec=max_seconds, seed=seed or 0
+                text,
+                voice,
+                temp=temperature,
+                eos_threshold=eos_threshold,
+                max_sec=max_seconds,
+                seed=seed or 0,
+                pauses=pauses,
             )
         return _result(wav, self.sample_rate, 1)
 
@@ -175,8 +193,18 @@ class GgufEngine:
         return self._enc.encode(np.asarray(wav, np.float32), sample_rate)
 
     def synthesize(
-        self, text, latents, temperature=None, cfg=None, seed=None, eos_threshold=None, max_seconds=None, **_
+        self,
+        text,
+        latents,
+        temperature=None,
+        cfg=None,
+        seed=None,
+        eos_threshold=None,
+        max_seconds=None,
+        pauses=None,
+        **_,
     ):
+        pauses = check_pauses(pauses)
         kw = {}
         if temperature is not None:
             kw["temp"] = float(temperature)
@@ -185,13 +213,16 @@ class GgufEngine:
         if max_seconds is not None:
             kw["max_sec"] = float(max_seconds)
         voice = np.ascontiguousarray(np.asarray(latents, np.float32).reshape(-1, 64))
-        sentences = [str(text)] if isinstance(text, Phonemes) else split_text(str(text))
-        pause = np.zeros(int(self.sample_rate * PAUSE_MS / 1000), np.float32)
+        sentences = [(str(text), "paragraph")] if isinstance(text, Phonemes) else split_chunks(str(text))
         parts: list[np.ndarray] = []
         with self._lock:
-            for i, s in enumerate(sentences):
+            for i, (s, _b) in enumerate(sentences):
                 if i:
-                    parts.append(pause)
+                    parts.append(
+                        np.zeros(
+                            int(self.sample_rate * pause_after(sentences[i - 1][1], None, pauses) / 1000), np.float32
+                        )
+                    )
                 run = self.tts.synthesize_phonemes if isinstance(text, Phonemes) else self.tts.synthesize
                 wav, _ = run(s, voice, seed=(seed or 0) + i, **kw)
                 parts.append(wav)

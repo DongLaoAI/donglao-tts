@@ -16,10 +16,7 @@ def __getattr__(name: str):  # lazy: `donglaotts.onnx` must work without importi
                 "torch",
                 "torchaudio",
                 "safetensors",
-                "einops",
                 "pydantic",
-                "scipy",
-                "sphn",
             ):
                 raise ImportError(
                     f'DongLaoTTS needs PyTorch ({exc.name} is missing): pip install "donglaotts[torch]". '

@@ -38,6 +38,7 @@ pip install "donglaotts[serve]"   # web UI + REST API (includes PyTorch)
 pip install "donglaotts[all]"     # everything: torch, onnx, serve, export, data tools
 uvx --from "donglaotts[serve]" donglaotts serve    # run without installing (uv)
 uv add "donglaotts[torch]"                          # add to a uv project
+# the core is just numpy, soundfile and sea-g2p; a PyTorch (>= 2.5) you already have is kept, never upgraded
 # latest from git
 pip install "donglaotts[torch] @ git+https://github.com/DongLaoAI/donglao-tts"
 ```
@@ -125,13 +126,13 @@ tts.save("hello.wav", wav)
 ```bash
 git clone https://github.com/DongLaoAI/donglao-tts
 cd donglao-tts/cpp && tools/build.sh native && cd ../..
-pip install "donglaotts[onnx]" huggingface_hub soundfile
+pip install "donglaotts[onnx]"
 ```
 ```python
 import sys
 
 import soundfile as sf
-from huggingface_hub import snapshot_download
+from donglaotts.hub import snapshot_download
 
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS

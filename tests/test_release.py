@@ -26,10 +26,10 @@ def test_repo_id():
 
 
 def test_download_release_layout(tmp_path, monkeypatch):
-    import huggingface_hub
+    from donglaotts import _hf
 
     calls = []
-    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda **kw: calls.append(kw))
+    monkeypatch.setattr(_hf, "snapshot_download", lambda **kw: calls.append(kw))
     hub.download_release("o/B", tmp_path, ["pytorch", "onnx", "q8_0-gguf"], ["student", "teacher"])
     by_repo = {c["repo_id"]: c for c in calls}
     assert set(by_repo) == {"o/B", "o/B-onnx", "o/B-q8_0-gguf"}
@@ -65,10 +65,10 @@ def test_bilingual_docs_pair_up():
 
 
 def test_checkpoints_come_from_the_main_repo(tmp_path, monkeypatch):
-    import huggingface_hub
+    from donglaotts import _hf
 
     calls = []
-    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda **kw: calls.append(kw))
+    monkeypatch.setattr(_hf, "snapshot_download", lambda **kw: calls.append(kw))
     hub.download_release("o/B", tmp_path, ["checkpoints"], ["student", "teacher"])
     assert calls[0]["repo_id"] == "o/B"
     assert calls[0]["allow_patterns"] == ["student/checkpoint.pt", "teacher/checkpoint.pt"]

@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import math
 import queue
-import re
 import threading
 import time
 from pathlib import Path
@@ -29,7 +28,7 @@ import numpy as np
 import onnxruntime as ort
 import soundfile as sf
 
-from donglaotts.text import Phonemes
+from donglaotts.text import Phonemes, check_pauses, pause_after, split_chunks, split_text
 
 from .encoder import prepare_reference
 from .frontend import PhonemeFrontend
@@ -46,7 +45,7 @@ class OnnxTTS:
         """A local export directory, or the Hugging Face repo `OWNER/DongLao-TTS-v1-onnx` (downloaded to the HF cache)."""
         path = Path(source)
         if not path.is_dir():
-            from huggingface_hub import snapshot_download
+            from donglaotts._hf import snapshot_download
 
             path = Path(snapshot_download(repo_id=str(source), revision=revision))
         return cls(path, **kwargs)
@@ -653,40 +652,32 @@ class OnnxTTS:
 
     # ------------------------------------------------------------------ long texts
     @staticmethod
-    def split_text(text: str, max_chars: int = 180, min_chars: int = 30) -> list[str]:
-        """Sentences for stream_long: split after . ! ? … (and newlines); sentences shorter than min_chars are joined with the next one;
-        a sentence longer than max_chars is cut at its last comma / semicolon / space before the limit."""
-        parts = [p.strip() for p in re.split(r"(?<=[.!?…])\s+|\n+", text) if p and p.strip()]
-        out: list[str] = []
-        for p in parts:
-            while len(p) > max_chars:
-                cut = max(p.rfind(c, 0, max_chars) for c in (",", ";", ":"))
-                if cut < max_chars // 3:
-                    cut = p.rfind(" ", 0, max_chars)
-                if cut <= 0:
-                    cut = max_chars
-                out.append(p[: cut + 1].strip())
-                p = p[cut + 1 :].strip()
-            if p:
-                out.append(p)
-        merged: list[str] = []
-        for p in out:
-            if merged and len(merged[-1]) < min_chars:
-                merged[-1] = f"{merged[-1]} {p}"
-            else:
-                merged.append(p)
-        return merged
+    def split_text(text: str, max_chars: int = 180) -> list[str]:
+        """Sentences for stream_long (one chunk per sentence; see `donglaotts.text.split_chunks`)."""
+        return split_text(text, max_chars)
 
-    def stream_long(self, text: str, voice: np.ndarray, pause_ms: float = 120.0, seed: int = 0, **kw):
+    def stream_long(
+        self,
+        text: str,
+        voice: np.ndarray,
+        pause_ms: float | None = None,
+        seed: int = 0,
+        pauses: dict[str, float] | None = None,
+        **kw,
+    ):
+        """Audio pieces for a text of any length: it is split into sentences (split_text), each is generated with the same voice prompt
+        (seed + index) and streamed as soon as its first frames are decoded. Silence separates the sentences: by punctuation (default 0.7 s after a
+        line break, 0.4 s after a sentence, 0.22 s after a comma where a long sentence is cut): `pauses={"sentence": 500}` (ms)
+        changes some of them, `pause_ms` is the same silence after every one."""
         if isinstance(text, Phonemes):  # a phoneme string is one utterance: no splitting
             yield from self.stream(text, voice, seed=seed, **kw)
             return
-        """Audio pieces for a text of any length: it is split into sentences (split_text), each is generated with the same voice prompt
-        (seed + index) and streamed as soon as its first frames are decoded; `pause_ms` of silence separates the sentences."""
-        pause = np.zeros(int(self.sample_rate * pause_ms / 1000), np.float32)
-        for i, sentence in enumerate(self.split_text(text)):
-            if i and len(pause):
-                yield pause
+        pauses = check_pauses(pauses)
+        chunks = split_chunks(text)
+        for i, (sentence, _boundary) in enumerate(chunks):
+            n = int(self.sample_rate * pause_after(chunks[i - 1][1], pause_ms, pauses) / 1000) if i else 0
+            if n:
+                yield np.zeros(n, np.float32)
             yield from self.stream(sentence, voice, seed=seed + i, **kw)
 
     def synthesize_long(self, text: str, voice: np.ndarray, **kw) -> np.ndarray:

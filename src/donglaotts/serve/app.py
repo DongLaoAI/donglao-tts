@@ -11,6 +11,7 @@ import os
 import re
 import secrets
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -27,7 +28,8 @@ from donglaotts import __version__, audio_fx
 from donglaotts import voices as presets_mod
 from donglaotts.inference import VARIANTS, DongLaoTTS, pytorch_dir
 from donglaotts.serve import backends
-from donglaotts.text import Phonemes, phonemize
+from donglaotts.serve.store import OutputStore
+from donglaotts.text import MAX_PAUSE_MS, PAUSE_MS, Phonemes, phonemize
 
 logger = logging.getLogger("donglaotts.serve")
 STATIC = Path(__file__).parent / "static"
@@ -52,9 +54,25 @@ class Engine:
         self.voices_dir = voices_dir
         voices_dir.mkdir(parents=True, exist_ok=True)
         self._models: dict = {}
+        self._latents: dict = {}
+        self._phases: dict[str, str] = {}
         self._lock = threading.Lock()
         if preload:
             self.model(variants[0])  # the others load on first use (each one costs memory)
+
+    def model_status(self, variant: str) -> dict[str, str]:
+        """Non-blocking snapshot, even while model() holds the loader lock."""
+        model = self._models.get(variant)
+        if model is not None:
+            return {"state": "ready", "device": str(model.device)}
+        device = "cpu"
+        if variant in VARIANTS:
+            device = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
+        state = self._phases.get(variant)
+        if not state:
+            missing = backends.needs_download(Path(self.weights), self.remote, variant)
+            state = "not_downloaded" if missing else "unloaded"
+        return {"state": state, "device": str(device)}
 
     def model(self, variant: str):
         if variant not in self.variants:
@@ -63,17 +81,24 @@ class Engine:
             if variant not in self._models:
                 logger.info("loading %s ...", variant)
                 try:
-                    backends.fetch(
-                        Path(self.weights), self.remote, variant
-                    )  # a Hugging Face repo: download this format only
+                    release = Path(self.weights)
+                    if backends.needs_download(release, self.remote, variant):
+                        self._phases[variant] = "downloading"
+                        backends.fetch(release, self.remote, variant)
+                    self._phases[variant] = "loading"
                     if variant in VARIANTS:
                         self._models[variant] = DongLaoTTS.from_pretrained(
                             self.weights, variant=variant, device=self.device
                         )
                     else:
                         self._models[variant] = backends.load(self.weights, variant, self.remote)
-                except (RuntimeError, OSError, ImportError) as exc:
-                    raise HTTPException(500, f"cannot load {variant}: {exc}") from exc
+                except Exception as exc:
+                    self._phases[variant] = "error"
+                    if isinstance(exc, (RuntimeError, OSError, ImportError)):
+                        raise HTTPException(500, f"cannot load {variant}: {exc}") from exc
+                    raise
+                else:
+                    self._phases.pop(variant, None)
             return self._models[variant]
 
     # voices: <name>.wav (the reference clip, for preview) -- the latents are re-encoded per model on demand
@@ -99,6 +124,38 @@ class Engine:
             else:
                 data.pop(voice_id, None)
             self._regions_file.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def saved_latents(self, model, name: str):
+        """Voice prompt latents of a saved voice, encoded once per model family and kept (memory + `<voices>/_latents/*.npy`), so the
+        same voice is not re-encoded for every request; a re-uploaded voice (new file time) is encoded again."""
+        wav_path = self.voice_path(name)
+        torch_family = isinstance(model, DongLaoTTS)
+        family = "torch" if torch_family else "onnx"
+        stamp = wav_path.stat().st_mtime_ns
+        key = (family, name)
+        hit = self._latents.get(key)
+        if hit is None or hit[0] != stamp:
+            cache = self.voices_dir / "_latents" / f"{name}.{family}.npy"
+            arr = None
+            if cache.is_file() and cache.stat().st_mtime_ns >= stamp:
+                try:
+                    arr = np.load(cache)
+                except (OSError, ValueError):
+                    arr = None
+            if arr is None:
+                wav, sr = sf.read(str(wav_path), dtype="float32", always_2d=True)
+                out = model.encode_voice(wav.mean(1), sample_rate=sr)
+                arr = (out.detach().cpu().numpy() if torch_family else np.asarray(out)).astype(np.float32)
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                np.save(cache, arr)
+            hit = self._latents[key] = (stamp, arr)
+        arr = hit[1]
+        return torch.from_numpy(arr).to(model.device) if torch_family else arr
+
+    def forget_voice(self, name: str) -> None:
+        for fam in ("torch", "onnx"):
+            self._latents.pop((fam, name), None)
+            (self.voices_dir / "_latents" / f"{name}.{fam}.npy").unlink(missing_ok=True)
 
     def voice_path(self, name: str) -> Path:
         if not _NAME.fullmatch(name):
@@ -134,6 +191,8 @@ def create_app(
     max_chars: int = 2000,
     max_upload_mb: float = 10.0,
     preload: bool = False,
+    outputs_dir: str = "outputs",
+    max_outputs: int = 1000,
 ) -> FastAPI:
     release, remote = backends.resolve(weights)
     weights = str(release)
@@ -150,6 +209,8 @@ def create_app(
     engine = Engine(weights, variants, device, Path(voices_dir), preload, remote)
     app = FastAPI(title="DongLao-TTS", version=__version__, docs_url="/docs", redoc_url=None)
     app.state.engine = engine
+    store = OutputStore(outputs_dir or None, max_outputs)  # every generated audio is kept here ("" = off)
+    app.state.store = store
 
     def auth(request: Request):
         if api_key is None:
@@ -182,8 +243,7 @@ def create_app(
             except KeyError as exc:
                 raise HTTPException(404, str(exc)) from exc
         if voice:
-            wav, sr = sf.read(str(engine.voice_path(voice)), dtype="float32", always_2d=True)
-            return model.encode_voice(wav.mean(1), sample_rate=sr)
+            return engine.saved_latents(model, voice)
         raise HTTPException(400, "give a reference voice: a saved voice name or an uploaded audio file")
 
     def run_tts(variant, text, voice, data, fmt, phonemes=False, lang="auto", speed=1.0, pitch=0.0, volume=1.0, **kw):
@@ -197,6 +257,7 @@ def create_app(
         if lang not in ("auto", "vi", "en"):
             raise HTTPException(400, "lang must be auto, vi or en")
         model = engine.model(variant)
+        t0 = time.perf_counter()
         try:
             if not phonemes and lang != "auto":
                 text, phonemes = str(phonemize(text, lang)), True
@@ -210,11 +271,33 @@ def create_app(
         buf = io.BytesIO()
         mime, container, subtype = FORMATS[fmt]
         sf.write(buf, audio, result.sample_rate, format=container, subtype=subtype)
+        seconds = audio.size / result.sample_rate
         headers = {
-            "X-Audio-Seconds": f"{audio.size / result.sample_rate:.2f}",
+            "X-Audio-Seconds": f"{seconds:.2f}",
             "X-EOS-Fired": str(result.eos_fired).lower(),
             "X-Chunks": str(result.chunks),
         }
+        saved = store.save(
+            buf.getvalue(),
+            fmt,
+            {
+                "text": text,
+                "voice": voice if voice else "upload",
+                "model": variant,
+                "lang": lang,
+                "phonemes": bool(phonemes),
+                "seconds": round(seconds, 2),
+                "took": round(time.perf_counter() - t0, 2),
+                "settings": {
+                    "speed": speed,
+                    "pitch": pitch,
+                    "volume": volume,
+                    **{k: v for k, v in kw.items() if v is not None},
+                },
+            },
+        )
+        if saved:
+            headers["X-Output-Id"] = saved
         return Response(buf.getvalue(), media_type=mime, headers=headers)
 
     # ------------------------------------------------------------------ pages and info
@@ -257,18 +340,19 @@ def create_app(
             "auth": api_key is not None,
             "models": cfgs,
             "default_variant": variants[0],
+            "pauses_ms": PAUSE_MS,
+            "max_pause_ms": MAX_PAUSE_MS,
+            "outputs": store.enabled,
         }
 
     @app.get("/api/system", dependencies=protected)
     def system():
         """Where the model runs and how loaded the machine is (for the web UI status panel)."""
         out: dict = {"device": "cpu", "loaded": sorted(engine._models), "cpu_load_pct": None, "ram": None, "gpu": None}
-        loaded = next(iter(engine._models.values()), None)
-        dev = (
-            loaded.device
-            if loaded is not None
-            else torch.device(engine.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        )
+        models = {v: engine.model_status(v) for v in variants}
+        out["models"] = models
+        # Keep the legacy device field, but report CUDA memory even in a mixed CPU/GPU session.
+        dev = torch.device(models[next(iter(engine._models), variants[0])]["device"])
         out["device"] = dev.type
         try:
             out["cpu_load_pct"] = round(100 * os.getloadavg()[0] / (os.cpu_count() or 1), 1)
@@ -283,14 +367,20 @@ def create_app(
             out["ram"] = {"total": mem["MemTotal"], "used": mem["MemTotal"] - mem["MemAvailable"], "process": rss}
         except (OSError, KeyError, ValueError):
             pass
-        if dev.type == "cuda":
-            free, total = torch.cuda.mem_get_info(dev)
-            out["gpu"] = {
-                "name": torch.cuda.get_device_name(dev),
-                "total": total,
-                "used": total - free,
-                "process": torch.cuda.memory_reserved(dev),
-            }
+        cuda = next((m["device"] for m in models.values() if m["device"].startswith("cuda")), None)
+        if cuda and torch.cuda.is_available():
+            dev = torch.device(cuda)
+            try:
+                free, total = torch.cuda.mem_get_info(dev)
+                out["gpu"] = {
+                    "name": torch.cuda.get_device_name(dev),
+                    "total": total,
+                    "used": total - free,
+                    "process": torch.cuda.memory_reserved(dev),
+                }
+            except RuntimeError:
+                # A failed CUDA allocation must not hide the model error from the UI.
+                logger.debug("CUDA memory metrics unavailable", exc_info=True)
         return out
 
     # ------------------------------------------------------------------ voices
@@ -336,6 +426,7 @@ def create_app(
     @app.delete("/api/voices/{name}", dependencies=protected)
     def delete_voice(name: str):
         engine.voice_path(name).unlink()
+        engine.forget_voice(name)
         return {"deleted": name}
 
     @app.get("/api/voices/{name}/audio", dependencies=protected)
@@ -364,6 +455,21 @@ def create_app(
             0.0, ge=-12, le=12, description="pitch shift after synthesis, semitones, duration unchanged"
         ),
         volume: float = Form(1.0, ge=0.0, le=2.0, description="gain after synthesis, peak-limited so it never clips"),
+        pause_sentence_ms: float | None = Form(
+            None,
+            ge=0,
+            le=MAX_PAUSE_MS,
+            description=f"silence after a sentence in a long text (default {PAUSE_MS['sentence']:g})",
+        ),
+        pause_paragraph_ms: float | None = Form(
+            None, ge=0, le=MAX_PAUSE_MS, description=f"silence after a line break (default {PAUSE_MS['paragraph']:g})"
+        ),
+        pause_clause_ms: float | None = Form(
+            None,
+            ge=0,
+            le=MAX_PAUSE_MS,
+            description=f"silence where a sentence longer than the chunk limit is cut at a comma (default {PAUSE_MS['clause']:g})",
+        ),
     ):
         data = None
         if reference is not None and reference.filename:
@@ -387,7 +493,48 @@ def create_app(
             seed=seed,
             eos_threshold=eos_threshold,
             max_seconds=max_seconds,
+            pauses={
+                k: v
+                for k, v in (
+                    ("sentence", pause_sentence_ms),
+                    ("paragraph", pause_paragraph_ms),
+                    ("clause", pause_clause_ms),
+                )
+                if v is not None
+            }
+            or None,
         )
+
+    # ------------------------------------------------------------------ what was generated (kept on disk)
+    @app.get("/api/outputs", dependencies=protected)
+    def list_outputs(limit: int = 100, offset: int = 0):
+        """Audio the server generated, newest first, with the text, voice, model and settings of each."""
+        limit, offset = min(max(limit, 1), 500), max(offset, 0)
+        return {"enabled": store.enabled, "total": store.count(), "items": store.list(limit, offset)}
+
+    @app.get("/api/outputs/{oid}", dependencies=protected)
+    def output_meta(oid: str):
+        m = store.meta(oid)
+        if m is None:
+            raise HTTPException(404, "no such output")
+        return m
+
+    @app.get("/api/outputs/{oid}/audio", dependencies=protected)
+    def output_audio(oid: str):
+        p = store.audio_path(oid)
+        if p is None:
+            raise HTTPException(404, "no such output")
+        return FileResponse(p, media_type=FORMATS[p.suffix[1:]][0], filename=f"donglaotts-{oid}{p.suffix}")
+
+    @app.delete("/api/outputs/{oid}", dependencies=protected)
+    def delete_output(oid: str):
+        if not store.delete(oid):
+            raise HTTPException(404, "no such output")
+        return {"deleted": oid}
+
+    @app.delete("/api/outputs", dependencies=protected)
+    def clear_outputs():
+        return {"deleted": store.clear()}
 
     @app.post("/api/phonemize", dependencies=protected)
     async def phonemize_text(text: str = Form(...), lang: str = Form("auto")):

@@ -25,31 +25,23 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 # The core is light (no PyTorch): text -> phonemes, the CLI, the ONNX CPU runtime (extra "onnx") and the C++ wrapper need only this.
-dependencies = [
+dependencies = [         # core: enough for the ONNX/GGUF paths together with their extra; nothing else is installed
     "numpy>=1.26",
     "soundfile>=0.12",
-    "huggingface_hub>=0.23",
-    "pyyaml>=6",
-    "typer>=0.12",
-    "tqdm",
     "sea-g2p==0.10.0",
 ]
 
 [project.optional-dependencies]
-torch = [        # PyTorch inference (DongLaoTTS), teacher and student, GPU or CPU
+torch = [        # PyTorch inference (DongLaoTTS), teacher and student, GPU or CPU. Any torch >= 2.5 you already have is kept.
     "torch>=2.5",
-    "torchaudio>=2.5",
     "safetensors>=0.4",
     "pydantic>=2",
-    "typing_extensions>=4.10",
-    "scipy>=1.10",
-    "einops>=0.7",
-    "sphn>=0.1.4",
+    "pyyaml>=6",
 ]
 onnx = ["onnxruntime>=1.18"]                       # ONNX CPU runtime (OnnxTTS), no PyTorch
-serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]   # web UI + REST API
-export = ["donglaotts[torch]", "onnx>=1.16", "onnxruntime>=1.18"]            # donglaotts export-onnx
-data = ["donglaotts[torch]", "transformers>=4.40"]                          # CTC forced alignment (donglaotts align), training data tools
+serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]   # web UI + REST API
+export = ["donglaotts[torch]", "typer>=0.12", "onnx>=1.16", "onnxruntime>=1.18"]            # donglaotts export / export-onnx
+data = ["donglaotts[torch]", "typer>=0.12", "transformers>=4.40", "scipy>=1.10", "sphn>=0.1.4", "tqdm", "torchaudio>=2.5"]  # alignment, packing, training data tools
 all = ["donglaotts[torch,onnx,serve,export,data]"]
 dev = ["donglaotts[all]", "pytest>=8", "httpx>=0.27", "ruff>=0.5"]
 

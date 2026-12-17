@@ -27,8 +27,9 @@ import numpy as np
 import soundfile as sf
 import torch
 import torch.nn as nn
-import torchaudio
 from safetensors.torch import load_file, save_file
+
+from donglaotts.resample import resample
 
 from .vae import FRAME_RATE, HOP, LATENT_DIM, SAMPLE_RATE, Decoder, Encoder, strip_weight_norm
 
@@ -97,7 +98,9 @@ class DongLaoCodec(nn.Module):
             raise ValueError(f"expected [T], [C,T] or [B,1,T], got {tuple(audio.shape)}")
         sr = sample_rate or SAMPLE_RATE
         if sr != SAMPLE_RATE:
-            x = torchaudio.functional.resample(x, sr, SAMPLE_RATE)
+            x = torch.from_numpy(np.stack([resample(r, sr, SAMPLE_RATE) for r in x[:, 0].float().cpu().numpy()]))[
+                :, None
+            ].to(x.device)
         return x.to(self.device, self.encoder.fc_mu.weight.dtype)
 
     # ------------------------------------------------------------------ codec

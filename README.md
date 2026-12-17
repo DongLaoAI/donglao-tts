@@ -35,6 +35,7 @@ pip install "donglaotts[serve]"   # giao diện web + REST API (đã gồm PyTor
 pip install "donglaotts[all]"     # tất cả: torch, onnx, serve, export, công cụ dữ liệu
 uvx --from "donglaotts[serve]" donglaotts serve    # chạy không cần cài (uv)
 uv add "donglaotts[torch]"                          # thêm vào dự án uv
+# lõi chỉ gồm numpy, soundfile, sea-g2p; PyTorch có sẵn trên máy (>= 2.5) sẽ được giữ nguyên, không bị nâng cấp
 # bản mới nhất từ git
 pip install "donglaotts[torch] @ git+https://github.com/DongLaoAI/donglao-tts"
 ```
@@ -121,13 +122,13 @@ tts.save("hello.wav", wav)
 ```bash
 git clone https://github.com/DongLaoAI/donglao-tts
 cd donglao-tts/cpp && tools/build.sh native && cd ../..
-pip install "donglaotts[onnx]" huggingface_hub soundfile
+pip install "donglaotts[onnx]"
 ```
 ```python
 import sys
 
 import soundfile as sf
-from huggingface_hub import snapshot_download
+from donglaotts.hub import snapshot_download
 
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS

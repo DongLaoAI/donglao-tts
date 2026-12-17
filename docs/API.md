@@ -23,12 +23,27 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | DELETE | `/api/voices/{name}` | delete a saved voice |
 | POST | `/api/tts` | synthesise (form fields below) |
 | POST | `/v1/audio/speech` | OpenAI-style: JSON `{model, input, voice, response_format, speed, seed}` |
+| GET | `/api/outputs` | audio the server generated, newest first (`limit`, `offset`): id, text, voice, model, seconds, settings |
+| GET | `/api/outputs/{id}` · `/api/outputs/{id}/audio` | one item's metadata · the audio file exactly as it was returned |
+| DELETE | `/api/outputs/{id}` · `/api/outputs` | delete one · delete all |
 
 `/api/tts` form fields: `text` (required); `voice` (saved name) **or** `reference` (clip upload, this request only);
 `variant` (`student`|`teacher`), `temperature` (0.05–1.5), `cfg` (1–4), `seed`, `eos_threshold`, `max_seconds` (1–30),
 `format` (`wav`|`flac`), `lang` (`auto`|`vi`|`en`, the phonemizer language; `auto` = Vietnamese if the text has Vietnamese letters),
 `speed` (0.5–2.0), `pitch` (−12…12 semitones), `volume` (0–2, peak-limited). Speed, pitch and volume act on the audio after synthesis
-(WSOLA time stretching + resampling, numpy only); the model has no such control of its own, so large changes sound processed. Response headers: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`.
+(WSOLA time stretching + resampling, numpy only); the model has no such control of its own, so large changes sound processed. Response headers: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`, `X-Output-Id` (the id under which the audio was kept, see below).
+
+**Pauses in long text.** A long text is read one sentence at a time and silence is put between them, by what ended the sentence:
+`pause_sentence_ms` (after `. ! ? …`, default 400), `pause_paragraph_ms` (after a line break, default 700), `pause_clause_ms` (where a sentence
+longer than the chunk limit is cut at a comma, default 220). Each is 0–5000 ms; leave it out for the default, `0` for no silence. The
+defaults are in `GET /api/info` (`pauses_ms`). Python: `tts.synthesize(text, voice, pauses={"sentence": 500, "paragraph": 900})`,
+ONNX `tts.synthesize_long(..., pauses=...)`, CLI `donglaotts say --pause-sentence 500 --pause-paragraph 900`.
+
+**What the server keeps.** Every generated audio is written to `--outputs-dir` (default `outputs/`) with its settings, so the history
+survives a restart and the file can be fetched again by id (`GET /api/outputs/{id}/audio`); `--max-outputs` (default 1000) deletes the oldest,
+`--outputs-dir ""` keeps nothing. Saved voices live in `--voices-dir` (`voices/`); the encoded prompt of each saved voice is cached
+in `voices/_latents/` so it is not re-encoded on every request (it is encoded again when you upload the voice again). The web UI history
+reads from these files, so it also survives a browser or machine change.
 Defaults when omitted: student temperature 0.5 / cfg 1.0, teacher 0.7 / cfg 2.0.
 Errors are JSON `{"detail": ...}` with 400 (bad input), 401 (key), 413 (upload too large), 422 (validation).
 

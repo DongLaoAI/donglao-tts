@@ -37,3 +37,4 @@ __pycache__/
 .vscode/
 .idea/
 *.log
+/outputs/

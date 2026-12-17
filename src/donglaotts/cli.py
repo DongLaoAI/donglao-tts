@@ -9,204 +9,236 @@ donglaotts export                                           checkpoints -> relea
 donglaotts export-onnx                                     release student -> ONNX (CPU runtime)
 """
 
+import argparse
 import logging
 import os
+import sys
 from pathlib import Path
-from typing import Annotated
 
-import typer
-
-app = typer.Typer(
-    add_completion=False,
-    no_args_is_help=True,
-    pretty_exceptions_show_locals=False,
-    pretty_exceptions_enable=False,
-    help="DongLao-TTS: Vietnamese + English zero-shot voice-cloning TTS.",
-)
+# Only the Python standard library is imported here: `donglaotts say` on ONNX Runtime and `donglaotts download` need
+# nothing else. The data / export commands (typer) are imported only when one of them is run.
+PRESET_OR_NPY = "preset:"
 
 
-@app.command()
-def say(
-    text: Annotated[str, typer.Argument(help="text to speak (Vietnamese, English or mixed); '-' reads stdin")],
-    voice: Annotated[
-        Path,
-        typer.Option(
-            "--voice",
-            "-v",
-            help="reference clip to clone (wav/flac/ogg; up to 5 s, ended at a pause), a saved .npy voice, or a built-in voice: preset:hoang-nam (see `donglaotts voices`)",
-        ),
-    ],
-    out: Annotated[Path, typer.Option("--out", "-o")] = Path("out.wav"),
-    weights: Annotated[
-        str,
-        typer.Option(
-            help="release directory or Hugging Face repo id; a repo ending in -onnx (or a folder holding lm_step.onnx) runs on ONNX Runtime without PyTorch"
-        ),
-    ] = "weights/v1",
-    backend: Annotated[
-        str, typer.Option(help="auto | torch | onnx (auto: onnx for an ONNX repo/folder, else torch)")
-    ] = "auto",
-    variant: Annotated[str, typer.Option(help="student (fast) | teacher (best quality); torch only")] = "student",
-    temperature: Annotated[float | None, typer.Option(help="default: student 0.5, teacher 0.7")] = None,
-    cfg: Annotated[
-        float | None, typer.Option(help="classifier-free guidance; default: student 1.0, teacher 2.0")
-    ] = None,
-    seed: Annotated[int | None, typer.Option()] = None,
-    max_seconds: Annotated[float, typer.Option(help="cap per sentence")] = 20.0,
-    device: Annotated[str | None, typer.Option(help="cuda | cpu (default: cuda when available)")] = None,
-    save_voice: Annotated[Path | None, typer.Option(help="also save the encoded voice prompt (.npy) for reuse")] = None,
-    phonemes: Annotated[
-        bool,
-        typer.Option("--phonemes", help="TEXT is a phoneme string (e.g. a corrected sea-g2p reading), spoken as it is"),
-    ] = False,
-    show_phonemes: Annotated[
-        bool, typer.Option(help="print the phonemes of TEXT before speaking (to copy and correct)")
-    ] = False,
-):
-    """Synthesise `text` in the voice of a reference clip."""
-    import sys
+def _bool(p: argparse.ArgumentParser, name: str, default: bool, help_: str) -> None:
+    p.add_argument(f"--{name}", action=argparse.BooleanOptionalAction, default=default, help=help_)
 
+
+def _build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="donglaotts",
+        description="DongLao-TTS: Vietnamese + English zero-shot voice-cloning TTS.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    sub = ap.add_subparsers(dest="command", metavar="COMMAND", required=True)
+
+    s = sub.add_parser(
+        "say", help="Synthesise text in the voice of a reference clip.", formatter_class=ap.formatter_class
+    )
+    s.add_argument("text", help="text to speak (Vietnamese, English or mixed); '-' reads stdin")
+    s.add_argument(
+        "--voice", "-v", required=True, type=Path,
+        help="reference clip to clone (wav/flac/ogg; up to 5 s, ended at a pause), a saved .npy voice, or a built-in voice: preset:hoang-nam (see `donglaotts voices`)",
+    )  # fmt: skip
+    s.add_argument("--out", "-o", type=Path, default=Path("out.wav"))
+    s.add_argument(
+        "--weights", default="weights/v1",
+        help="release directory or Hugging Face repo id; a repo ending in -onnx (or a folder holding lm_step.onnx) runs on ONNX Runtime without PyTorch",
+    )  # fmt: skip
+    s.add_argument(
+        "--backend", default="auto", choices=["auto", "torch", "onnx"],
+        help="auto: onnx for an ONNX repo/folder, else torch",
+    )  # fmt: skip
+    s.add_argument("--variant", default="student", help="student (fast) | teacher (best quality); torch only")
+    s.add_argument("--temperature", type=float, default=None, help="default: student 0.5, teacher 0.7")
+    s.add_argument(
+        "--cfg", type=float, default=None, help="classifier-free guidance; default: student 1.0, teacher 2.0"
+    )
+    s.add_argument("--seed", type=int, default=None)
+    s.add_argument("--max-seconds", type=float, default=20.0, help="cap per sentence")
+    s.add_argument("--device", default=None, help="cuda | cpu (default: cuda when available)")
+    s.add_argument("--save-voice", type=Path, default=None, help="also save the encoded voice prompt (.npy) for reuse")
+    s.add_argument(
+        "--phonemes",
+        action="store_true",
+        help="TEXT is a phoneme string (e.g. a corrected sea-g2p reading), spoken as it is",
+    )
+    for kind, ms in (("sentence", 400), ("paragraph", 700), ("clause", 220)):
+        s.add_argument(
+            f"--pause-{kind}",
+            type=float,
+            default=None,
+            metavar="MS",
+            help=f"silence after a {kind} in a long text (default {ms} ms; 0 = none)",
+        )
+    _bool(s, "show-phonemes", False, "print the phonemes of TEXT before speaking (to copy and correct)")
+    s.set_defaults(func=say)
+
+    v = sub.add_parser(
+        "voices", help="List the built-in voices (use one as --voice preset:<id>).", formatter_class=ap.formatter_class
+    )
+    v.add_argument("--gender", default=None, help="female | male")
+    v.add_argument("--region", default=None, help="bac | nam")
+    v.set_defaults(func=voices)
+
+    sv = sub.add_parser(
+        "serve",
+        help="Run the web UI (http://HOST:PORT/) and the REST API (http://HOST:PORT/docs).",
+        formatter_class=ap.formatter_class,
+    )
+    sv.add_argument(
+        "--weights", default="",
+        help="release folder or Hugging Face repo (OWNER/DongLao-TTS-v1): a repo is downloaded on first use, one format per model; default weights/v1 if it exists, else DongLao/DongLao-TTS-v1",
+    )  # fmt: skip
+    sv.add_argument(
+        "--variants", default="",
+        help="models to serve, comma list of student, teacher, onnx, gguf-f16, gguf-q8_0, gguf-f32 (the first loads at start); empty = every format found in --weights",
+    )  # fmt: skip
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--device", default=None)
+    sv.add_argument("--voices-dir", default="voices", help="where saved voices live")
+    sv.add_argument("--api-key", default=None, help="require 'Authorization: Bearer <key>' (or env DONGLAOTTS_API_KEY)")
+    sv.add_argument("--max-chars", type=int, default=2000)
+    sv.add_argument(
+        "--outputs-dir",
+        default="outputs",
+        help="where every generated audio is kept, with its settings (history survives a restart); empty = do not keep",
+    )
+    sv.add_argument(
+        "--max-outputs", type=int, default=1000, help="keep at most this many generated audios (the oldest are deleted)"
+    )
+    _bool(sv, "preload", True, "load the models at start instead of on first request")
+    sv.set_defaults(func=serve)
+
+    d = sub.add_parser(
+        "download",
+        help="Download a release. Each format is its own repo: `<repo>`, `<repo>-onnx`, `<repo>-f16-gguf`, ...",
+        formatter_class=ap.formatter_class,
+    )
+    d.add_argument("repo", help="base Hugging Face repo id, e.g. OWNER/DongLao-TTS-v1")
+    d.add_argument(
+        "--formats", required=True,
+        help="REQUIRED, only what you will run (nothing is fetched by default): comma list of pytorch, checkpoints (checkpoint.pt, same repo as pytorch), onnx, f32-gguf, f16-gguf, q8_0-gguf (gguf = f16-gguf)",
+    )  # fmt: skip
+    d.add_argument("--out", type=Path, default=Path("weights/v1"), help="local directory")
+    d.add_argument("--variants", default="student", help="pytorch/checkpoints: student, teacher or student,teacher")
+    d.add_argument("--revision", default=None)
+    d.set_defaults(func=download)
+
+    t = sub.add_parser("train", help="Train (or resume) a run (torch extra).", formatter_class=ap.formatter_class)
+    t.add_argument("config", type=Path, help="training config (configs/train/teacher.yaml or student.yaml)")
+    t.set_defaults(func=train)
+
+    for name, _module, help_ in _DATA_COMMANDS:
+        sub.add_parser(name, help=f"{help_} (pass --help after the command for its options)", add_help=False)
+    return ap
+
+
+def say(a: argparse.Namespace) -> None:
     from donglaotts import Phonemes, phonemize
 
     logging.basicConfig(level=logging.WARNING)
-    if backend not in ("auto", "torch", "onnx"):
-        raise typer.BadParameter("backend must be auto, torch or onnx")
+    weights, voice, variant, text = a.weights, a.voice, a.variant, a.text
     onnx_folder = next(
         (p for p in (Path(weights), Path(weights) / "onnx" / "student") if (p / "lm_step.onnx").exists()), None
     )  # `weights/v1/onnx/student` itself, or a release folder that contains it
-    use_onnx = backend == "onnx" or (
-        backend == "auto" and (weights.rstrip("/").endswith("-onnx") or (Path(weights) / "lm_step.onnx").exists())
+    use_onnx = a.backend == "onnx" or (
+        a.backend == "auto" and (weights.rstrip("/").endswith("-onnx") or (Path(weights) / "lm_step.onnx").exists())
     )
     if use_onnx and variant != "student":
-        raise typer.BadParameter("the ONNX build only has the student (use --backend torch for the teacher)")
+        _fail("the ONNX build only has the student (use --backend torch for the teacher)")
     if text == "-":
         text = sys.stdin.read()
-    if show_phonemes and not phonemes:
-        typer.echo(f"phonemes: {phonemize(text)}")
-    if phonemes:
+    if a.show_phonemes and not a.phonemes:
+        print(f"phonemes: {phonemize(text)}")
+    if a.phonemes:
         text = Phonemes(text.strip())
+    pauses = {k: v for k in ("sentence", "paragraph", "clause") if (v := getattr(a, f"pause_{k}")) is not None} or None
+    is_saved = voice.suffix == ".npy" or str(voice).startswith(PRESET_OR_NPY)
     if use_onnx:  # only the ONNX files are downloaded; PyTorch is not imported
         from donglaotts.onnx import OnnxTTS
 
         onnx = OnnxTTS.from_pretrained(str(onnx_folder) if onnx_folder else weights)
-        is_saved = voice.suffix == ".npy" or str(voice).startswith("preset:")
         latents = OnnxTTS.load_voice(str(voice)) if is_saved else onnx.encode_voice(voice)
-        if save_voice:
-            OnnxTTS.save_voice(save_voice, latents)
-        kw = dict(temp=temperature, max_sec=max_seconds, seed=seed or 0)
+        if a.save_voice:
+            OnnxTTS.save_voice(a.save_voice, latents)
+        kw = dict(temp=a.temperature, max_sec=a.max_seconds, seed=a.seed or 0, pauses=pauses)
         wav = onnx.synthesize_long(text, latents, **kw)  # sentences are split; a Phonemes value stays one utterance
-        onnx.save(out, wav)
-        typer.echo(f"wrote {out} ({len(wav) / onnx.sample_rate:.2f} s, onnx)")
+        onnx.save(a.out, wav)
+        print(f"wrote {a.out} ({len(wav) / onnx.sample_rate:.2f} s, onnx)")
         return
     from donglaotts import DongLaoTTS
 
-    tts = DongLaoTTS.from_pretrained(weights, variant=variant, device=device)
-    is_saved = voice.suffix == ".npy" or str(voice).startswith("preset:")
+    tts = DongLaoTTS.from_pretrained(weights, variant=variant, device=a.device)
     latents = DongLaoTTS.load_voice(str(voice)) if is_saved else tts.encode_voice(voice)
-    if save_voice:
-        DongLaoTTS.save_voice(save_voice, latents)
-    result = tts.synthesize(text, latents, temperature=temperature, cfg=cfg, seed=seed, max_seconds=max_seconds)
-    DongLaoTTS.save_wav(out, result)
-    typer.echo(f"wrote {out} ({result.seconds:.2f} s, {result.chunks} chunk(s))")
+    if a.save_voice:
+        DongLaoTTS.save_voice(a.save_voice, latents)
+    result = tts.synthesize(
+        text, latents, temperature=a.temperature, cfg=a.cfg, seed=a.seed, max_seconds=a.max_seconds, pauses=pauses
+    )
+    DongLaoTTS.save_wav(a.out, result)
+    print(f"wrote {a.out} ({result.seconds:.2f} s, {result.chunks} chunk(s))")
     if not result.eos_fired:
-        typer.echo("warning: the model never ended the sentence (hit --max-seconds); check the text", err=True)
+        print("warning: the model never ended the sentence (hit --max-seconds); check the text", file=sys.stderr)
 
 
-@app.command()
-def voices(
-    gender: Annotated[str | None, typer.Option(help="female | male")] = None,
-    region: Annotated[str | None, typer.Option(help="bac | nam")] = None,
-):
-    """List the built-in voices (use one as --voice preset:<id>)."""
+def voices(a: argparse.Namespace) -> None:
     from donglaotts.voices import REGION_VI, presets
 
     for p in presets():
-        if (gender and p["gender"] != gender) or (region and p["region"] != region):
+        if (a.gender and p["gender"] != a.gender) or (a.region and p["region"] != a.region):
             continue
-        typer.echo(
+        print(
             f"preset:{p['id']:<14} {p['name']:<14} {p['gender']:<7} {p['age']:<11} {p['pitch']:<9} {REGION_VI[p['region']]}"
         )
 
 
-@app.command()
-def serve(
-    weights: Annotated[
-        str,
-        typer.Option(
-            help="release folder or Hugging Face repo (OWNER/DongLao-TTS-v1): a repo is downloaded on first use, one format per model; default weights/v1 if it exists, else DongLao/DongLao-TTS-v1"
-        ),
-    ] = "",
-    variants: Annotated[
-        str,
-        typer.Option(
-            help="models to serve, comma list of student, teacher, onnx, gguf-f16, gguf-q8_0, gguf-f32 (the first loads at start); empty = every format found in --weights"
-        ),
-    ] = "",
-    host: Annotated[str, typer.Option()] = "127.0.0.1",
-    port: Annotated[int, typer.Option()] = 8000,
-    device: Annotated[str | None, typer.Option()] = None,
-    voices_dir: Annotated[str, typer.Option(help="where saved voices live")] = "voices",
-    api_key: Annotated[
-        str | None, typer.Option(help="require 'Authorization: Bearer <key>' (or env DONGLAOTTS_API_KEY)")
-    ] = None,
-    max_chars: Annotated[int, typer.Option()] = 2000,
-    preload: Annotated[bool, typer.Option(help="load the models at start instead of on first request")] = True,
-):
-    """Run the web UI (http://HOST:PORT/) and the REST API (http://HOST:PORT/docs)."""
+def serve(a: argparse.Namespace) -> None:
     import uvicorn
 
     from donglaotts.serve.app import create_app
 
     logging.basicConfig(level=logging.INFO)
-    if host not in ("127.0.0.1", "localhost") and not (api_key or os.environ.get("DONGLAOTTS_API_KEY")):
-        typer.echo("warning: listening on a public interface without --api-key: anyone can use the server", err=True)
+    if a.host not in ("127.0.0.1", "localhost") and not (a.api_key or os.environ.get("DONGLAOTTS_API_KEY")):
+        print("warning: listening on a public interface without --api-key: anyone can use the server", file=sys.stderr)
     application = create_app(
-        weights,
-        [v.strip() for v in variants.split(",") if v.strip()],
-        device,
-        voices_dir,
-        api_key,
-        max_chars,
-        preload=preload,
+        a.weights,
+        [v.strip() for v in a.variants.split(",") if v.strip()],
+        a.device,
+        a.voices_dir,
+        a.api_key,
+        a.max_chars,
+        preload=a.preload,
+        outputs_dir=a.outputs_dir,
+        max_outputs=a.max_outputs,
     )
-    uvicorn.run(application, host=host, port=port, log_level="info")
+    uvicorn.run(application, host=a.host, port=a.port, log_level="info")
 
 
-@app.command()
-def download(
-    repo: Annotated[str, typer.Argument(help="base Hugging Face repo id, e.g. OWNER/DongLao-TTS-v1")],
-    formats: Annotated[
-        str,
-        typer.Option(
-            help="REQUIRED, only what you will run (nothing is fetched by default): comma list of pytorch, checkpoints (checkpoint.pt, same repo as pytorch), onnx, f32-gguf, f16-gguf, q8_0-gguf (gguf = f16-gguf)"
-        ),
-    ],
-    out: Annotated[Path, typer.Option(help="local directory")] = Path("weights/v1"),
-    variants: Annotated[str, typer.Option(help="pytorch/checkpoints: student, teacher or student,teacher")] = "student",
-    revision: Annotated[str | None, typer.Option()] = None,
-):
-    """Download a release. Each format is its own repo: `<repo>`, `<repo>-onnx`, `<repo>-f16-gguf`, ... (see donglaotts.hub)."""
+def download(a: argparse.Namespace) -> None:
     from donglaotts.hub import download_release
 
-    path = download_release(repo, out, formats.split(","), variants.split(","), revision)
-    typer.echo(f"downloaded to {path}")
+    path = download_release(a.repo, a.out, a.formats.split(","), a.variants.split(","), a.revision)
+    print(f"downloaded to {path}")
 
 
-@app.command()
-def train(
-    config: Annotated[Path, typer.Argument(help="training config (configs/train/teacher.yaml or student.yaml)")],
-):
-    """Train (or resume) a run. Use `torchrun --nproc-per-node N -m donglaotts.training.train CONFIG` for several GPUs."""
+def train(a: argparse.Namespace) -> None:
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     from donglaotts.training.train import main as train_main
 
-    train_main(str(config))
+    train_main(str(a.config))
+
+
+def _fail(msg: str) -> None:
+    print(f"donglaotts: error: {msg}", file=sys.stderr)
+    raise SystemExit(2)
 
 
 _EXTRAS = {
-    "torch": "torch", "torchaudio": "torch", "safetensors": "torch", "einops": "torch", "sphn": "torch", "pydantic": "torch",
-    "scipy": "torch", "fastapi": "serve", "uvicorn": "serve", "multipart": "serve", "onnx": "export", "onnxruntime": "onnx",
-    "transformers": "data",
+    "torch": "torch", "torchaudio": "torch", "safetensors": "torch", "pydantic": "torch", "yaml": "torch",
+    "fastapi": "serve", "uvicorn": "serve", "multipart": "serve", "onnx": "export", "onnxruntime": "onnx",
+    "transformers": "data", "typer": "data", "sphn": "data", "tqdm": "data",
 }  # fmt: skip
 
 
@@ -217,54 +249,40 @@ def _hint(exc: ModuleNotFoundError) -> str | None:
     return f'missing package \'{exc.name}\': install the extra with  pip install "donglaotts[{extra}]"  (or: uv pip install "donglaotts[{extra}]")'
 
 
-def _register_data_commands() -> None:
-    """Data / export commands. Their modules need the PyTorch extra, so each one is imported only when it is the command being run (a
-    `say` on ONNX never loads PyTorch); without the extra the command is still listed and prints how to install it."""
+_DATA_COMMANDS = [
+    ("align", "donglaotts.data.align", "Add word timestamps to a (audio, transcript) manifest by CTC forced alignment."),
+    ("pack", "donglaotts.data.pack", "Encode an aligned manifest into the packed latent store used for training."),
+    ("phonemize", "donglaotts.data.phonemize", "Precompute the phoneme tables of the packed train manifest and the validation manifest."),
+    ("export", "donglaotts.export", "Training checkpoints -> release directory (safetensors fp32/bf16, .pt, config, codec)."),
+    ("export-onnx", "donglaotts.onnx.export", "Release student/teacher -> ONNX graphs for CPU inference (needs the export extra)."),
+]  # fmt: skip
+
+
+def _run_data_command(name: str, args: list[str]) -> None:
+    """The data / export tools are typer commands; typer is only imported (and only needed) when one of them runs."""
     import importlib
 
-    specs = [
-        ("align", "donglaotts.data.align", "Add word timestamps to a (audio, transcript) manifest by CTC forced alignment."),
-        ("pack", "donglaotts.data.pack", "Encode an aligned manifest into the packed latent store used for training."),
-        ("phonemize", "donglaotts.data.phonemize", "Precompute the phoneme tables of the packed train manifest and the validation manifest."),
-        ("export", "donglaotts.export", "Training checkpoints -> release directory (safetensors fp32/bf16, .pt, config, codec)."),
-        ("export-onnx", "donglaotts.onnx.export", "Release student/teacher -> ONNX graphs for CPU inference (needs the export extra)."),
-    ]  # fmt: skip
-    import sys
+    module = next(m for n, m, _ in _DATA_COMMANDS if n == name)
+    import typer
 
-    wanted = next(
-        (a for a in sys.argv[1:] if not a.startswith("-")), None
-    )  # import only the module of the command being run
-    for name, module, help_ in specs:
-        if name != wanted:
-            app.command(name, help=help_, context_settings={"allow_extra_args": True, "ignore_unknown_options": True})(
-                lambda: None
-            )
-            continue
-        try:
-            app.command(name, help=help_)(importlib.import_module(module).main)
-        except ModuleNotFoundError as exc:
-            msg = _hint(exc) or str(exc)
-
-            def stub(msg: str = msg):
-                typer.echo(msg, err=True)
-                raise typer.Exit(1)
-
-            app.command(
-                name,
-                help=f"{help_} (needs the torch extra)",
-                context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
-            )(stub)
+    app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+    app.command(name)(importlib.import_module(module).main)
+    app(args=[name, *args], prog_name="donglaotts")
 
 
-def main() -> None:
-    _register_data_commands()
+def main(argv: list[str] | None = None) -> None:
+    argv = sys.argv[1:] if argv is None else list(argv)
     try:
-        app()
+        if argv and argv[0] in {n for n, _, _ in _DATA_COMMANDS}:
+            _run_data_command(argv[0], argv[1:])
+            return
+        a = _build_parser().parse_args(argv)
+        a.func(a)
     except ModuleNotFoundError as exc:
         msg = _hint(exc)
         if msg is None:
             raise
-        typer.echo(msg, err=True)
+        print(msg, file=sys.stderr)
         raise SystemExit(1) from None
 
 

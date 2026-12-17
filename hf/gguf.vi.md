@@ -24,13 +24,13 @@ base_model_relation: quantized
 **1. Biên dịch runtime C++ một lần** (cần cmake và trình biên dịch C++17):
 ```bash
 git clone https://github.com/DongLaoAI/donglao-tts && cd donglao-tts/cpp && tools/build.sh native && cd ../..
-pip install "donglaotts[onnx]" huggingface_hub soundfile        # không cài PyTorch
+pip install "donglaotts[onnx]"        # không cài PyTorch
 ```
 **2. Chạy** (copy nguyên đoạn này; chỉ tải model GGUF này, giọng đọc dùng giọng có sẵn):
 ```python
 import sys
 import soundfile as sf
-from huggingface_hub import snapshot_download
+from donglaotts.hub import snapshot_download
 from donglaotts.voices import load_preset
 
 sys.path.insert(0, "donglao-tts/cpp/tools")

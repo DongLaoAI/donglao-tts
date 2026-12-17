@@ -11,6 +11,9 @@ Locally (`weights/v1`) they live side by side: pytorch/, onnx/student/, gguf/stu
 
 from pathlib import Path
 
+from donglaotts import _hf
+from donglaotts._hf import snapshot_download  # noqa: F401  (public: `from donglaotts.hub import snapshot_download`)
+
 SUFFIX = {
     "pytorch": "",
     "checkpoints": "",  # same repository as pytorch: only the checkpoint.pt files
@@ -38,8 +41,6 @@ def download_release(
     revision: str | None = None,
 ) -> Path:
     """Fetch the chosen formats of `base` into the local layout under `out`; returns `out`."""
-    from huggingface_hub import snapshot_download
-
     out = Path(out)
     if not formats:
         raise ValueError(
@@ -63,5 +64,5 @@ def download_release(
             patterns, target = ["*"], out / "onnx" / "student"
         else:
             patterns, target = ["*"], out / "gguf" / "student"
-        snapshot_download(repo_id=rid, revision=revision, allow_patterns=patterns, local_dir=str(target))
+        _hf.snapshot_download(repo_id=rid, revision=revision, allow_patterns=patterns, local_dir=str(target))
     return out
