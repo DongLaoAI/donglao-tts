@@ -13,9 +13,6 @@ Open-source zero-shot text-to-speech for **Vietnamese and English, including cod
 > **Fast and light on a plain CPU, no GPU needed.** The student model has only **28.6M parameters**. The ONNX and GGUF builds (no PyTorch)
 > deliver the **first audio in under 50 ms** when streaming, generate speech **about 15–25 times faster than real time** on 4 CPU threads
 > (one minute of audio in roughly 2.5–4 seconds) and use only **87–178 MiB of RAM (GGUF)** or about **430 MiB (ONNX)**. The GGUF q8_0 build is 60 MiB on disk.
->
-> <sub>Measured on an AMD Threadripper 9960X, 4 threads, 4–5 s sentences, RAM is the process memory while reading one sentence; a busy machine can be about 20% slower. "First audio" is measured with ONNX `stream`
-> and with GGUF through the C API / `dtts_cli` (the Python GGUF wrapper currently returns the whole sentence at once). Full table: [Formats and speed](#formats).</sub>
 
 [![CI](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/donglaotts?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![Python](https://img.shields.io/pypi/pyversions/donglaotts?logo=python&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![GitHub](https://img.shields.io/badge/GitHub-donglao--tts-181717?logo=github&logoColor=white)](https://github.com/DongLaoAI/donglao-tts)
 
