@@ -1,0 +1,204 @@
+"""Engines of the web server that do not use PyTorch: ONNX (`onnx/student`) and GGUF (`gguf/student/student-<precision>.gguf`, C++ runtime).
+
+Both look like `DongLaoTTS` to the server: `encode_voice(wav, sample_rate)`, `synthesize(text, latents, ...) -> Synthesis`.
+A model id is one of: student, teacher (PyTorch), onnx, gguf-f16, gguf-q8_0, gguf-f32. Only what is on disk is offered."""
+
+from __future__ import annotations
+
+import os
+import sys
+import threading
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from donglaotts.inference import VARIANTS, Synthesis, pytorch_dir
+from donglaotts.text import Phonemes, split_text
+
+PRECISIONS = ("f16", "q8_0", "f32")
+LABELS = {
+    "student": "student (PyTorch)",
+    "teacher": "teacher (PyTorch)",
+    "onnx": "student (ONNX)",
+    "gguf-f16": "student (GGUF f16)",
+    "gguf-q8_0": "student (GGUF q8_0)",
+    "gguf-f32": "student (GGUF f32)",
+}
+ALL_MODELS = (*VARIANTS, "onnx", *(f"gguf-{p}" for p in PRECISIONS))
+PAUSE_MS = 120.0
+
+
+def onnx_dir(release: str | Path) -> Path | None:
+    for p in (Path(release) / "onnx" / "student", Path(release)):
+        if (p / "lm_step.onnx").exists():
+            return p
+    return None
+
+
+def gguf_file(release: str | Path, precision: str) -> Path | None:
+    for d in (Path(release) / "gguf" / "student", Path(release)):
+        if (d / f"student-{precision}.gguf").exists():
+            return d / f"student-{precision}.gguf"
+    return None
+
+
+def cpp_files() -> tuple[Path, Path] | None:
+    """(dtts_py.py, libdtts_c.so) of the C++ runtime: env DONGLAOTTS_CPP, or the `cpp/` folder of a source checkout."""
+    roots = [Path(os.environ["DONGLAOTTS_CPP"])] if os.environ.get("DONGLAOTTS_CPP") else []
+    roots += [p / "cpp" for p in Path(__file__).resolve().parents] + [Path("cpp")]
+    for r in roots:
+        py = r / "tools" / "dtts_py.py"
+        for sub in ("build-native", "build"):
+            lib = r / sub / "libdtts_c.so"
+            if py.exists() and lib.exists():
+                return py, lib
+    return None
+
+
+DEFAULT_REPO = "DongLao/DongLao-TTS-v1"
+
+
+def resolve(weights: str | None) -> tuple[Path, str | None]:
+    """`weights` is a local release folder (weights/v1) or a Hugging Face base repo (OWNER/DongLao-TTS-v1).
+    -> (folder with the release layout, repo or None). A repo is fetched into `~/.cache/donglaotts/<repo>` (env DONGLAOTTS_HOME),
+    one format at a time, the first time its model is used."""
+    if not weights:
+        weights = "weights/v1" if Path("weights/v1").is_dir() else DEFAULT_REPO
+    if Path(weights).is_dir():
+        return Path(weights), None
+    home = Path(os.environ.get("DONGLAOTTS_HOME", "~/.cache/donglaotts")).expanduser()
+    return home / weights.replace("/", "--"), weights
+
+
+def available(release: str | Path, remote: str | None = None) -> list[str]:
+    """Model ids that can be served: those on disk, or (for a repo) all of them, best first."""
+    if remote:
+        out = [*VARIANTS, "onnx"]
+        return out + ([f"gguf-{p}" for p in PRECISIONS] if cpp_files() else [])
+    out = [v for v in VARIANTS if (pytorch_dir(release) / v / "config.yaml").exists()]
+    if onnx_dir(release):
+        out.append("onnx")
+    if cpp_files():
+        out += [f"gguf-{p}" for p in PRECISIONS if gguf_file(release, p)]
+    return out
+
+
+def fetch(release: Path, remote: str | None, model_id: str) -> None:
+    """Download what `model_id` needs from its own repo (and nothing else) unless it is already there."""
+    if remote is None:
+        return
+    have = {
+        "student": (pytorch_dir(release) / "student" / "config.yaml").exists(),
+        "teacher": (pytorch_dir(release) / "teacher" / "config.yaml").exists(),
+        "onnx": onnx_dir(release) is not None,
+    }
+    if have.get(model_id) or (model_id.startswith("gguf-") and gguf_file(release, model_id[5:])):
+        return
+    from donglaotts.hub import download_release
+
+    fmt = "pytorch" if model_id in VARIANTS else "onnx" if model_id == "onnx" else f"{model_id[5:]}-gguf"
+    download_release(remote, release, [fmt], [model_id] if model_id in VARIANTS else None)
+
+
+def _result(wav: np.ndarray, sr: int, chunks: int) -> Synthesis:
+    wav = np.asarray(wav, np.float32)
+    return Synthesis(audio=wav, sample_rate=sr, seconds=len(wav) / sr, eos_fired=True, chunks=chunks)
+
+
+class OnnxEngine:
+    kind = "onnx"
+    device = torch.device("cpu")
+
+    def __init__(self, release: str | Path):
+        from donglaotts.onnx import OnnxTTS
+
+        self.tts = OnnxTTS(str(onnx_dir(release)))
+        self.sample_rate = self.tts.sample_rate
+        self._lock = threading.Lock()
+
+    def encode_voice(self, wav, sample_rate=None) -> np.ndarray:
+        with self._lock:
+            return self.tts.encode_voice(np.asarray(wav, np.float32), sample_rate)[0]
+
+    def synthesize(
+        self, text, latents, temperature=None, cfg=None, seed=None, eos_threshold=None, max_seconds=None, **_
+    ):
+        voice = np.ascontiguousarray(np.asarray(latents, np.float32).reshape(1, -1, 64))
+        with self._lock:
+            wav = self.tts.synthesize_long(
+                text, voice, temp=temperature, eos_threshold=eos_threshold, max_sec=max_seconds, seed=seed or 0
+            )
+        return _result(wav, self.sample_rate, 1)
+
+
+class GgufEngine:
+    """The C++ runtime through ctypes. It has no voice encoder: cloning from audio uses `encoder.onnx` of the ONNX folder if there is one
+    (3 files, no PyTorch); built-in and saved voices need nothing."""
+
+    kind = "gguf"
+    device = torch.device("cpu")
+
+    def __init__(self, release: str | Path, precision: str, remote: str | None = None):
+        self.remote = remote
+        files = cpp_files()
+        if files is None:
+            raise RuntimeError("the C++ runtime is not built (cpp/tools/build.sh native) or DONGLAOTTS_CPP is not set")
+        sys.path.insert(0, str(files[0].parent))
+        try:
+            from dtts_py import CppTTS
+        finally:
+            sys.path.remove(str(files[0].parent))
+        model = gguf_file(release, precision)
+        vocab = next(
+            (p for p in (model.parent / "phonemes.json", pytorch_dir(release) / "phonemes.json") if p.exists()),
+            None,
+        )
+        self.tts = CppTTS(str(model), lib=str(files[1]), vocab=str(vocab) if vocab else None)
+        self.sample_rate = self.tts.sample_rate
+        self._enc_dir = onnx_dir(release)
+        self._enc = None
+        self._lock = threading.Lock()
+
+    def encode_voice(self, wav, sample_rate=None) -> np.ndarray:
+        if self._enc is None:
+            from donglaotts.onnx import VoiceEncoder
+
+            if self._enc_dir is not None:
+                self._enc = VoiceEncoder(self._enc_dir)
+            elif self.remote:  # only the 3 encoder files of the ONNX repo
+                self._enc = VoiceEncoder.from_pretrained(self.remote + "-onnx")
+            else:
+                raise ValueError(
+                    "GGUF has no voice encoder: use a built-in voice, or download the ONNX files (donglaotts download --formats onnx)"
+                )
+        return self._enc.encode(np.asarray(wav, np.float32), sample_rate)
+
+    def synthesize(
+        self, text, latents, temperature=None, cfg=None, seed=None, eos_threshold=None, max_seconds=None, **_
+    ):
+        kw = {}
+        if temperature is not None:
+            kw["temp"] = float(temperature)
+        if eos_threshold is not None:
+            kw["eos_threshold"] = float(eos_threshold)
+        if max_seconds is not None:
+            kw["max_sec"] = float(max_seconds)
+        voice = np.ascontiguousarray(np.asarray(latents, np.float32).reshape(-1, 64))
+        sentences = [str(text)] if isinstance(text, Phonemes) else split_text(str(text))
+        pause = np.zeros(int(self.sample_rate * PAUSE_MS / 1000), np.float32)
+        parts: list[np.ndarray] = []
+        with self._lock:
+            for i, s in enumerate(sentences):
+                if i:
+                    parts.append(pause)
+                run = self.tts.synthesize_phonemes if isinstance(text, Phonemes) else self.tts.synthesize
+                wav, _ = run(s, voice, seed=(seed or 0) + i, **kw)
+                parts.append(wav)
+        return _result(np.concatenate(parts) if parts else np.zeros(0, np.float32), self.sample_rate, len(sentences))
+
+
+def load(release: str | Path, model_id: str, remote: str | None = None):
+    if model_id == "onnx":
+        return OnnxEngine(release)
+    return GgufEngine(release, model_id.removeprefix("gguf-"), remote)

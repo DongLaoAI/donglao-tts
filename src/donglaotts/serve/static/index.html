@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DongLao-TTS</title>
+<link rel="icon" type="image/svg+xml" href="/static/img/icon.svg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12M23 10v4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6 12 12.5l8.7-4.9M12 22V12.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-magic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 11-11M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4L21 13l-1.4.6L19 15l-.6-1.4L17 13l1.4-.6z"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+  <symbol id="i-gender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="14" r="5"/><path d="M13 10l7-7M15 3h5v5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 14 4-5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-starf" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5z"/></symbol>
+  <symbol id="i-voices2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="DongLao-TTS">
+    <img src="/static/img/icon.svg" alt="">
+    <div><b>DongLao-TTS</b></div>
+  </a>
+  <nav class="side">
+    <button class="nav on" data-view="tts" data-t="nav_tts"><svg><use href="#i-wave"/></svg><span data-i="nav_tts">Tạo giọng nói</span></button>
+    <button class="nav" data-view="manage" data-t="nav_manage"><svg><use href="#i-box"/></svg><span data-i="nav_manage">Quản lý giọng</span></button>
+    <button class="nav" data-view="history" data-t="nav_history"><svg><use href="#i-clock"/></svg><span data-i="nav_history">Lịch sử</span></button>
+    <button class="nav" data-view="settings" data-t="nav_settings"><svg><use href="#i-gear"/></svg><span data-i="nav_settings">Cấu hình</span></button>
+  </nav>
+
+  <div class="grow"></div>
+  <span class="status"><i id="dot"></i><span data-i="local">Local (Offline)</span></span>
+  <label class="keybox hidden" id="authbox"><span data-i="key">API key</span><input id="key" type="password" autocomplete="off"></label>
+  <div class="lang" role="group" aria-label="Language"><button data-l="vi">VI</button><button data-l="en">EN</button></div>
+  <button class="iconbtn" id="theme" data-t="theme" aria-label="Theme"><span class="sun"><svg><use href="#i-sun"/></svg></span><span class="moon"><svg><use href="#i-moon"/></svg></span></button>
+  <button class="iconbtn" id="fullscreen" aria-label="Fullscreen" data-t="fullscreen"><svg><use href="#i-full"/></svg></button>
+</header>
+
+<div class="app">
+  <main>
+    <!-- ======================================================= TTS -->
+    <section id="v-tts" class="view tts">
+      <div class="card work">
+        <div class="sech">
+          <h2><svg><use href="#i-doc"/></svg><span data-i="t_text">Văn bản</span></h2>
+          <div class="tools">
+            <button class="tb" id="loadfile" data-t="open"><svg><use href="#i-folder"/></svg><span data-i="open">Mở tệp</span></button>
+            <input type="file" id="txtfile" accept=".txt,text/plain" hidden>
+            <button class="tb" id="paste" data-t="paste"><svg><use href="#i-paste"/></svg><span data-i="paste">Dán</span></button>
+            <div class="menuwrap">
+              <button class="tb" id="exbtn" data-t="examples"><svg><use href="#i-magic"/></svg><span data-i="examples">Ví dụ</span></button>
+              <div class="menu right hidden" id="exmenu"></div>
+            </div>
+            <button class="tb" id="clear" data-t="clear"><svg><use href="#i-trash"/></svg><span data-i="clear">Xoá</span></button>
+
+          </div>
+        </div>
+        <div class="textwrap">
+          <textarea data-t="t_text" id="text" spellcheck="false" maxlength="20000"></textarea>
+          <span class="count" id="count">0</span>
+        </div>
+
+        <div id="controls">
+          <div class="sech">
+            <h2><svg><use href="#i-sliders"/></svg><span data-i="setup"></span></h2>
+            <button class="tb" id="advanced"><span data-i="adv"></span><svg><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="grid3">
+          <label><span class="lb"><svg><use href="#i-chat"/></svg><span data-i="language">Ngôn ngữ</span></span>
+            <select id="lang"><option value="auto"></option><option value="vi"></option><option value="en"></option></select></label>
+          <label><span class="lb"><svg><use href="#i-layers"/></svg><span data-i="model">Mô hình</span></span><select id="variant"></select></label>
+          <label><span class="lb"><svg><use href="#i-doc"/></svg><span data-i="format">Định dạng</span></span>
+            <select id="fmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
+          <div class="sl"><div class="slh"><span class="lb"><svg><use href="#i-gauge"/></svg><span data-i="speed">Tốc độ</span></span><b id="speedv">1.00×</b></div><input type="range" id="speed" data-t="speed" min="0.5" max="2" step="0.05" value="1"></div>
+          <div class="sl"><div class="slh"><span class="lb"><svg><use href="#i-wave"/></svg><span data-i="pitch">Cao độ</span></span><b id="pitchv">0.0 st</b></div><input type="range" id="pitch" data-t="pitch" min="-6" max="6" step="0.5" value="0"></div>
+          <div class="sl"><div class="slh"><span class="lb"><svg><use href="#i-vol"/></svg><span data-i="volume">Âm lượng</span></span><b id="volumev">100%</b></div><input type="range" id="volume" data-t="volume" min="0" max="200" step="5" value="100"></div>
+        </div>
+
+        </div>
+        <div class="actions">
+          <button id="picked" data-t="choose"><svg><use href="#i-mic"/></svg><span id="govoice"></span><svg><use href="#i-chev"/></svg></button>
+          <button class="tb compact" id="adjust" data-t="setup"><svg><use href="#i-sliders"/></svg><span data-i="setup"></span></button>
+          <button class="go" id="go"><svg class="gi"><use href="#i-wave"/></svg><span id="gotxt" data-i="go">Tạo giọng nói</span><span class="gobars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+        </div>
+        <div class="result empty" id="result">
+          <div class="pbar">
+            <button class="pp" id="rplay" data-t="play" aria-label="play" disabled><svg><use href="#i-play"/></svg></button>
+            <div class="rmid">
+              <div class="rhead"><svg class="ok"><use href="#i-check"/></svg><b data-i="result">Kết quả</b><span class="rmeta" id="rmeta"></span><span class="time" id="rtime"></span></div>
+              <canvas id="wave" width="900" height="34"></canvas>
+              <span class="rempty" id="rempty" data-i="rempty">Âm thanh sẽ hiện ở đây sau khi bấm “Tạo giọng nói”.</span>
+            </div>
+            <button class="iconbtn sm" id="rmute" data-t="mute" aria-label="mute" disabled><svg><use href="#i-vol"/></svg></button>
+            <div class="menuwrap">
+              <button class="iconbtn sm" id="rmore" data-t="actions" aria-label="more" disabled><svg><use href="#i-more"/></svg></button>
+              <div class="menu right up hidden" id="rmenu">
+                <button data-act="copy" data-i="copytext">Sao chép văn bản</button>
+                <button data-act="again" data-i="again">Tạo lại (seed khác)</button>
+                <button data-act="history" data-i="openhist">Mở lịch sử</button>
+              </div>
+            </div>
+            <a class="dl disabled" id="rdl" data-t="download" href="#" download><svg><use href="#i-down"/></svg><span data-i="download">Tải xuống</span></a>
+          </div>
+          <audio id="raudio" preload="auto"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= manage -->
+    <section id="v-manage" class="view hidden">
+      <div class="card page">
+        <div class="head"><span class="hicon"><svg><use href="#i-box"/></svg></span><div><h1 data-i="nav_manage">Quản lý giọng</h1><p data-i="manage_sub">Giọng đã lưu, giọng mặc định và nhãn vùng miền của giọng có sẵn.</p></div></div>
+        <div class="sec">
+          <div class="sech"><h2 data-i="my_voices">Giọng đã lưu (clone)</h2></div>
+          <div class="list" id="savedlist"></div>
+        </div>
+        <div class="sec">
+          <div class="sech"><h2 data-i="tab_presets">Giọng có sẵn</h2><span class="hint" data-i="region_hint">Nghe rồi gán vùng miền; nhãn được lưu trên máy chủ này.</span></div>
+          <div class="list" id="presetadmin"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= history -->
+    <section id="v-history" class="view hidden">
+      <div class="card page">
+        <div class="head"><span class="hicon"><svg><use href="#i-clock"/></svg></span><div><h1 data-i="nav_history">Lịch sử</h1><p data-i="hist_sub">Âm thanh chỉ nghe lại được trong phiên này; văn bản được giữ lại để tạo lại.</p></div>
+          <div class="grow"></div><button class="tb" id="clearhist"><svg><use href="#i-trash"/></svg><span data-i="clearhist">Xoá lịch sử</span></button></div>
+        <div class="list sec" id="histlist"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= settings -->
+    <section id="v-settings" class="view hidden">
+      <div class="card page">
+        <div class="head"><span class="hicon"><svg><use href="#i-gear"/></svg></span><div><h1 data-i="nav_settings">Cấu hình</h1><p data-i="set_sub">Lưu trong trình duyệt này.</p></div></div>
+        <div class="sec form">
+          <label><span data-i="key">API key</span><input id="key2" type="password" autocomplete="off"><small class="hint" data-i="keyhint">Chỉ cần khi server chạy với --api-key.</small></label>
+          <label><span data-i="defvoice">Giọng mặc định</span><select id="setvoice"></select></label>
+          <label><span data-i="model">Mô hình</span><select id="setvariant"></select></label>
+          <label><span data-i="language">Ngôn ngữ</span><select id="setlang"><option value="auto"></option><option value="vi"></option><option value="en"></option></select></label>
+          <label><span data-i="format">Định dạng</span><select id="setfmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
+          <div class="formbtn"><button class="btn primary" id="savesettings" data-i="savesettings">Lưu cấu hình</button></div>
+        </div>
+        <div class="sec">
+          <div class="sech"><h2 data-i="sysinfo">Thông tin hệ thống</h2></div>
+          <div class="kv" id="syskv"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================= voice panel -->
+  <aside class="card picker">
+    <div class="phead"><svg class="pic"><use href="#i-mic"/></svg><h2 data-i="choose">Chọn giọng nói</h2></div>
+    <div class="modes" role="group">
+      <button data-mode="library" class="on"><svg><use href="#i-voices2"/></svg><span data-i="m_library">Có sẵn</span></button>
+      <button data-mode="upload"><svg><use href="#i-up"/></svg><span data-i="m_upload">Tải lên</span></button>
+      <button data-mode="mic"><svg><use href="#i-rec"/></svg><span data-i="m_mic">Ghi âm</span></button>
+    </div>
+
+    <div id="p-library" class="pbody">
+      <div class="searchrow">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="fsearch" data-ph="searchph" placeholder="Tìm giọng theo tên…"></label>
+        <button class="iconbtn sq" id="filterbtn" aria-expanded="false" aria-label="filter" data-t="filters"><svg><use href="#i-filter"/></svg><i class="fdot hidden" id="fdot"></i></button>
+      </div>
+      <div class="filters hidden" id="filters">
+        <select id="fgender" data-t="gender" aria-label="gender"></select>
+        <select id="fregion" data-t="region" aria-label="region"></select>
+        <select id="fage" data-t="age" aria-label="age"></select>
+      </div>
+      <div class="ptabs">
+        <button data-pt="all" class="on"><span><span data-i="all">Tất cả</span> <span class="n" id="nall">0</span></span></button>
+        <button data-pt="fav"><svg><use href="#i-star"/></svg><span><span data-i="fav">Yêu thích</span> <span class="n" id="nfav">0</span></span></button>
+        <button data-pt="recent"><svg><use href="#i-clock"/></svg><span data-i="recentv">Gần dùng</span></button>
+      </div>
+      <div role="listbox" class="vlist" id="vlist"></div>
+    </div>
+
+    <div id="p-upload" class="pbody hidden">
+      <label class="drop" id="drop" tabindex="0">
+        <svg><use href="#i-up"/></svg>
+        <span><b data-i="drop">Kéo thả tệp âm thanh vào đây</b><br><span data-i="or">hoặc</span> <u data-i="browse">chọn tệp</u></span>
+        <small data-i="uphint">wav / flac / ogg, giọng nói sạch 3–10 giây. Chỉ 5 giây đầu được dùng.</small>
+        <input type="file" id="file" accept="audio/*" hidden>
+      </label>
+      <audio id="upprev" controls class="hidden"></audio>
+    </div>
+
+    <div id="p-mic" class="pbody hidden">
+      <div class="recbox">
+        <button class="recbtn" id="rec"><svg><use href="#i-rec"/></svg><span id="rectxt" data-i="rec">Bắt đầu ghi</span></button>
+        <div class="meter"><i id="level"></i></div>
+        <span class="hint" id="recinfo"></span>
+        <small class="hint" data-i="michint">Đọc tự nhiên 5–10 giây ở nơi yên tĩnh. Trình duyệt cần quyền micro (localhost hoặc HTTPS).</small>
+      </div>
+      <audio id="recprev" controls class="hidden"></audio>
+    </div>
+
+    <div id="saverow" class="saverow hidden">
+      <span class="hint" data-i="save_hint">Lưu lại để dùng lần sau:</span>
+      <div class="saveline"><input id="vname" maxlength="64" data-ph="vnameph" placeholder="Tên giọng"><button class="btn" id="savevoice" data-i="save">Lưu</button></div>
+    </div>
+  </aside>
+</div>
+<dialog id="options" aria-labelledby="atitle">
+  <h2 id="atitle" data-i="adv"></h2>
+          <div class="gen4">
+            <label><span data-i="temp">Nhiệt độ</span><input id="temp" type="number" step="0.05" min="0.05" max="1.5"></label>
+            <label><span>CFG</span><input id="cfg" type="number" step="0.1" min="1" max="4"></label>
+            <label><span>Seed</span><input id="seed" type="number" step="1" placeholder="auto"></label>
+            <label><span data-i="maxs">Tối đa (giây)</span><input id="maxs" type="number" step="1" min="2" max="30" value="20"></label>
+          </div>
+          <div class="phrow">
+            <button class="tb" id="showph"><span data-i="showph">Xem phoneme</span></button>
+            <span class="hint" data-i="phhint">Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên phoneme”.</span>
+          </div>
+          <div id="phbox" class="hidden">
+            <textarea id="phon" data-t="showph" rows="2" spellcheck="false"></textarea>
+            <label class="chk"><input type="checkbox" id="usephon"> <span data-i="usephon">Đọc nguyên chuỗi phoneme này thay cho văn bản</span></label>
+          </div>
+          <p class="hint fxnote" data-i="fxnote">Tốc độ, cao độ, âm lượng được xử lý trên âm thanh sau khi tạo; thay đổi lớn sẽ nghe kém tự nhiên.</p>
+  <button class="btn primary" data-close data-i="done"></button>
+</dialog>
+<dialog id="sheet">
+  <button class="btn primary" data-close data-i="done"></button>
+</dialog>
+<div id="status" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

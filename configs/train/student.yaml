@@ -1,0 +1,73 @@
+# DongLao-TTS v1 STUDENT (6 layers): depth distillation from the teacher with classifier-free guidance baked in (200k steps).
+#   donglaotts train configs/train/student.yaml
+# The student's backbone starts from the teacher's bottom+top layers and regresses onto the teacher's guided output
+# z_null + 2.0 * (z - z_null); the flow head and the EOS head are copied from the teacher and frozen.
+model_config: student.yaml
+assets_dir: weights/v1/pytorch
+run_dir: runs/student
+seed: 42
+
+data:
+  train_jsonl: data/my/train_packed.jsonl
+  valid_jsonl: data/my/valid_aligned.jsonl
+  phones: data/my/phones_train
+  valid_phones: data/my/phones_valid
+  max_duration_sec: 30.0
+  max_voice_prompt_sec: 5.0
+  prompt_trim_max_sec: 0.5
+  final_punct_dropout: 0.3
+  loader_procs: 8
+  num_bucket_batches: 5
+  shuffle_block_units: 0
+  latent_stats: false               # keep the normalisation of the teacher: it is copied with the weights
+
+# --- distillation -------------------------------------------------------------------------------------------
+distill_cfg_coef: 2.0
+distill_teacher_config: teacher.yaml
+distill_teacher_weights: weights/v1/pytorch/teacher/model.safetensors   # or a runs/teacher/checkpoint_*.pt (EMA is used)
+distill_teacher_use_ema: true
+text_dropout: 0.0                   # the student's inputs are always fully conditioned
+voice_dropout: 0.0
+flow_batch_multiplier: 1
+eos_loss_weight: 0.1
+stats_ema_steps: 0
+
+optim:
+  type: muon
+  lr: 4.0e-4
+  muon_lr: 0.005
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  max_norm: 1.0
+  warmup_steps: 1000
+  schedule: cosine
+  lr_min_ratio: 0.0
+ema_decay: 0.9999
+compile: true
+
+batch_size: 16
+grad_accum_steps: 4
+max_steps: 200000
+
+log_freq: 200
+valid_freq: 10000
+num_valid_batches: 50
+valid_batch_size: 16
+ckpt_freq: 5000
+num_ckpt_keep: 3
+ckpt_keep_every: 20000
+sample_freq: 5000
+sample_num_voices: 3
+sample_prompt_sec: 4.0
+sample_max_sec: 20.0
+sample_temp: 0.5
+sample_cfg_coef: 1.0                # no guidance at inference
+sample_eos_thresholds: [-4.0, -1.0]
+sample_use_ema: true
+sample_sentences:
+  - "The quick brown fox jumps over the lazy dog."
+  - "Training is still running; this voice is a work in progress."
+  - "xin chào, đây là giọng nói đang được huấn luyện, chất lượng sẽ còn thay đổi."
+  - "hôm nay trời nắng đẹp, chúng tôi cùng nhau đi dạo quanh hồ."
+  - "sáng nay tôi họp online với team marketing, rồi gửi email báo cáo cho khách hàng."
+  - "bạn có thể mở app, chọn phần settings và bật chế độ notification nhé."

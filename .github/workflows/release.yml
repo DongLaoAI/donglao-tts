@@ -1,0 +1,26 @@
+name: release
+# Publishes to PyPI when a version tag is pushed:  git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi              # GitHub environment named "pypi" (Settings > Environments)
+    permissions:
+      contents: read
+      id-token: write              # PyPI Trusted Publishing: no API token is stored anywhere
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: the tag must match the package version
+        run: |
+          VERSION=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$VERSION" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != pyproject version v$VERSION"; exit 1; }
+      - name: "tests (no weights needed, tests that need them are skipped)"
+        run: uv venv && uv pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu && uv run --no-sync pytest -q
+      - run: uv build
+      - run: uvx twine check dist/*
+      - run: uv publish

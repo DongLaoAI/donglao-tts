@@ -1,0 +1,36 @@
+# DongLao-TTS v1 TEACHER: 24-layer causal transformer, d_model 512, LSD flow head 512 x 6, phoneme input (73 symbols),
+# 64-d latents @ 12.5 Hz of the frozen donglaodec codec (24 kHz). Trained with classifier-free guidance (cfg 2.0 at inference).
+# Relative paths below are resolved against the assets directory (weights/v1/pytorch).
+codec:
+  type: donglaodec
+  path: codec
+  latent_dim: 64
+  sample_rate: 24000
+  frame_rate: 12.5
+
+default_temperature: 0.7
+default_eos_threshold: -4.0
+default_cfg_coef: 2.0
+
+flow_lm:
+  dtype: float32
+  insert_bos_before_voice: true   # the CFG null branch is [bos] alone
+  time_norm: rms                  # standard RMSNorm in the flow head's time embedding
+  flow:
+    depth: 6
+    dim: 512
+  transformer:
+    d_model: 512
+    hidden_scale: 4
+    dim_feedforward: 2048
+    max_period: 10000
+    num_heads: 8
+    num_layers: 24
+    activation: gelu_exact
+  conditioners:
+    duration_delta: true          # global duration condition summed onto every audio frame (training always uses delta 0)
+  lookup_table:
+    dim: 512
+    n_bins: 73                    # = len(symbols) of phonemes.json
+    tokenizer: phoneme
+    tokenizer_path: phonemes.json

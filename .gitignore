@@ -1,0 +1,39 @@
+# weights, runs and data are never committed (weights go to Hugging Face)
+/weights/
+/runs/
+/data/
+/voices/
+/debugs/
+/hf_release/
+*.npy
+!/src/donglaotts/voices/*.npy
+*.wav
+!/hf/samples/**/*.wav
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.gguf
+*.weights
+*.npz
+
+# build and cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+/dist/
+/build/
+/cpp/build*/
+.venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# secrets and local files
+.env
+.env.*
+*.token
+.DS_Store
+.vscode/
+.idea/
+*.log

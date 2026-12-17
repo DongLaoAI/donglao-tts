@@ -1,0 +1,30 @@
+diff --git a/src/capi.rs b/src/capi.rs
+index 2796c82..c671102 100644
+--- a/src/capi.rs
++++ b/src/capi.rs
+@@ -177,6 +177,25 @@ pub unsafe extern "C" fn sea_g2p_phonemize(
+     }
+ }
+ 
++/// Phonemise WITHOUT normalising (what the Python `G2P.convert` does). The caller owns the result.
++///
++/// # Safety
++/// `handle` must be live and `text` a NUL-terminated UTF-8 string.
++#[no_mangle]
++pub unsafe extern "C" fn sea_g2p_phonemize_raw(
++    handle: *const SeaG2p,
++    text: *const c_char,
++) -> *mut c_char {
++    unsafe {
++        with_text(handle, text, "phonemize_raw", |g2p, input| {
++            if input.is_empty() {
++                return String::new();
++            }
++            g2p.engine.phonemize(input)
++        })
++    }
++}
++
+ /// Normalisation alone — what a chunker measures length on, because the length
+ /// that matters is the one after "3,5 triệu" has become words.
+ ///

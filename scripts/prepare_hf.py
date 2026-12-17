@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Stage the release for Hugging Face: one upload folder per repository, each with a Vietnamese README.md (the default card) and an English README.en.md.
+
+    python scripts/prepare_hf.py --owner MY_HF_NAME [--weights weights/v1] [--out hf_release]
+
+Creates (files are hard-linked from --weights, so no extra disk space; copied when that is not possible):
+    hf_release/DongLao-TTS-v1               PyTorch student + teacher (safetensors), codec, phonemes
+    hf_release/DongLao-TTS-v1-onnx          ONNX student
+    hf_release/DongLao-TTS-v1-f32-gguf / -f16-gguf / -q8_0-gguf
+    hf_release/upload.sh                    the `huggingface-cli upload` commands (nothing is uploaded by this script)
+Model cards come from hf/*.md and hf/partials/*.md ({{OWNER}}, {{BASE}}, {{partial:name}} placeholders).
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HF = ROOT / "hf"
+PRECISIONS = {
+    "f32": dict(
+        SIZE="152 MiB",
+        RTF="0.043",
+        FIRST="28 ms",
+        RAM="178 MiB",
+        NOTE_EN="Reference precision.",
+        NOTE_VI="Độ chính xác tham chiếu.",
+    ),
+    "f16": dict(
+        SIZE="77 MiB",
+        RTF="0.043",
+        FIRST="26 ms",
+        RAM="104 MiB",
+        NOTE_EN="Recommended: the same quality as f32 in our test.",
+        NOTE_VI="Khuyến nghị: chất lượng bằng f32 trong bài đo của chúng tôi.",
+    ),
+    "q8_0": dict(
+        SIZE="60 MiB",
+        RTF="0.036",
+        FIRST="19 ms",
+        RAM="87 MiB",
+        NOTE_EN="Smallest and fastest: backbone q8_0, flow head and decoder f16.",
+        NOTE_VI="Nhỏ và nhanh nhất: backbone q8_0, flow head và decoder f16.",
+    ),
+}
+
+
+def link(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        dst.unlink()
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+
+LOGO = (
+    '<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo_dark.png">'
+    '<img src="assets/logo.png" width="420" alt="DongLao-TTS"></picture></p>'
+)
+LANGSWITCH = {"vi": "**Tiếng Việt** | [English](README.en.md)", "en": "[Tiếng Việt](README.md) | **English**"}
+CATS = {
+    "vi": dict(vi="Chỉ tiếng Việt", en="Vietnamese only"),
+    "en": dict(vi="Chỉ tiếng Anh", en="English only"),
+    "mix": dict(vi="Trộn tiếng Việt và tiếng Anh", en="Vietnamese + English mixed"),
+}
+GENDER = {"vi": {"male": "nam", "female": "nữ"}, "en": {"male": "male", "female": "female"}}
+LABEL = {
+    "vi": dict(voice="Giọng", ref="Giọng tham chiếu", say="Câu"),
+    "en": dict(voice="Voice", ref="Reference voice", say="Sentence"),
+}
+
+
+def audio(base: str, rel: str) -> str:
+    url = f"https://huggingface.co/{base}/resolve/main/samples/{rel}"
+    return f'<audio controls preload="none" src="{url}"></audio>'
+
+
+def samples_md(lang: str, base: str) -> str:
+    """Reference voice -> clone, stacked vertically (renders well on any card width); data: hf/samples/samples.json."""
+    data = json.loads((HF / "samples" / "samples.json").read_text(encoding="utf-8"))
+    lab = LABEL[lang]
+    out = []
+    for cat, voices in data.items():
+        out.append(f"### {CATS[cat][lang]}\n")
+        for n, v in enumerate(voices, 1):
+            g = GENDER[lang].get(v["gender"], "")
+            out.append(f"**{lab['voice']} {n}**" + (f" ({g})" if g else "") + "\n")
+            out.append(f"{lab['ref']}:<br>{audio(base, v['ref'])}\n")
+            for i, c in enumerate(v["clones"], 1):
+                out.append(f'{lab["say"]} {i}: *"{c["text"]}"*<br>{audio(base, c["file"])}\n')
+    return "\n".join(out)
+
+
+def presets_md(lang: str) -> str:
+    """Table of the built-in voices (src/donglaotts/voices/presets.json)."""
+    path = ROOT / "src" / "donglaotts" / "voices" / "presets.json"
+    ps = json.loads(path.read_text(encoding="utf-8"))["voices"] if path.exists() else []
+    vi = lang == "vi"
+    g = {"female": "Nữ" if vi else "Female", "male": "Nam" if vi else "Male"}
+    reg = {"": "-", "bac": "Bắc" if vi else "North", "nam": "Nam" if vi else "South"}
+    show_region = any(p["region"] for p in ps)  # no column of dashes while the regional labels are not set
+    cols = [
+        "ID",
+        "Tên" if vi else "Name",
+        "Giới tính" if vi else "Gender",
+        "Độ tuổi" if vi else "Age",
+        "Giọng" if vi else "Pitch",
+    ]
+    cols += ["Vùng miền" if vi else "Region"] if show_region else []
+    rows = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for p in ps:
+        cells = [f"`preset:{p['id']}`", p["name"], g[p["gender"]], p["age"], p["pitch"]] + (
+            [reg[p["region"]]] if show_region else []
+        )
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def render(template: str, lang: str, values: dict[str, str]) -> str:
+    text = (HF / template).read_text(encoding="utf-8")
+    text = re.sub(
+        r"\{\{partial:(\w+)\}\}",
+        lambda m: (HF / "partials" / f"{m.group(1)}.{lang}.md").read_text(encoding="utf-8"),
+        text,
+    )
+    values = dict(
+        values,
+        logo=LOGO,
+        langswitch=LANGSWITCH[lang],
+        samples=samples_md(lang, values["BASE"]),
+        presets_table=presets_md(lang),
+    )
+    # partials may contain placeholders too: substitute until stable
+    for _ in range(3):
+        for k, v in values.items():
+            text = text.replace("{{" + k + "}}", v)
+    left = re.findall(r"\{\{[^}]+\}\}", text)
+    assert not left, f"{template}: unresolved {left}"
+    return text
+
+
+def write_cards(dst: Path, tpl: str, values: dict[str, str]) -> None:
+    """Vietnamese is the default card (README.md); English is README.en.md."""
+    (dst / "assets").mkdir(parents=True, exist_ok=True)
+    for name in ("logo.png", "logo_dark.png"):  # PNG renders of assets/logo.svg / logo_dark.svg (HF shows PNG reliably)
+        link(ROOT / "assets" / "png" / name, dst / "assets" / name)
+    for lang, name in (("vi", "README.md"), ("en", "README.en.md")):
+        (dst / name).write_text(render(f"{tpl}.{lang}.md", lang, values), encoding="utf-8")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--owner", required=True, help="Hugging Face user or organisation")
+    ap.add_argument("--github-owner", default=None, help="GitHub owner of the code repository (default: --owner)")
+    ap.add_argument("--weights", default=str(ROOT / "weights" / "v1"))
+    ap.add_argument("--out", default=str(ROOT / "hf_release"))
+    ap.add_argument("--name", default="DongLao-TTS-v1")
+    a = ap.parse_args()
+    w, out = Path(a.weights), Path(a.out)
+    base = f"{a.owner}/{a.name}"
+    common = dict(OWNER=a.github_owner or a.owner, BASE=base)
+    pt = w / "pytorch"
+    jobs: list[tuple[str, str]] = []
+
+    d = out / a.name  # PyTorch
+    for v in ("student", "teacher"):
+        for f in ("model.safetensors", "model.bf16.safetensors", "config.yaml", "checkpoint.pt"):
+            link(pt / v / f, d / v / f)
+    for f in (pt / "codec").iterdir():
+        link(f, d / "codec" / f.name)
+    link(pt / "phonemes.json", d / "phonemes.json")
+    link(w / "release.json", d / "release.json")
+    for f in (HF / "samples").rglob("*"):
+        if f.is_file():
+            link(f, d / "samples" / f.relative_to(HF / "samples"))
+    write_cards(d, "DongLao-TTS-v1", common)
+    jobs.append((a.name, str(d)))
+
+    d = out / f"{a.name}-onnx"
+    for f in (w / "onnx" / "student").iterdir():
+        link(f, d / f.name)
+    write_cards(d, "onnx", common)
+    jobs.append((d.name, str(d)))
+
+    for prec, p in PRECISIONS.items():
+        d = out / f"{a.name}-{prec}-gguf"
+        link(w / "gguf" / "student" / f"student-{prec}.gguf", d / f"student-{prec}.gguf")
+        link(pt / "phonemes.json", d / "phonemes.json")
+        vals = dict(
+            common,
+            PRECISION=prec,
+            SIZE=p["SIZE"],
+            RTF=p["RTF"],
+            FIRST=p["FIRST"],
+            RAM=p["RAM"],
+            PRECISION_NOTE_EN=p["NOTE_EN"],
+            PRECISION_NOTE_VI=p["NOTE_VI"],
+        )
+        write_cards(d, "gguf", vals)
+        jobs.append((d.name, str(d)))
+
+    sh = [
+        "#!/usr/bin/env bash",
+        "# Uploads every repository. Review the model cards first (license TODOs, OWNER). Add --private for a dry look.",
+        "set -euo pipefail",
+        "PRIVATE=${PRIVATE:+--private}",
+        "",
+    ]
+    for name, path in jobs:
+        sh.append(
+            f'huggingface-cli upload {a.owner}/{name} "{path}" . --repo-type model --delete README.vi.md $PRIVATE'
+        )
+    (out / "upload.sh").write_text("\n".join(sh) + "\n")
+    (out / "upload.sh").chmod(0o755)
+    for name, path in jobs:
+        size = sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file()) / 2**20
+        print(f"{name:34} {size:9.1f} MiB  -> {path}")
+
+
+if __name__ == "__main__":
+    main()

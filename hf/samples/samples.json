@@ -1,0 +1,56 @@
+{
+ "vi": [
+  {
+   "ref": "vi/ref_1.wav",
+   "speaker": "spk02986",
+   "gender": "female",
+   "ref_utmos": 3.81,
+   "clones": [
+    {
+     "file": "vi/gen_1_1.wav",
+     "text": "Ngân hàng đã gửi mã xác thực đến số điện thoại của quý khách, vui lòng không chia sẻ mã này cho bất kỳ ai.",
+     "wer": 0.0,
+     "utmos": 3.29,
+     "sim": 0.901,
+     "asr": "Ngân hàng đã gửi mã xác thực đến số điện thoại của quý khách. Vui lòng không chia sẻ mã này cho bất kỳ ai."
+    }
+   ]
+  }
+ ],
+ "en": [
+  {
+   "ref": "en/ref_1.wav",
+   "speaker": "10010",
+   "gender": "unknown",
+   "ref_utmos": 4.39,
+   "clones": [
+    {
+     "file": "en/gen_1_1.wav",
+     "text": "The quarterly report shows steady growth, and the team is confident about the next product launch.",
+     "wer": 0.0,
+     "utmos": 4.26,
+     "sim": 0.716,
+     "asr": "The quarterly report shows steady growth and the team is confident about the next product launch."
+    }
+   ]
+  }
+ ],
+ "mix": [
+  {
+   "ref": "mix/ref_1.wav",
+   "speaker": "spk02384",
+   "gender": "female",
+   "ref_utmos": 4.34,
+   "clones": [
+    {
+     "file": "mix/gen_1_1.wav",
+     "text": "Chào các bạn, hôm nay mình sẽ hướng dẫn cách đăng ký tài khoản, first you need to download the app from the store.",
+     "wer": 0.0,
+     "utmos": 3.9,
+     "sim": 0.78,
+     "asr": "Chào các bạn. Hôm nay mình sẽ hướng dẫn cách đăng ký tài khoản. First you need to download the app from the store."
+    }
+   ]
+  }
+ ]
+}

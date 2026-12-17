@@ -1,0 +1,68 @@
+# DongLao-TTS v1 TEACHER (24 layers, d_model 512). The recipe of the released checkpoint (400k steps, effective batch 64).
+#   donglaotts train configs/train/teacher.yaml          # re-running the same command resumes from the latest checkpoint
+# Data: `donglaotts align` -> `donglaotts pack` -> `donglaotts phonemize` (docs/DATA.md) writes data/my/*.
+# Quality "lifts off" around 150-200k steps with a cosine schedule: do not shorten max_steps and expect the same result.
+model_config: teacher.yaml          # built-in (src/donglaotts/config/teacher.yaml) or a path
+assets_dir: weights/v1/pytorch              # codec/ and phonemes.json
+run_dir: runs/teacher
+seed: 42
+
+data:
+  train_jsonl: data/my/train_packed.jsonl
+  valid_jsonl: data/my/valid_aligned.jsonl
+  phones: data/my/phones_train
+  valid_phones: data/my/phones_valid
+  max_duration_sec: 30.0
+  max_voice_prompt_sec: 5.0
+  prompt_trim_max_sec: 0.5
+  final_punct_dropout: 0.3
+  loader_procs: 8                   # each loader process is GIL-bound at ~70-90 rows/s
+  num_bucket_batches: 5
+  shuffle_block_units: 0            # >0 = block shuffle for stores larger than RAM on a spinning disk (e.g. 96)
+  latent_stats: true                # emb_mean / emb_std = exact stats of the training latents
+
+flow_batch_multiplier: 4            # flow-loss samples per backbone position
+eos_loss_weight: 0.1
+text_dropout: 0.2                   # classifier-free-guidance dropout
+voice_dropout: 0.2
+stats_ema_steps: 0
+
+optim:
+  type: muon
+  lr: 2.0e-4
+  muon_lr: 0.005
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  max_norm: 1.0
+  warmup_steps: 1000
+  schedule: cosine
+  lr_min_ratio: 0.0
+ema_decay: 0.999
+compile: true
+
+# Effective batch = batch_size x grad_accum_steps x GPUs = 64 rows. 16 x 4 fits one 24-32 GB GPU.
+batch_size: 16
+grad_accum_steps: 4
+max_steps: 400000
+
+log_freq: 200
+valid_freq: 2500
+num_valid_batches: 50
+ckpt_freq: 5000
+num_ckpt_keep: 3
+ckpt_keep_every: 20000              # milestones kept for listening / picking an earlier checkpoint
+sample_freq: 2000
+sample_num_voices: 3
+sample_prompt_sec: 4.0
+sample_max_sec: 20.0
+sample_temp: 0.7
+sample_cfg_coef: 2.0                # the teacher samples guided
+sample_eos_thresholds: [-4.0, -1.0]
+sample_use_ema: true
+sample_sentences:
+  - "The quick brown fox jumps over the lazy dog."
+  - "Training is still running; this voice is a work in progress."
+  - "xin chào, đây là giọng nói đang được huấn luyện, chất lượng sẽ còn thay đổi."
+  - "hôm nay trời nắng đẹp, chúng tôi cùng nhau đi dạo quanh hồ."
+  - "sáng nay tôi họp online với team marketing, rồi gửi email báo cáo cho khách hàng."
+  - "bạn có thể mở app, chọn phần settings và bật chế độ notification nhé."

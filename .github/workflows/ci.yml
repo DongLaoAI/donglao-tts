@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {python-version: ["3.10", "3.12"]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python ${{ matrix.python-version }} && uv pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: uv run --no-sync ruff check src tests scripts
+      - run: uv run --no-sync pytest -q
+  light-install:   # the ONNX / phoneme path must work without PyTorch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - run: uv venv && uv pip install "$(ls dist/*.whl)[onnx]"
+      - run: |
+          .venv/bin/python -c "import importlib.util as u; assert u.find_spec('torch') is None, 'torch must not be installed by the onnx extra'"
+          .venv/bin/python -c "from donglaotts.onnx import OnnxTTS; from donglaotts import Phonemes, phonemize; print(phonemize('Xin chào'))"
+          .venv/bin/donglaotts --help

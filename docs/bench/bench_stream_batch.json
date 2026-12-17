@@ -1,0 +1,17 @@
+{
+  "note": "Mixed-length batch (texts of 1 to 30 words, same voice), warm, RTX 5090 (GPU1) for torch, 4 threads for ONNX on a shared Threadripper 9960X. 'batch' = synthesize_batch (audio only at the end); 'stream' = stream_batch. Median of 3.",
+  "torch_gpu_student": {
+    "6":   {"batch_s": 0.526, "stream_chunk4_first1_s": 0.592, "stream_chunk8_first1_s": 0.548, "first_piece_ms": 10},
+    "128": {"batch_s": 0.947, "stream_chunk4_first1_s": 0.986, "stream_chunk8_first1_s": 1.000, "first_piece_ms": 61}
+  },
+  "mixed_length_latency_ms": {
+    "torch_gpu_B32":  {"first_piece_median": 27,  "shortest_text_done": 89,  "longest_text_done": 674},
+    "torch_gpu_B128": {"first_piece_median": 70,  "shortest_text_done": 177, "longest_text_done": 1070},
+    "onnx_cpu4_B6":   {"first_piece_median": 107, "shortest_text_done": 179, "longest_text_done": 842},
+    "onnx_cpu4_B32":  {"first_piece_median": 665, "shortest_text_done": 992, "longest_text_done": 3736}
+  },
+  "onnx_cpu4_batch_before_after_overlapped_decode": {
+    "4":  {"before_s": 0.37, "before_xrt": 20.9, "after_s": 0.27, "after_xrt": 29.0},
+    "32": {"before_s": 2.08, "before_xrt": 37.0, "after_s": 1.68, "after_xrt": 45.7}
+  }
+}

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use DongLao-TTS, please cite it as below."
+title: "DongLao-TTS: Zero-shot Vietnamese and English Text-to-Speech with Code-switching"
+type: software
+version: 1.0.0
+date-released: 2026-12-17
+authors:
+  - given-names: "Y Hop"
+    family-names: "Nguyen"
+  - given-names: "Van Toi"
+    family-names: "Giap"
+  - given-names: "Nhat Nam"
+    family-names: "Mai"
+repository-code: "https://github.com/DongLaoAI/donglao-tts"
+url: "https://huggingface.co/DongLao/DongLao-TTS-v1"
+license: MIT
