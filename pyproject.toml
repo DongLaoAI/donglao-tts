@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "donglaotts"
-version = "1.0.0"
+version = "1.0.1"
 description = "DongLao-TTS: Vietnamese + English zero-shot voice-cloning text-to-speech (flow language model on 64-d codec latents)."
 dynamic = ["readme"]   # README.md with links made absolute for PyPI (see [tool.hatch.metadata.hooks.fancy-pypi-readme])
 license = "MIT"
