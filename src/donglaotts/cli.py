@@ -71,9 +71,14 @@ def say(
     logging.basicConfig(level=logging.WARNING)
     if backend not in ("auto", "torch", "onnx"):
         raise typer.BadParameter("backend must be auto, torch or onnx")
+    onnx_folder = next(
+        (p for p in (Path(weights), Path(weights) / "onnx" / "student") if (p / "lm_step.onnx").exists()), None
+    )  # `weights/v1/onnx/student` itself, or a release folder that contains it
     use_onnx = backend == "onnx" or (
         backend == "auto" and (weights.rstrip("/").endswith("-onnx") or (Path(weights) / "lm_step.onnx").exists())
     )
+    if use_onnx and variant != "student":
+        raise typer.BadParameter("the ONNX build only has the student (use --backend torch for the teacher)")
     if text == "-":
         text = sys.stdin.read()
     if show_phonemes and not phonemes:
@@ -83,7 +88,7 @@ def say(
     if use_onnx:  # only the ONNX files are downloaded; PyTorch is not imported
         from donglaotts.onnx import OnnxTTS
 
-        onnx = OnnxTTS.from_pretrained(weights)
+        onnx = OnnxTTS.from_pretrained(str(onnx_folder) if onnx_folder else weights)
         is_saved = voice.suffix == ".npy" or str(voice).startswith("preset:")
         latents = OnnxTTS.load_voice(str(voice)) if is_saved else onnx.encode_voice(voice)
         if save_voice:

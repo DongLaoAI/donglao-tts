@@ -72,8 +72,18 @@ donglaotts say "Xin chào các bạn." --voice preset:hoang-nam \
 ```
 
 `--voice` is a built-in voice (`preset:<id>`, see [Built-in voices](#built-in-voices-no-recording-needed)) or your own clean 3–10 s clip
-(up to 5 s are used, ended at a pause). Add `--variant teacher` for the best quality (PyTorch).
-To download ahead and run offline: `donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch` (or `onnx`, `f16-gguf`), then `--weights weights/v1`.
+(up to 5 s are used, ended at a pause). Add `--variant teacher` for the best quality (PyTorch, see below for downloading the teacher).
+
+To download ahead and run offline:
+
+```bash
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # student only
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # add the teacher
+donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --out a.wav                    # PyTorch
+donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --backend onnx --out a.wav     # ONNX
+```
+
+Only the student is downloaded by default; `--variant teacher` needs the teacher downloaded as above. The ONNX build only has the student. GGUF is used from Python (see below).
 
 ### Python
 

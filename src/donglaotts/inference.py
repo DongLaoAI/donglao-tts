@@ -99,6 +99,11 @@ class DongLaoTTS:
         if variant not in VARIANTS:
             raise ValueError(f"variant must be one of {VARIANTS}")
         root = resolve_assets(source, variant, revision)
+        if not (root / variant / "config.yaml").exists():
+            raise FileNotFoundError(
+                f"the {variant} model is not in {root}. Download it with: "
+                f"donglaotts download <repo> --formats pytorch --variants student,teacher"
+            )
         config = load_config(root / variant / "config.yaml", assets_dir=root)
         from donglaotts.training.modules.builders import build_codec, build_flow_lm, load_flow_lm_state
 

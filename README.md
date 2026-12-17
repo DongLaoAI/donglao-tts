@@ -48,8 +48,6 @@ Python ≥ 3.10. Gói lõi nhẹ (phoneme, CLI, wrapper C++); phần chạy mô 
 
 Nên có GPU khi chạy PyTorch; student vẫn chạy được trên CPU. Triển khai chỉ CPU thì dùng bản ONNX hoặc GGUF (xem [Định dạng](#định-dạng)).
 
-Cần Python ≥ 3.10 và PyTorch. Nên dùng GPU; student vẫn chạy được trên CPU (chậm hơn).
-
 ## Bắt đầu nhanh
 
 Weight được **tự tải từ Hugging Face** ở lần chạy đầu và lưu cache. Mỗi định dạng là một repo riêng, bạn chỉ tải định dạng mình dùng:
@@ -71,8 +69,18 @@ donglaotts say "Xin chào các bạn." --voice preset:hoang-nam \
 ```
 
 `--voice` là giọng có sẵn (`preset:<id>`, xem [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)) hoặc file âm thanh sạch dài 3–10 giây của bạn
-(dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ). Thêm `--variant teacher` để có chất lượng tốt nhất (PyTorch).
-Muốn tải trước để chạy offline: `donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch` (hoặc `onnx`, `f16-gguf`), rồi `--weights weights/v1`.
+(dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ). Thêm `--variant teacher` để có chất lượng tốt nhất (PyTorch, xem bên dưới cách tải teacher).
+
+Muốn tải trước để chạy offline:
+
+```bash
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # chỉ student
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # thêm teacher
+donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --out a.wav                    # PyTorch
+donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --backend onnx --out a.wav     # ONNX
+```
+
+Mặc định chỉ tải student; muốn chạy `--variant teacher` thì phải tải teacher như trên. Bản ONNX chỉ có student. GGUF dùng qua Python (xem bên dưới).
 
 ### Python
 
@@ -296,7 +304,20 @@ File âm thanh mẫu (giọng tham chiếu từ tập huấn luyện -> giọng 
 
 ## Huấn luyện
 
-Xem [docs/DATA.md](docs/DATA.md) (chuẩn bị dữ liệu), [docs/TRAINING.md](docs/TRAINING.md) (teacher → student),
+```bash
+donglaotts align    data/my.jsonl data/my_aligned.jsonl --model <mô-hình-ctc-cho-ngôn-ngữ-của-bạn>
+donglaotts pack     data/my_aligned.jsonl --out data/my
+donglaotts phonemize --train data/my/train_packed.jsonl --out-train data/my/phones_train \
+                     --valid data/my/valid_aligned.jsonl --out-valid data/my/phones_valid
+# teacher: 400k bước, tự tiếp tục nếu bị ngắt
+donglaotts train configs/train/teacher.yaml
+# student: chưng cất theo độ sâu, đã gộp CFG
+donglaotts train configs/train/student.yaml
+donglaotts export --teacher runs/teacher/checkpoint_00400000.pt \
+                  --student runs/student/checkpoint_00200000.pt --out weights/mine
+```
+
+Chi tiết: [docs/DATA.md](docs/DATA.md) (chuẩn bị dữ liệu), [docs/TRAINING.md](docs/TRAINING.md) (teacher → student),
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc). Script tiện ích trong [scripts/](scripts/), ví dụ trong [examples/](examples/).
 
 ## Giới hạn
