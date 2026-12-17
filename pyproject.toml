@@ -68,7 +68,7 @@ Repository = "https://github.com/DongLaoAI/donglao-tts"
 packages = ["src/donglaotts"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/donglaotts", "/configs", "/docs", "/scripts", "/tests", "/README.md", "/README.en.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
+include = ["/src/donglaotts", "/configs", "/docs", "/scripts", "/examples", "/tests", "/README.md", "/README.en.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
            "/cpp/src", "/cpp/tools", "/cpp/tests", "/cpp/cmake", "/cpp/CMakeLists.txt", "/cpp/README.md", "/cpp/README.en.md", "/cpp/third_party/sea_g2p"]  # ggml is vendored in git only
 exclude = ["/hf/samples/**/*.wav"]
 
