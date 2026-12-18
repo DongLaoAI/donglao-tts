@@ -1,5 +1,5 @@
 "use strict";
-// DongLao-TTS web UI. Talks to the local server only: /api/info, /api/presets, /api/voices, /api/tts, /api/phonemize, /api/system.
+// DongLao-TTS web UI. Talks to the local server only: /api/info, /api/library, /api/voices, /api/tts, /api/phonemize, /api/system.
 const I = {
   vi: {
     rename: "Đổi tên", renameVoice: "Đổi tên giọng đã lưu", newName: "Tên giọng mới",
@@ -59,7 +59,7 @@ const I = {
     rec: "Bắt đầu ghi", stop: "Dừng", recording: "Đang ghi… ", michint: "Đọc tự nhiên 5–10 giây ở nơi yên tĩnh. Trình duyệt cần quyền micro (localhost hoặc HTTPS).",
     vnameph: "Tên giọng", save: "Lưu",
     language: "Ngôn ngữ", lang_auto: "Tự động", lang_vi: "Tiếng Việt", lang_en: "English",
-    gender: "Giới tính", region: "Vùng miền", age: "Độ tuổi", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
+    gender: "Giới tính", region: "Vùng miền", age: "Ngôn ngữ", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
     r_: "Chưa gán", r_bac: "Miền Bắc", r_nam: "Miền Nam",
     lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈoʊ tˈiː pˈiː/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
     fxnote: "Tốc độ, cao độ và âm lượng được xử lý trên âm thanh sau khi mô hình tạo xong; thay đổi lớn sẽ nghe kém tự nhiên.",
@@ -141,7 +141,7 @@ const I = {
     rec: "Start recording", stop: "Stop", recording: "Recording… ", michint: "Speak naturally for 5–10 s somewhere quiet. Needs microphone permission (localhost or HTTPS).",
     vnameph: "Voice name", save: "Save",
     language: "Language", lang_auto: "Auto", lang_vi: "Vietnamese", lang_en: "English",
-    gender: "Gender", region: "Region", age: "Age", model: "Model", all: "All", female: "Female", male: "Male",
+    gender: "Gender", region: "Region", age: "Language", model: "Model", all: "All", female: "Female", male: "Male",
     r_: "Not set", r_bac: "Northern", r_nam: "Southern",
     lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈoʊ tˈiː pˈiː/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
     fxnote: "Speed, pitch and volume are applied to the audio after the model has generated it; large changes sound less natural.",
@@ -172,7 +172,6 @@ const EXAMPLES = {
   ex_mix: "Xin chào các bạn, đây là giọng đọc có sẵn. Let's start the meeting at nine.",
   ex_num: "Cuộc hẹn lúc 9 giờ 30 ngày 15/8/2025, quãng đường khoảng 12,5 km.",
 };
-const AGES = ["Thiếu niên", "Trẻ", "Trung niên", "Lớn tuổi"];
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const svg = n => `<svg><use href="#i-${n}"/></svg>`;
@@ -180,7 +179,7 @@ const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("d
 let lang = store.get("ui_lang", (navigator.language || "vi").startsWith("vi") ? "vi" : "en");
 const t = k => I[lang][k] ?? k;
 
-let info = null, presets = [], saved = [], mode = "library", ptab = "all", pending = null, busy = false, lastSys = null, current = null;
+let info = null, libDefault = "", presets = [], saved = [], mode = "library", ptab = "all", pending = null, busy = false, lastSys = null, current = null;
 let sel = store.get("sel", null), favs = store.get("favs", []), recentV = store.get("recentv", []), defVoice = store.get("defvoice", null);
 let history = store.get("hist", []).map(h => ({ ...h, url: null }));  // replaced by the server's saved outputs when it keeps them
 
@@ -414,8 +413,9 @@ $$(".modes button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 const regionOf = p => p.region ? t("r_" + p.region) : "";
 function voiceItems() {
   const a = saved.map(n => ({ key: "saved:" + n, name: n, kind: "saved", meta: t("cloned_meta") }));
-  const b = presets.map(p => ({ key: "preset:" + p.id, id: p.id, name: p.name, kind: "preset", gender: p.gender, age: p.age, region: p.region || "",
-    meta: [p.gender === "female" ? t("female") : t("male"), p.age, regionOf(p)].filter(Boolean).join(" · ") }));
+  const b = presets.map(p => ({ key: "preset:" + p.id, id: p.id, name: p.name, kind: "preset", gender: p.gender, lang: p.lang, region: p.region || "",
+    meta: [p.gender === "female" ? t("female") : t("male"), t("lang_" + p.lang), regionOf(p)].filter(Boolean).join(" · ") }));
+  b.sort((x, y) => (y.id === libDefault) - (x.id === libDefault));  // the default voice first, the rest in the order of the library
   return [...a, ...b];  // the user's own voices first
 }
 const findVoice = key => voiceItems().find(v => v.key === key);
@@ -423,7 +423,7 @@ function fillFilters() {
   const g = $("#fgender"), r = $("#fregion"), a = $("#fage"), keep = [g.value, r.value, a.value];
   g.innerHTML = ""; [["", t("gender")], ["female", t("female")], ["male", t("male")]].forEach(([v, l]) => g.add(new Option(l, v)));
   r.innerHTML = ""; [["", t("region")], ["bac", t("r_bac")], ["trung", t("r_trung")], ["nam", t("r_nam")], ["none", t("r_")]].forEach(([v, l]) => r.add(new Option(l, v)));
-  a.innerHTML = ""; a.add(new Option(t("age"), "")); AGES.forEach(k => a.add(new Option(k, k)));
+  a.innerHTML = ""; [["", t("age")], ["vi", t("lang_vi")], ["en", t("lang_en")]].forEach(([v, l]) => a.add(new Option(l, v)));
   g.value = keep[0] || ""; r.value = keep[1] || ""; a.value = keep[2] || "";
 }
 function filtered() {
@@ -432,13 +432,13 @@ function filtered() {
   let list = voiceItems();
   if (ptab === "fav") list = list.filter(v => favs.includes(v.key));
   if (ptab === "recent") list = recentV.map(findVoice).filter(Boolean);
-  return list.filter(v => (!g || v.gender === g) && (!a || v.age === a) && (!r || (r === "none" ? v.kind === "preset" && !v.region : v.region === r))
+  return list.filter(v => (!g || v.gender === g) && (!a || v.lang === a) && (!r || (r === "none" ? v.kind === "preset" && v.lang === "vi" && !v.region : v.region === r))
     && (!q || v.name.toLowerCase().includes(q) || (v.id || "").includes(q)));
 }
 // preview of a voice's reference clip
 const prev = new Audio(); let prevKey = null;
 prev.onended = prev.onpause = () => { prevKey = null; renderVoices(); renderManage(); };
-const clipPath = key => key.startsWith("preset:") ? `/api/presets/${encodeURIComponent(key.slice(7))}/audio` : `/api/voices/${encodeURIComponent(key.slice(6))}/audio`;
+const clipPath = key => key.startsWith("preset:") ? `/api/library/${encodeURIComponent(key.slice(7))}/audio` : `/api/voices/${encodeURIComponent(key.slice(6))}/audio`;
 async function preview(key) {
   if (prevKey === key) { prev.pause(); return; }
   try { prev.src = await blobUrl(clipPath(key)); await prev.play(); prevKey = key; renderVoices(); renderManage(); } catch (e) { status(e.message, true); }
@@ -482,7 +482,7 @@ function renderVoices() {
 $$(".ptabs button").forEach(b => b.onclick = () => { ptab = b.dataset.pt; renderVoices(); });
 ["#fgender", "#fregion", "#fage"].forEach(i => $(i).onchange = renderVoices);
 $("#fsearch").oninput = renderVoices;
-function defaultKey() { return defVoice && findVoice(defVoice) ? defVoice : presets[0] ? "preset:" + presets[0].id : null; }
+function defaultKey() { return defVoice && findVoice(defVoice) ? defVoice : (libDefault && presets.some(p => p.id === libDefault) ? "preset:" + libDefault : presets[0] ? "preset:" + presets[0].id : null); }
 function selectVoice(key) { if (sheet.open) sheet.close(); sel = key; store.set("sel", key); setMode("library"); renderVoices(); }
 function scrollToSel() { $("#vlist .vc.on")?.scrollIntoView({ block: "nearest" }); }
 function renderPicked() {
@@ -490,7 +490,7 @@ function renderPicked() {
   $("#govoice").textContent = mode === "library" ? (v ? v.name : t("choose")) : pending ? pending.name : t(mode + "_go");
 }
 
-async function loadPresets() { presets = (await (await api("/api/presets")).json()).presets; }
+async function loadPresets() { const j = await (await api("/api/library")).json(); presets = j.voices; libDefault = j.default || ""; }
 async function loadSaved() { saved = (await (await api("/api/voices")).json()).voices; }
 async function refreshVoices() {
   await Promise.all([loadPresets(), loadSaved()]);
@@ -805,12 +805,12 @@ function renderManage() {
     const k = "preset:" + p.id, d = document.createElement("div"); d.className = "it";
     d.append(rowPlay(k));
     d.insertAdjacentHTML("beforeend", `<div class="tx"><b></b>${k === defaultKey() ? ` <span class="badge">${t("default")}</span>` : ""} <span class="hint"></span></div>`);
-    d.querySelector("b").textContent = p.name; d.querySelector(".hint").textContent = `${p.gender === "female" ? t("female") : t("male")} · ${p.age} · ${p.pitch}`;
+    d.querySelector("b").textContent = p.name; d.querySelector(".hint").textContent = `${p.gender === "female" ? t("female") : t("male")} · ${t("lang_" + p.lang)}`;
     const s = document.createElement("select"); s.dataset.preset = p.id;
     s.setAttribute("aria-label", t("region") + " · " + p.name);
     [["", t("r_")], ["bac", t("r_bac")], ["trung", t("r_trung")], ["nam", t("r_nam")]].forEach(([v, l]) => s.add(new Option(l, v))); s.value = p.region || "";
-    s.onchange = async () => { s.disabled = true; const fd = new FormData(); fd.append("region", s.value); try { await api(`/api/presets/${encodeURIComponent(p.id)}/region`, { method: "POST", body: fd }); p.region = s.value; renderVoices(); renderPicked(); } catch (e) { s.value = p.region || ""; status(e.message, true); } finally { s.disabled = false; } };
-    d.append(s);
+    s.onchange = async () => { s.disabled = true; const fd = new FormData(); fd.append("region", s.value); try { await api(`/api/library/${encodeURIComponent(p.id)}/region`, { method: "POST", body: fd }); p.region = s.value; renderVoices(); renderPicked(); } catch (e) { s.value = p.region || ""; status(e.message, true); } finally { s.disabled = false; } };
+    if (p.lang === "vi") d.append(s);  // the regional label is for Vietnamese voices
     voiceActions(d, k);
     pb.append(d);
   }

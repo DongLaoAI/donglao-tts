@@ -25,7 +25,7 @@ The 28.6M-parameter student model runs with PyTorch, ONNX Runtime, or GGUF throu
 
 **English** | [Tiếng Việt](README.vi.md) · [Docs](docs/README.md) · [Weights](https://huggingface.co/DongLao/DongLao-TTS-v1)
 
-- **Zero-shot voice cloning** from about 5 s of reference audio, or one of the 40 built-in voices.
+- **Zero-shot voice cloning** from about 5 s of reference audio, or one of the 655 built-in voices.
 - **Vietnamese, English and code-switching** in the same sentence.
 - **CPU-first and offline:** ONNX and GGUF builds need no PyTorch and no GPU; after the weights are downloaded nothing leaves your machine.
 - **Real-time streaming** (first audio after one 80 ms frame) and batch synthesis.
@@ -81,7 +81,7 @@ The 28.6M-parameter student model runs with PyTorch, ONNX Runtime, or GGUF throu
 | Student model | 6 layers, 28.6M parameters (language-model backbone); about 40M parameters with the 11.5M-parameter codec decoder that the ONNX and GGUF files also contain |
 | Teacher model | 24 layers, 85.2M parameters (best quality; PyTorch only) |
 | Representation | 64-d continuous latents at 12.5 Hz, causal transformer + flow-matching head, phoneme input ([sea-g2p](https://github.com/pnnbao97/sea-g2p)) |
-| Voice encoder | frozen codec encoder (82M parameters), used only to clone a voice from a recording; the 40 built-in voices need none |
+| Voice encoder | frozen codec encoder (82M parameters), used only to clone a voice from a recording; the built-in voices need none |
 | Reference audio | about 5 s (a clean 3-10 s recording; up to 5 s are used, ended at a pause) |
 | Audio output | 24 kHz mono |
 | Inference | CPU or GPU (PyTorch); CPU (ONNX Runtime, GGUF) |
@@ -170,7 +170,7 @@ Bulk work (a busy server, building datasets, audiobooks). Sentences per second a
 Samples (a reference voice from the training sets and the speech cloned from it, in Vietnamese, English and mixed Vietnamese-English, plus the quality of f16 / q8_0)
 play directly on the Hugging Face model cards: [PyTorch](https://huggingface.co/DongLao/DongLao-TTS-v1) · [ONNX](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) ·
 [GGUF f16](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) · [GGUF q8_0](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf).
-To hear it on your machine: `donglaotts say "Xin chào các bạn, let's test the meeting at nine." --voice preset:hoang-nam --out hello.wav` (see [Quick start](#quick-start)).
+To hear it on your machine: `donglaotts say "Xin chào các bạn, let's test the meeting at nine." --voice bich-tinh --out hello.wav` (see [Quick start](#quick-start)).
 
 ## Install
 
@@ -215,13 +215,13 @@ Weights are **downloaded from Hugging Face** on first use and cached. Every form
 
 ```bash
 donglaotts say "Xin chào các bạn, hôm nay trời đẹp quá. Let's test the meeting at nine." \
-    --voice preset:hoang-nam --weights DongLao/DongLao-TTS-v1 --out hello.wav
+    --voice bich-tinh --weights DongLao/DongLao-TTS-v1 --out hello.wav
 # ONNX, no PyTorch
-donglaotts say "Xin chào các bạn." --voice preset:hoang-nam \
+donglaotts say "Xin chào các bạn." --voice bich-tinh \
     --weights DongLao/DongLao-TTS-v1-onnx --out hello.wav
 ```
 
-`--voice` is a built-in voice (`preset:<id>`, see [Built-in voices](#built-in-voices-no-recording-needed)) or your own clean 3–10 s clip
+`--voice` is the id of a built-in voice (for example `bich-tinh`, see [Built-in voices](#built-in-voices-no-recording-needed)) or your own clean 3–10 s clip
 (up to 5 s are used, ended at a pause). Add `--variant teacher` for the best quality (PyTorch, see below for downloading the teacher).
 
 To download ahead and run offline:
@@ -229,8 +229,8 @@ To download ahead and run offline:
 ```bash
 donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # student only
 donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # add the teacher
-donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --out a.wav                    # PyTorch
-donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --backend onnx --out a.wav     # ONNX
+donglaotts say "Xin chào." --voice bich-tinh --weights weights/v1 --out a.wav                    # PyTorch
+donglaotts say "Xin chào." --voice bich-tinh --weights weights/v1 --backend onnx --out a.wav     # ONNX
 ```
 
 Only the student is downloaded by default; `--variant teacher` needs the teacher downloaded as above. The ONNX build only has the student. GGUF is used from Python (see below).
@@ -238,7 +238,7 @@ Only the student is downloaded by default; `--variant teacher` needs the teacher
 ### Python
 
 Each format below has **two examples that run as they are**, copy the whole block:
-- **Built-in voice:** uses the voice `hoang-nam` (full list in [Built-in voices](#built-in-voices-no-recording-needed)).
+- **Built-in voice:** uses the voice `bich-tinh` (full list in [Built-in voices](#built-in-voices-no-recording-needed)).
 - **Your own voice (voice cloning):** clones a voice from a clean recording (wav/flac/ogg) of 3–10 s; the model uses at most 5 s, cut at a pause.
 
 Pick one format. Weights download themselves from Hugging Face the first time.
@@ -254,7 +254,7 @@ from donglaotts import DongLaoTTS
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
 
 # 2. Pick a built-in voice.
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+voice = DongLaoTTS.load_voice("bich-tinh")
 
 # 3. Generate speech. The same seed gives the same result.
 out = tts.synthesize("Xin chào, đây là DongLao-TTS.", voice, seed=0)
@@ -292,7 +292,7 @@ from donglaotts.onnx import OnnxTTS
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 
 # 2. Pick a built-in voice.
-voice = OnnxTTS.load_voice("preset:hoang-nam")
+voice = OnnxTTS.load_voice("bich-tinh")
 
 # 3. Generate speech. Long text is split into sentences. The result is a float32 numpy array, 24 kHz.
 wav = tts.synthesize_long("Xin chào, đây là DongLao-TTS.", voice, seed=0)
@@ -337,7 +337,7 @@ import sys
 
 import soundfile as sf
 from donglaotts.hub import snapshot_download
-from donglaotts.voices import load_preset
+from donglaotts.voices import load_builtin
 
 # 1. Download the GGUF model (77 MiB; the smaller q8_0 build is 60 MiB). Later runs use the cache.
 model = snapshot_download("DongLao/DongLao-TTS-v1-f16-gguf")
@@ -353,7 +353,7 @@ tts = CppTTS(
 )
 
 # 3. Generate speech with a built-in voice. Returns (audio array, info).
-wav, info = tts.synthesize("Xin chào, đây là DongLao-TTS.", load_preset("hoang-nam"), seed=0)
+wav, info = tts.synthesize("Xin chào, đây là DongLao-TTS.", load_builtin("bich-tinh"), seed=0)
 
 # 4. Save it.
 sf.write("hello.wav", wav, tts.sample_rate)
@@ -396,23 +396,37 @@ Per-format details: [Formats](#formats) and [docs/FORMATS.md](docs/FORMATS.md).
 
 ### Built-in voices (no recording needed)
 
-Named synthetic voices (female and male, several ages) are included; pick one with `preset:<id>`:
+**655 synthetic voices** (not real people) ship with the package: Vietnamese (female and male; Northern, Central and Southern accents) and English. Pass the voice **`id`** (for example `bich-tinh`): no prefix, no file. A file with that name in the current folder takes priority over the id.
+
+| Language | Gender | Region | Voices | Example ids |
+|---|---|---|---|---|
+| Vietnamese | Female | North | 170 | `anh-tram`, `binh-ngoc`, `bich-dung` |
+| Vietnamese | Female | Central | 5 | `ha-ly`, `mi-may`, `nghi-khoi` |
+| Vietnamese | Female | South | 77 | `an-duyen`, `an-nhan`, `an-van` |
+| Vietnamese | Female | not labelled | 59 | `binh-thao`, `bach-cuc`, `bao-ly` |
+| Vietnamese | Male | North | 164 | `an-hoang`, `an-dat`, `anh-hien` |
+| Vietnamese | Male | Central | 7 | `chi-uy`, `dan-nhuan`, `khoi-vi` |
+| Vietnamese | Male | South | 87 | `anh-trung`, `bach-dung`, `binh-hau` |
+| Vietnamese | Male | not labelled | 42 | `bach-tuong`, `binh-luc`, `bao-nhat` |
+| English | Female | - | 15 | `bella-irwin`, `ella-fischer`, `fiona-palmer` |
+| English | Male | - | 29 | `caleb-chase`, `declan-dawson`, `dylan-harper` |
 
 ```bash
-# list: id, name, gender, age, pitch, region
-donglaotts voices
-donglaotts say "Xin chào các bạn." --voice preset:hoang-nam --out hello.wav
+donglaotts voices                                   # list: id, name, gender, language, region (655 rows)
+donglaotts voices --lang vi --gender female --region bac     # filter: --lang vi|en  --gender female|male  --region bac|trung|nam
+donglaotts say "Xin chào các bạn." --voice bich-tinh --out hello.wav
 ```
 ```python
 # `tts` is the model loaded in the Python section above.
-# List the built-in voices:
-from donglaotts.voices import presets
-print([p["id"] for p in presets()][:5])
+# List the built-in voices (id, name, gender, lang, region, desc):
+from donglaotts.voices import voices
+print([v["id"] for v in voices() if v["lang"] == "vi" and v["gender"] == "male"][:5])
 
-# Use one (OnnxTTS.load_voice accepts "preset:<id>" too):
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+# Use one by its id (OnnxTTS.load_voice works the same way):
+voice = DongLaoTTS.load_voice("bich-tinh")
 tts.synthesize("Xin chào các bạn.", voice, seed=0).save("hello.wav")
 ```
+The web UI lists them with search, filters (gender, region, language) and a ▶ preview of each voice; the full list is in [voices.json](src/donglaotts/voices/voices.json).
 
 ### Python: streaming, batch, batch + streaming
 
@@ -498,7 +512,7 @@ with open("lexicon.json", "w", encoding="utf-8") as f:
 
 # 2. Load the model and a voice.
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+voice = DongLaoTTS.load_voice("bich-tinh")
 
 # 3. Without the dictionary (set_lexicon({}) turns it off).
 set_lexicon({})
@@ -525,7 +539,7 @@ with open("lexicon.json", "w", encoding="utf-8") as f:
 
 # 2. Load the model and a voice.
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
-voice = OnnxTTS.load_voice("preset:hoang-nam")
+voice = OnnxTTS.load_voice("bich-tinh")
 
 # 3. Without the dictionary.
 set_lexicon({})
@@ -545,7 +559,7 @@ import sys
 import soundfile as sf
 from donglaotts import set_lexicon
 from donglaotts.hub import snapshot_download
-from donglaotts.voices import load_preset
+from donglaotts.voices import load_builtin
 
 TEXT = "Your OTP is 123456, please download the Zalo app."
 
@@ -563,7 +577,7 @@ tts = CppTTS(
     lib="donglao-tts/cpp/build-native/libdtts_c.so",
     vocab=f"{model}/phonemes.json",
 )
-voice = load_preset("hoang-nam")
+voice = load_builtin("bich-tinh")
 
 # 3. Without the dictionary.
 set_lexicon({})
@@ -581,7 +595,7 @@ If you do not call `set_lexicon`, the model uses `lexicon.json` in the folder yo
 **Command line and server** use the same file:
 
 ```bash
-donglaotts say "Your OTP is 123456, please download the Zalo app." --voice preset:hoang-nam --lexicon lexicon.json --out after.wav
+donglaotts say "Your OTP is 123456, please download the Zalo app." --voice bich-tinh --lexicon lexicon.json --out after.wav
 donglaotts serve --lexicon lexicon.json
 ```
 
@@ -609,7 +623,7 @@ ph = str(phonemize("Mã OTP của bạn là 123456."))
 tts.synthesize(Phonemes(ph), voice, seed=0).save("fixed.wav")
 ```
 
-Works with `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` and `CppTTS.synthesize_phonemes`. Command line: `donglaotts say "<phonemes>" --voice preset:hoang-nam --phonemes`. REST: `POST /api/tts` with `phonemes=true` and the phoneme string as `text`.
+Works with `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` and `CppTTS.synthesize_phonemes`. Command line: `donglaotts say "<phonemes>" --voice bich-tinh --phonemes`. REST: `POST /api/tts` with `phonemes=true` and the phoneme string as `text`.
 </details>
 
 ### Web UI and REST API
@@ -657,7 +671,7 @@ donglaotts serve --weights weights/v1
 
 # or build once, install the wheel anywhere
 bash scripts/build_artifacts.sh artifacts     # artifacts/donglaotts-*.whl + artifacts/donglaotts-runtime-x86-avx2-linux-<arch>.tar.gz
-pip install "artifacts/donglaotts-1.0.2-py3-none-any.whl[serve]"
+pip install "artifacts/donglaotts-1.0.3-py3-none-any.whl[serve]"
 mkdir -p ~/.cache/donglaotts/cpp && tar -C ~/.cache/donglaotts/cpp -xzf artifacts/donglaotts-runtime-*.tar.gz
 donglaotts serve
 ```
@@ -717,7 +731,7 @@ python -m donglaotts.onnx --model weights/v1/onnx/student --ref my_voice.wav --t
 cd cpp && tools/build.sh native && build-native/dtts_cli --model ../weights/v1/gguf/student/student-f16.gguf --voice voice.npy --phonemes-file lines.txt
 ```
 Build them from your own checkpoint: `scripts/export_formats.sh weights/v1`; stage the repositories: `python scripts/prepare_hf.py --owner YOU`.
-Audio samples (reference voice from the training sets -> cloned speech, Vietnamese / English / mixed), and the f16/q8_0 quality loss are in each model card; the speed, RAM and VRAM tables are in [Speed](#speed) below. Details: [docs/FORMATS.md](docs/FORMATS.md).
+Audio samples (reference voice from the training sets -> cloned speech, Vietnamese / English / mixed), and the f16/q8_0 quality loss are in each model card; the speed, RAM and VRAM tables are in [Performance benchmarks](#performance-benchmarks) below. Details: [docs/FORMATS.md](docs/FORMATS.md).
 
 ## Use cases
 

@@ -37,7 +37,7 @@ Done: `hello.wav` is 24 kHz speech.
 
 {{partial:samples}}
 {{partial:voiceprompt_onnx}}
-{{partial:presets_onnx}}
+{{partial:voices_onnx}}
 {{partial:api_onnx}}
 {{partial:pronunciation_onnx}}
 {{partial:siblings}}

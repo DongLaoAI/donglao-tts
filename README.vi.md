@@ -25,7 +25,7 @@ Mô hình student 28,6M tham số chạy được bằng PyTorch, ONNX Runtime h
 
 [English](README.md) | **Tiếng Việt** · [Tài liệu](docs/vi/README.md) · [Weights](https://huggingface.co/DongLao/DongLao-TTS-v1)
 
-- **Nhân bản giọng zero-shot** từ khoảng 5 giây âm thanh mẫu, hoặc dùng một trong 40 giọng có sẵn.
+- **Nhân bản giọng zero-shot** từ khoảng 5 giây âm thanh mẫu, hoặc dùng một trong 655 giọng có sẵn.
 - **Tiếng Việt, tiếng Anh và nói lẫn hai thứ tiếng** trong cùng một câu.
 - **Ưu tiên CPU, chạy offline:** bản ONNX và GGUF không cần PyTorch, không cần GPU; tải weights xong thì không có gì rời khỏi máy bạn.
 - **Streaming thời gian thực** (tiếng đầu tiên sau một frame 80 ms) và tổng hợp theo lô.
@@ -79,7 +79,7 @@ Mô hình student 28,6M tham số chạy được bằng PyTorch, ONNX Runtime h
 | Mô hình student | 6 lớp, 28,6M tham số (phần language model); khoảng 40M tham số tính cả decoder codec 11,5M mà file ONNX và GGUF cũng chứa |
 | Mô hình teacher | 24 lớp, 85,2M tham số (chất lượng cao nhất; chỉ PyTorch) |
 | Biểu diễn | latent liên tục 64 chiều ở 12,5 Hz, causal transformer + flow-matching head, đầu vào là phoneme ([sea-g2p](https://github.com/pnnbao97/sea-g2p)) |
-| Encoder giọng | encoder codec đóng băng (82M tham số), chỉ dùng để clone giọng từ file ghi âm; 40 giọng có sẵn không cần |
+| Encoder giọng | encoder codec đóng băng (82M tham số), chỉ dùng để clone giọng từ file ghi âm; giọng có sẵn không cần |
 | Âm thanh mẫu | khoảng 5 giây (bản ghi sạch 3-10 giây; dùng tối đa 5 giây, cắt ở chỗ nghỉ) |
 | Âm thanh đầu ra | 24 kHz mono |
 | Suy luận | CPU hoặc GPU (PyTorch); CPU (ONNX Runtime, GGUF) |
@@ -167,7 +167,7 @@ Tạo hàng loạt (server bận, làm dữ liệu, đọc sách nói). Số câ
 Các mẫu (giọng tham chiếu lấy từ tập huấn luyện và giọng nói được nhân bản từ đó, bằng tiếng Việt, tiếng Anh và nói lẫn Việt - Anh, kèm chất lượng của f16 / q8_0)
 nghe trực tiếp trên các model card Hugging Face: [PyTorch](https://huggingface.co/DongLao/DongLao-TTS-v1) · [ONNX](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) ·
 [GGUF f16](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) · [GGUF q8_0](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf).
-Để nghe trên máy bạn: `donglaotts say "Xin chào các bạn, let's test the meeting at nine." --voice preset:hoang-nam --out hello.wav` (xem [Bắt đầu nhanh](#bắt-đầu-nhanh)).
+Để nghe trên máy bạn: `donglaotts say "Xin chào các bạn, let's test the meeting at nine." --voice bich-tinh --out hello.wav` (xem [Bắt đầu nhanh](#bắt-đầu-nhanh)).
 
 ## Cài đặt
 
@@ -212,13 +212,13 @@ Weight được **tự tải từ Hugging Face** ở lần chạy đầu và lư
 
 ```bash
 donglaotts say "Xin chào các bạn, hôm nay trời đẹp quá. Let's test the meeting at nine." \
-    --voice preset:hoang-nam --weights DongLao/DongLao-TTS-v1 --out hello.wav
+    --voice bich-tinh --weights DongLao/DongLao-TTS-v1 --out hello.wav
 # ONNX, không dùng PyTorch
-donglaotts say "Xin chào các bạn." --voice preset:hoang-nam \
+donglaotts say "Xin chào các bạn." --voice bich-tinh \
     --weights DongLao/DongLao-TTS-v1-onnx --out hello.wav
 ```
 
-`--voice` là giọng có sẵn (`preset:<id>`, xem [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)) hoặc file âm thanh sạch dài 3–10 giây của bạn
+`--voice` là id của một giọng có sẵn (ví dụ `bich-tinh`, xem [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)) hoặc file âm thanh sạch dài 3–10 giây của bạn
 (dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ). Thêm `--variant teacher` để có chất lượng tốt nhất (PyTorch, xem bên dưới cách tải teacher).
 
 Muốn tải trước để chạy offline:
@@ -226,8 +226,8 @@ Muốn tải trước để chạy offline:
 ```bash
 donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # chỉ student
 donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # thêm teacher
-donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --out a.wav                    # PyTorch
-donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --backend onnx --out a.wav     # ONNX
+donglaotts say "Xin chào." --voice bich-tinh --weights weights/v1 --out a.wav                    # PyTorch
+donglaotts say "Xin chào." --voice bich-tinh --weights weights/v1 --backend onnx --out a.wav     # ONNX
 ```
 
 Mặc định chỉ tải student; muốn chạy `--variant teacher` thì phải tải teacher như trên. Bản ONNX chỉ có student. GGUF dùng qua Python (xem bên dưới).
@@ -235,7 +235,7 @@ Mặc định chỉ tải student; muốn chạy `--variant teacher` thì phải
 ### Python
 
 Mỗi định dạng dưới đây có **hai ví dụ chạy được ngay**, copy nguyên đoạn là chạy:
-- **Giọng có sẵn:** dùng giọng `hoang-nam` (danh sách đầy đủ ở [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)).
+- **Giọng có sẵn:** dùng giọng `bich-tinh` (danh sách đầy đủ ở [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)).
 - **Giọng của bạn (voice cloning):** nhân bản giọng từ một file ghi âm sạch (wav/flac/ogg) dài 3–10 giây; mô hình dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ.
 
 Chọn một định dạng. Weight tự tải từ Hugging Face ở lần chạy đầu.
@@ -251,7 +251,7 @@ from donglaotts import DongLaoTTS
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
 
 # 2. Chọn giọng có sẵn.
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+voice = DongLaoTTS.load_voice("bich-tinh")
 
 # 3. Tạo giọng nói. Cùng seed thì cho ra cùng kết quả.
 out = tts.synthesize("Xin chào, đây là DongLao-TTS.", voice, seed=0)
@@ -289,7 +289,7 @@ from donglaotts.onnx import OnnxTTS
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 
 # 2. Chọn giọng có sẵn.
-voice = OnnxTTS.load_voice("preset:hoang-nam")
+voice = OnnxTTS.load_voice("bich-tinh")
 
 # 3. Tạo giọng nói. Câu dài tự được tách câu. Kết quả: mảng numpy float32, 24 kHz.
 wav = tts.synthesize_long("Xin chào, đây là DongLao-TTS.", voice, seed=0)
@@ -334,7 +334,7 @@ import sys
 
 import soundfile as sf
 from donglaotts.hub import snapshot_download
-from donglaotts.voices import load_preset
+from donglaotts.voices import load_builtin
 
 # 1. Tải model GGUF (77 MiB; bản q8_0 nhỏ hơn: 60 MiB). Lần sau dùng lại từ cache.
 model = snapshot_download("DongLao/DongLao-TTS-v1-f16-gguf")
@@ -350,7 +350,7 @@ tts = CppTTS(
 )
 
 # 3. Tạo giọng nói bằng giọng có sẵn. Trả về (mảng âm thanh, thông tin).
-wav, info = tts.synthesize("Xin chào, đây là DongLao-TTS.", load_preset("hoang-nam"), seed=0)
+wav, info = tts.synthesize("Xin chào, đây là DongLao-TTS.", load_builtin("bich-tinh"), seed=0)
 
 # 4. Lưu file.
 sf.write("hello.wav", wav, tts.sample_rate)
@@ -393,23 +393,37 @@ Chi tiết từng định dạng: [Định dạng](#định-dạng) và [docs/vi
 
 ### Giọng có sẵn (không cần ghi âm)
 
-Có sẵn các giọng tổng hợp đã đặt tên (nữ và nam, nhiều độ tuổi); chọn bằng `preset:<id>`:
+Đi kèm gói có **655 giọng tổng hợp** (không phải người thật): tiếng Việt (nữ và nam; giọng Bắc, Trung, Nam) và tiếng Anh. Chỉ cần truyền **`id`** của giọng (ví dụ `bich-tinh`): không cần tiền tố hay file. Nếu thư mục hiện tại có file trùng tên thì file đó được ưu tiên.
+
+| Ngôn ngữ | Giới tính | Vùng miền | Số giọng | Ví dụ id |
+|---|---|---|---|---|
+| Tiếng Việt | Nữ | Bắc | 170 | `anh-tram`, `binh-ngoc`, `bich-dung` |
+| Tiếng Việt | Nữ | Trung | 5 | `ha-ly`, `mi-may`, `nghi-khoi` |
+| Tiếng Việt | Nữ | Nam | 77 | `an-duyen`, `an-nhan`, `an-van` |
+| Tiếng Việt | Nữ | chưa gán | 59 | `binh-thao`, `bach-cuc`, `bao-ly` |
+| Tiếng Việt | Nam | Bắc | 164 | `an-hoang`, `an-dat`, `anh-hien` |
+| Tiếng Việt | Nam | Trung | 7 | `chi-uy`, `dan-nhuan`, `khoi-vi` |
+| Tiếng Việt | Nam | Nam | 87 | `anh-trung`, `bach-dung`, `binh-hau` |
+| Tiếng Việt | Nam | chưa gán | 42 | `bach-tuong`, `binh-luc`, `bao-nhat` |
+| Tiếng Anh | Nữ | - | 15 | `bella-irwin`, `ella-fischer`, `fiona-palmer` |
+| Tiếng Anh | Nam | - | 29 | `caleb-chase`, `declan-dawson`, `dylan-harper` |
 
 ```bash
-# liệt kê: id, tên, giới tính, độ tuổi, giọng, vùng miền
-donglaotts voices
-donglaotts say "Xin chào các bạn." --voice preset:hoang-nam --out hello.wav
+donglaotts voices                                   # liệt kê: id, tên, giới tính, ngôn ngữ, vùng miền (655 dòng)
+donglaotts voices --lang vi --gender female --region bac     # lọc: --lang vi|en  --gender female|male  --region bac|trung|nam
+donglaotts say "Xin chào các bạn." --voice bich-tinh --out hello.wav
 ```
 ```python
 # `tts` là mô hình đã nạp ở mục Python phía trên.
-# Xem danh sách giọng có sẵn:
-from donglaotts.voices import presets
-print([p["id"] for p in presets()][:5])
+# Xem danh sách giọng có sẵn (id, name, gender, lang, region, desc):
+from donglaotts.voices import voices
+print([v["id"] for v in voices() if v["lang"] == "vi" and v["gender"] == "male"][:5])
 
-# Dùng một giọng có sẵn (OnnxTTS.load_voice cũng nhận "preset:<id>"):
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+# Dùng một giọng bằng id (OnnxTTS.load_voice dùng y như vậy):
+voice = DongLaoTTS.load_voice("bich-tinh")
 tts.synthesize("Xin chào các bạn.", voice, seed=0).save("hello.wav")
 ```
+Giao diện web liệt kê các giọng này kèm tìm kiếm, bộ lọc (giới tính, vùng miền, ngôn ngữ) và nút ▶ nghe thử từng giọng; danh sách đầy đủ ở [voices.json](src/donglaotts/voices/voices.json).
 
 ### Python: streaming, batch, batch + streaming
 
@@ -495,7 +509,7 @@ with open("lexicon.json", "w", encoding="utf-8") as f:
 
 # 2. Nạp mô hình và giọng.
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
-voice = DongLaoTTS.load_voice("preset:hoang-nam")
+voice = DongLaoTTS.load_voice("bich-tinh")
 
 # 3. Đọc khi KHÔNG có từ điển (set_lexicon({}) tắt từ điển).
 set_lexicon({})
@@ -522,7 +536,7 @@ with open("lexicon.json", "w", encoding="utf-8") as f:
 
 # 2. Nạp mô hình và giọng.
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
-voice = OnnxTTS.load_voice("preset:hoang-nam")
+voice = OnnxTTS.load_voice("bich-tinh")
 
 # 3. Không có từ điển.
 set_lexicon({})
@@ -542,7 +556,7 @@ import sys
 import soundfile as sf
 from donglaotts import set_lexicon
 from donglaotts.hub import snapshot_download
-from donglaotts.voices import load_preset
+from donglaotts.voices import load_builtin
 
 TEXT = "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo."
 
@@ -560,7 +574,7 @@ tts = CppTTS(
     lib="donglao-tts/cpp/build-native/libdtts_c.so",
     vocab=f"{model}/phonemes.json",
 )
-voice = load_preset("hoang-nam")
+voice = load_builtin("bich-tinh")
 
 # 3. Không có từ điển.
 set_lexicon({})
@@ -578,7 +592,7 @@ Nếu bạn không gọi `set_lexicon`, mô hình tự dùng `lexicon.json` tron
 **Dòng lệnh và server** dùng cùng file này:
 
 ```bash
-donglaotts say "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo." --voice preset:hoang-nam --lexicon lexicon.json --out sau.wav
+donglaotts say "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo." --voice bich-tinh --lexicon lexicon.json --out sau.wav
 donglaotts serve --lexicon lexicon.json
 ```
 
@@ -606,7 +620,7 @@ ph = str(phonemize("Mã OTP của bạn là 123456."))
 tts.synthesize(Phonemes(ph), voice, seed=0).save("fixed.wav")
 ```
 
-Dùng được với `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` và `CppTTS.synthesize_phonemes`. Dòng lệnh: `donglaotts say "<phoneme>" --voice preset:hoang-nam --phonemes`. REST: `POST /api/tts` với `phonemes=true` và chuỗi phoneme làm `text`.
+Dùng được với `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` và `CppTTS.synthesize_phonemes`. Dòng lệnh: `donglaotts say "<phoneme>" --voice bich-tinh --phonemes`. REST: `POST /api/tts` với `phonemes=true` và chuỗi phoneme làm `text`.
 </details>
 
 ### Giao diện web và API
@@ -653,7 +667,7 @@ donglaotts serve --weights weights/v1
 
 # hoặc build một lần, cài wheel ở máy nào cũng được
 bash scripts/build_artifacts.sh artifacts     # artifacts/donglaotts-*.whl + artifacts/donglaotts-runtime-x86-avx2-linux-<arch>.tar.gz
-pip install "artifacts/donglaotts-1.0.2-py3-none-any.whl[serve]"
+pip install "artifacts/donglaotts-1.0.3-py3-none-any.whl[serve]"
 mkdir -p ~/.cache/donglaotts/cpp && tar -C ~/.cache/donglaotts/cpp -xzf artifacts/donglaotts-runtime-*.tar.gz
 donglaotts serve
 ```
@@ -713,7 +727,7 @@ python -m donglaotts.onnx --model weights/v1/onnx/student --ref giong_cua_toi.wa
 cd cpp && tools/build.sh native && build-native/dtts_cli --model ../weights/v1/gguf/student/student-f16.gguf --voice voice.npy --phonemes-file lines.txt
 ```
 Tự xuất từ checkpoint của bạn: `scripts/export_formats.sh weights/v1`; tạo thư mục upload cho từng repo: `python scripts/prepare_hf.py --owner TEN_CUA_BAN`.
-File âm thanh mẫu (giọng tham chiếu từ tập huấn luyện -> giọng clone, tiếng Việt / tiếng Anh / trộn), và mất mát chất lượng f16/q8_0 có trong model card của từng repo; bảng tốc độ, RAM và VRAM ở mục [Tốc độ](#tốc-độ) bên dưới. Chi tiết: [docs/vi/FORMATS.md](docs/vi/FORMATS.md).
+File âm thanh mẫu (giọng tham chiếu từ tập huấn luyện -> giọng clone, tiếng Việt / tiếng Anh / trộn), và mất mát chất lượng f16/q8_0 có trong model card của từng repo; bảng tốc độ, RAM và VRAM ở mục [Benchmark hiệu năng](#benchmark-hiệu-năng) bên dưới. Chi tiết: [docs/vi/FORMATS.md](docs/vi/FORMATS.md).
 
 ## Trường hợp sử dụng
 

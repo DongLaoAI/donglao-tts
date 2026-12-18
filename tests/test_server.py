@@ -76,21 +76,31 @@ def test_phonemize_then_speak_corrected_phonemes(client):
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and len(r.content) > 1000
 
 
-def test_preset_voices_list_region_and_speak(client):
-    r = client.get("/api/presets", headers=AUTH)
+def test_builtin_voices_list_region_and_speak(client):
+    r = client.get("/api/library", headers=AUTH)
     assert r.status_code == 200
-    ps = r.json()["presets"]
-    assert len(ps) >= 10 and {"id", "name", "gender", "age", "pitch", "region"} <= set(ps[0])
+    j = r.json()
+    ps = j["voices"]
+    assert (
+        len(ps) >= 100
+        and {"id", "name", "gender", "lang", "region"} <= set(ps[0])
+        and j["default"] in {p["id"] for p in ps}
+    )
+    assert client.get("/api/presets", headers=AUTH).status_code == 200  # old name
     pid = ps[0]["id"]
-    assert client.get(f"/api/presets/{pid}/audio", headers=AUTH).headers["content-type"] == "audio/flac"
-    assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "x"}).status_code == 400
-    assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "bac"}).status_code == 200
-    assert {p["id"]: p["region"] for p in client.get("/api/presets", headers=AUTH).json()["presets"]}[pid] == "bac"
-    assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "trung"}).status_code == 200
-    assert {p["id"]: p["region"] for p in client.get("/api/presets", headers=AUTH).json()["presets"]}[pid] == "trung"
-    client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": ""})
-    r = client.post("/api/tts", headers=AUTH, data={"text": "Xin chào.", "voice": f"preset:{pid}", "max_seconds": "4"})
-    assert r.status_code == 200 and len(r.content) > 1000
+    assert client.get(f"/api/library/{pid}/audio", headers=AUTH).headers["content-type"] == "audio/mpeg"
+    assert client.get("/api/library/khong-co/audio", headers=AUTH).status_code == 404
+    assert client.post(f"/api/library/{pid}/region", headers=AUTH, data={"region": "x"}).status_code == 400
+    assert client.post(f"/api/library/{pid}/region", headers=AUTH, data={"region": "bac"}).status_code == 200
+    assert {p["id"]: p["region"] for p in client.get("/api/library", headers=AUTH).json()["voices"]}[pid] == "bac"
+    client.post(f"/api/library/{pid}/region", headers=AUTH, data={"region": ""})
+    for voice in (pid, f"preset:{pid}"):  # the id alone; the old "preset:" form still works
+        r = client.post("/api/tts", headers=AUTH, data={"text": "Xin chào.", "voice": voice, "max_seconds": "4"})
+        assert r.status_code == 200 and len(r.content) > 1000
+    assert client.post("/api/tts", headers=AUTH, data={"text": "Xin chào.", "voice": "khong-co"}).status_code == 404
+    # a saved voice may not take the id of a built-in voice
+    r = client.post("/api/voices", headers=AUTH, data={"name": pid}, files={"file": ("a.wav", b"RIFF", "audio/wav")})
+    assert r.status_code == 409 and "built-in" in r.json()["error"]
     assert (
         client.post("/api/tts", headers=AUTH, data={"text": "Xin chào.", "voice": "preset:khong-co"}).status_code == 404
     )

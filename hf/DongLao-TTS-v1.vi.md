@@ -38,7 +38,7 @@ Giao diện web + REST API: `pip install "donglaotts[serve]"` rồi `donglaotts 
 
 {{partial:samples}}
 {{partial:voiceprompt_pytorch}}
-{{partial:presets_pytorch}}
+{{partial:voices_pytorch}}
 {{partial:api_pytorch}}
 {{partial:pronunciation_pytorch}}
 {{partial:siblings}}

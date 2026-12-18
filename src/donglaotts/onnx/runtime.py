@@ -140,12 +140,15 @@ class OnnxTTS:
 
     @staticmethod
     def load_voice(path: str | Path) -> np.ndarray:
-        """A saved voice (.npy) or a built-in one: `load_voice("preset:hoang-nam")`."""
-        if str(path).startswith("preset:"):
-            from donglaotts.voices import load_preset
+        """A built-in voice by its id, `load_voice("thach-hung")`, or a saved voice file (.npy)."""
+        from donglaotts.voices import builtin_id, load_builtin
 
-            v = load_preset(str(path)[7:])
+        voice_id = builtin_id(path)
+        if voice_id is not None:
+            v = load_builtin(voice_id)
         else:
+            if not Path(path).exists():
+                load_builtin(str(path))  # raises KeyError that explains what can be given
             v = np.load(str(path)).astype(np.float32)
         return np.ascontiguousarray(v.reshape(1, -1, v.shape[-1]))  # [1, frames, 64]
 

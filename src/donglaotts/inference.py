@@ -152,11 +152,14 @@ class DongLaoTTS:
 
     @staticmethod
     def load_voice(path: str | Path) -> torch.Tensor:
-        """A saved voice (.npy) or a built-in one: `load_voice("preset:hoang-nam")` (see donglaotts.voices.presets())."""
-        if str(path).startswith("preset:"):
-            from donglaotts.voices import load_preset
+        """A built-in voice by its id, `load_voice("thach-hung")` (list: `donglaotts.voices.voices()`), or a saved voice file (.npy)."""
+        from donglaotts.voices import builtin_id, load_builtin
 
-            return torch.from_numpy(load_preset(str(path)[7:]))
+        voice_id = builtin_id(path)
+        if voice_id is not None:
+            return torch.from_numpy(load_builtin(voice_id))
+        if not Path(path).exists():
+            load_builtin(str(path))  # raises KeyError that explains what can be given
         return torch.from_numpy(np.load(str(path))).float()
 
     # ------------------------------------------------------------------ synthesis

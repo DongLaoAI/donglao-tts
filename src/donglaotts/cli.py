@@ -17,7 +17,6 @@ from pathlib import Path
 
 # Only the Python standard library is imported here: `donglaotts say` on ONNX Runtime and `donglaotts download` need
 # nothing else. The data / export commands (typer) are imported only when one of them is run.
-PRESET_OR_NPY = "preset:"
 
 
 def _bool(p: argparse.ArgumentParser, name: str, default: bool, help_: str) -> None:
@@ -38,7 +37,7 @@ def _build_parser() -> argparse.ArgumentParser:
     s.add_argument("text", help="text to speak (Vietnamese, English or mixed); '-' reads stdin")
     s.add_argument(
         "--voice", "-v", required=True, type=Path,
-        help="reference clip to clone (wav/flac/ogg; up to 5 s, ended at a pause), a saved .npy voice, or a built-in voice: preset:hoang-nam (see `donglaotts voices`)",
+        help="reference clip to clone (wav/flac/ogg; up to 5 s, ended at a pause), a saved .npy voice, or the id of a built-in voice, e.g. thach-hung (see `donglaotts voices`)",
     )  # fmt: skip
     s.add_argument("--out", "-o", type=Path, default=Path("out.wav"))
     s.add_argument(
@@ -96,10 +95,11 @@ def _build_parser() -> argparse.ArgumentParser:
     ph.set_defaults(func=phonemes)
 
     v = sub.add_parser(
-        "voices", help="List the built-in voices (use one as --voice preset:<id>).", formatter_class=ap.formatter_class
+        "voices", help="List the built-in voices (use an id as --voice <id>).", formatter_class=ap.formatter_class
     )
     v.add_argument("--gender", default=None, help="female | male")
     v.add_argument("--region", default=None, help="bac | trung | nam")
+    v.add_argument("--lang", default=None, help="vi | en")
     v.set_defaults(func=voices)
 
     sv = sub.add_parser(
@@ -192,7 +192,11 @@ def say(a: argparse.Namespace) -> None:
     if a.phonemes:
         text = Phonemes(text.strip())
     pauses = {k: v for k in ("sentence", "paragraph", "clause") if (v := getattr(a, f"pause_{k}")) is not None} or None
-    is_saved = voice.suffix == ".npy" or str(voice).startswith(PRESET_OR_NPY)
+    from donglaotts.voices import builtin_id
+
+    is_saved = voice.suffix == ".npy" or builtin_id(voice) is not None  # a built-in voice id, or a saved .npy
+    if not voice.exists() and builtin_id(voice) is None:
+        _fail(f"voice {str(voice)!r} is not a file and not the id of a built-in voice (list them: donglaotts voices)")
     if use_onnx:  # only the ONNX files are downloaded; PyTorch is not imported
         from donglaotts.onnx import OnnxTTS
 
@@ -231,14 +235,22 @@ def phonemes(a: argparse.Namespace) -> None:
 
 
 def voices(a: argparse.Namespace) -> None:
-    from donglaotts.voices import REGION_VI, presets
+    from donglaotts.voices import REGION_VI
+    from donglaotts.voices import voices as library
 
-    for p in presets():
-        if (a.gender and p["gender"] != a.gender) or (a.region and p["region"] != a.region):
+    n = 0
+    for v in library():
+        if (
+            (a.gender and v["gender"] != a.gender)
+            or (a.region and v["region"] != a.region)
+            or (a.lang and v["lang"] != a.lang)
+        ):
             continue
+        n += 1
         print(
-            f"preset:{p['id']:<14} {p['name']:<14} {p['gender']:<7} {p['age']:<11} {p['pitch']:<9} {REGION_VI[p['region']]}"
+            f"{v['id']:<18} {v['name']:<18} {v['gender']:<7} {v['lang']:<3} {REGION_VI[v['region']] if v['region'] else '-'}"
         )
+    print(f'{n} voice(s). Use the id: donglaotts say "Xin chào" --voice <id>', file=sys.stderr)
 
 
 class _QuietAccess(logging.Filter):

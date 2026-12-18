@@ -51,11 +51,11 @@ Errors are JSON `{"detail": ...}` with 400 (bad input), 401 (key), 413 (upload t
 
 ## Built-in voices
 
-`GET /api/presets` lists the named voices (`id`, `name`, `gender`, `age`, `pitch`, `region`); use one as `voice=preset:<id>` in `/api/tts` (and `voice` of `/v1/audio/speech`).
-`GET /api/presets/{id}/audio` returns the original clip (flac). `POST /api/presets/{id}/region` with `region=bac|trung|nam|` (empty clears) stores a regional label in the voices folder.
+`GET /api/library` lists the 655 built-in voices (`id`, `name`, `gender`, `lang`, `region`, `desc`) and the `default` voice id. Pass just the `id` as `voice=<id>` in `/api/tts` (and as `voice` of `/v1/audio/speech`); the server does not let you save a voice under such an id, and the old form `preset:<id>` still works.
+`GET /api/library/{id}/audio` returns the preview clip (MP3, about 20 KB). `POST /api/library/{id}/region` with `region=bac|trung|nam|` (empty clears) stores a regional label for a voice that has none, in the voices folder. (`/api/presets*` are the old names of these routes.)
 ```bash
-curl -s localhost:8000/api/presets | head -c 300
-curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=preset:hoang-nam -o hello.wav
+curl -s localhost:8000/api/library | head -c 300
+curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=bich-tinh -o hello.wav
 ```
 
 ## Fixing pronunciation over REST

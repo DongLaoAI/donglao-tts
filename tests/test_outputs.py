@@ -54,11 +54,11 @@ def srv(tmp_path_factory):
 @needs_weights
 def test_tts_is_saved_listed_downloaded_and_deleted(srv):
     c, root = srv
-    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "preset:hoang-nam", "seed": 0})
+    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "bich-tinh", "seed": 0})
     assert r.status_code == 200 and (oid := r.headers["X-Output-Id"])
     items = c.get("/api/outputs").json()
     assert items["enabled"] and items["total"] == 1 and items["items"][0]["text"] == "Xin chào."
-    assert items["items"][0]["voice"] == "preset:hoang-nam" and items["items"][0]["settings"]["seed"] == 0
+    assert items["items"][0]["voice"] == "bich-tinh" and items["items"][0]["settings"]["seed"] == 0
     assert c.get(f"/api/outputs/{oid}/audio").content == r.content  # the file is exactly what was returned
     assert c.get("/api/outputs/not-an-id/audio").status_code == 404
     assert c.delete(f"/api/outputs/{oid}").status_code == 200 and c.get("/api/outputs").json()["total"] == 0
@@ -68,7 +68,7 @@ def test_tts_is_saved_listed_downloaded_and_deleted(srv):
 def test_pauses_are_request_parameters(srv):
     c, _ = srv
     text = "Câu thứ nhất ở đây. Câu thứ hai ở đây."
-    form = {"text": text, "voice": "preset:hoang-nam", "seed": 0}
+    form = {"text": text, "voice": "bich-tinh", "seed": 0}
     short = float(c.post("/api/tts", data={**form, "pause_sentence_ms": 0}).headers["X-Audio-Seconds"])
     long = float(c.post("/api/tts", data={**form, "pause_sentence_ms": 1500}).headers["X-Audio-Seconds"])
     assert 1.2 < long - short < 1.8  # the sentence pause is what was asked for
@@ -119,7 +119,7 @@ def test_server_survives_an_unusable_outputs_dir_and_never_caches_the_ui(tmp_pat
         )
     )
     assert c.get("/api/outputs").json() == {"enabled": False, "total": 0, "items": []}
-    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "preset:hoang-nam", "seed": 0})
+    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "bich-tinh", "seed": 0})
     assert r.status_code == 200 and "X-Output-Id" not in r.headers
     for path in ("/", "/static/app.js", "/static/app.css"):
         assert c.get(path).headers["cache-control"] == "no-cache"
@@ -129,7 +129,7 @@ def test_server_survives_an_unusable_outputs_dir_and_never_caches_the_ui(tmp_pat
 def test_a_failing_save_does_not_fail_the_request(srv, monkeypatch):
     c, _ = srv
     monkeypatch.setattr(OutputStore, "save", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
-    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "preset:hoang-nam", "seed": 0})
+    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "bich-tinh", "seed": 0})
     assert r.status_code == 200 and r.content[:4] == b"RIFF" and "X-Output-Id" not in r.headers
 
 

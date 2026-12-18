@@ -304,13 +304,21 @@ def create_app(
         if data is not None:
             wav, sr = _decode_upload(data)
             return model.encode_voice(wav, sample_rate=sr)
-        if voice and voice.startswith("preset:"):
-            try:
-                preset = presets_mod.load_preset(voice[7:])
-                return torch.from_numpy(preset) if isinstance(model, DongLaoTTS) else preset
-            except KeyError as exc:
-                raise HTTPException(404, str(exc)) from exc
         if voice:
+            # a built-in voice is just its id ("bich-tinh"); a saved voice of the same name wins; the old "preset:<id>" form still works
+            builtin = (
+                voice[7:]
+                if voice.startswith("preset:")
+                else voice
+                if voice not in engine.voice_names() and presets_mod.has_voice(voice)
+                else None
+            )
+            if builtin is not None:
+                try:
+                    arr = presets_mod.load_builtin(builtin)
+                except KeyError as exc:
+                    raise HTTPException(404, str(exc.args[0])) from exc
+                return torch.from_numpy(arr) if isinstance(model, DongLaoTTS) else arr
             return engine.saved_latents(model, voice)
         raise HTTPException(400, "give a reference voice: a saved voice name or an uploaded audio file")
 
@@ -474,25 +482,32 @@ def create_app(
     def list_voices():
         return {"voices": engine.voice_names()}
 
-    @app.get("/api/presets", dependencies=protected)
-    def list_presets():
-        """Built-in named voices (gender, age, pitch, region). Use one as `voice=preset:<id>` in /api/tts."""
-        return {"presets": presets_mod.presets(engine.preset_regions()), "regions": presets_mod.REGION_VI}
+    @app.get("/api/presets", dependencies=protected, include_in_schema=False)  # old name
+    @app.get("/api/library", dependencies=protected)
+    def list_library():
+        """Built-in voices (id, name, gender, lang, region). Use the id as `voice=<id>` in /api/tts; `default` is the voice the UI selects first."""
+        return {
+            "voices": presets_mod.voices(engine.preset_regions()),
+            "regions": presets_mod.REGION_VI,
+            "default": presets_mod.DEFAULT_VOICE,
+        }
 
-    @app.get("/api/presets/{voice_id}/audio", dependencies=protected)
-    def preset_audio(voice_id: str):
+    @app.get("/api/presets/{voice_id}/audio", dependencies=protected, include_in_schema=False)
+    @app.get("/api/library/{voice_id}/audio", dependencies=protected)
+    def builtin_audio(voice_id: str):
         try:
-            return FileResponse(presets_mod.preset_audio_path(voice_id), media_type="audio/flac")
+            return FileResponse(presets_mod.audio_path(voice_id), media_type="audio/mpeg")
         except KeyError as exc:
-            raise HTTPException(404, str(exc)) from exc
+            raise HTTPException(404, str(exc.args[0])) from exc
 
-    @app.post("/api/presets/{voice_id}/region", dependencies=protected)
-    def set_preset_region(voice_id: str, region: str = Form("")):
-        """Label a preset as Northern (`bac`), Central (`trung`), Southern (`nam`) or not labelled (empty); stored in the voices folder."""
+    @app.post("/api/presets/{voice_id}/region", dependencies=protected, include_in_schema=False)
+    @app.post("/api/library/{voice_id}/region", dependencies=protected)
+    def set_builtin_region(voice_id: str, region: str = Form("")):
+        """Label a built-in voice as Northern (`bac`), Central (`trung`), Southern (`nam`) or not labelled (empty); stored in the voices folder."""
         if region not in presets_mod.REGIONS:
             raise HTTPException(400, f"region must be one of {list(presets_mod.REGIONS)}")
-        if voice_id not in presets_mod.preset_ids():
-            raise HTTPException(404, f"unknown preset voice {voice_id!r}")
+        if voice_id not in presets_mod.voice_ids():
+            raise HTTPException(404, f"unknown built-in voice {voice_id!r}")
         engine.set_preset_region(voice_id, region)
         return {"id": voice_id, "region": region}
 
@@ -500,6 +515,8 @@ def create_app(
         name = name.strip()
         if name in {".", ".."} or not _NAME.fullmatch(name):
             raise HTTPException(400, "voice name: 1-64 letters, digits, space, - _ .")
+        if presets_mod.has_voice(name):  # a built-in voice is used by its id alone, so a saved voice must not hide it
+            raise HTTPException(409, f"{name!r} is the id of a built-in voice: choose another name")
         return name
 
     @app.post("/api/voices", dependencies=protected)
@@ -533,7 +550,9 @@ def create_app(
     @app.post("/api/tts", dependencies=protected)
     async def tts(
         text: str = Form(...),
-        voice: str | None = Form(None, description="name of a saved voice, or preset:<id> (see /api/presets)"),
+        voice: str | None = Form(
+            None, description="id of a built-in voice (see /api/library) or name of a saved voice"
+        ),
         reference: UploadFile | None = File(
             None, description="or a reference clip (wav/flac/ogg), used for this request only"
         ),
@@ -671,14 +690,14 @@ def create_app(
     class SpeechRequest(BaseModel):
         model: str = Field("student", description="a model id of /api/info: student, teacher, onnx, gguf-f16, ...")
         input: str
-        voice: str = Field(description="name of a saved voice, or preset:<id> for a built-in voice")
+        voice: str = Field(description="id of a built-in voice, or name of a saved voice")
         response_format: str = "wav"
         speed: float = Field(1.0, ge=0.5, le=2.0)
         seed: int | None = None
 
     @app.post("/v1/audio/speech", dependencies=protected)
     async def openai_speech(req: SpeechRequest):
-        """OpenAI-compatible: `voice` is a saved voice name or preset:<id>; `speed` is applied after synthesis."""
+        """OpenAI-compatible: `voice` is the id of a built-in voice or a saved voice name; `speed` is applied after synthesis."""
         variant = req.model if req.model in variants else variants[0]
         return await run_in_threadpool(
             run_tts, variant, req.input, req.voice, None, req.response_format, speed=req.speed, seed=req.seed

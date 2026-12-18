@@ -1,0 +1,5245 @@
+{
+ "version": 2,
+ "voices": [
+  {
+   "id": "an-duyen",
+   "name": "An Duyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "an-nhan",
+   "name": "An Nhàn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "an-van",
+   "name": "An Vân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "anh-tram",
+   "name": "Anh Trầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "binh-khue",
+   "name": "Bình Khuê",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "binh-ngoc",
+   "name": "Bình Ngọc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "bich-dung",
+   "name": "Bích Dung",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "bich-tinh",
+   "name": "Bích Tịnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "bao-cuc",
+   "name": "Bảo Cúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chi-huong",
+   "name": "Chi Hương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chi-quynh",
+   "name": "Chi Quỳnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chieu-nga",
+   "name": "Chiêu Ngà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chau-nhai",
+   "name": "Châu Nhài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chau-sao",
+   "name": "Châu Sao",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "chau-yen",
+   "name": "Châu Yến",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "cat-ha",
+   "name": "Cát Hạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "cat-nga",
+   "name": "Cát Ngà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "cat-trinh",
+   "name": "Cát Trinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "cuc-phung",
+   "name": "Cúc Phụng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "cuc-tran",
+   "name": "Cúc Trân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "cam-han",
+   "name": "Cầm Hân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "cam-hong",
+   "name": "Cầm Hồng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "cam-tu",
+   "name": "Cầm Tú",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "diem-an",
+   "name": "Diễm An",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "diem-nhan",
+   "name": "Diễm Nhàn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "diep-chieu",
+   "name": "Diệp Chiêu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "diep-ngan",
+   "name": "Diệp Ngần",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "dieu-nga",
+   "name": "Diệu Ngà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "dieu-nhu",
+   "name": "Diệu Nhu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dieu-tue",
+   "name": "Diệu Tuệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dung-kieu",
+   "name": "Dung Kiều",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "dung-nga",
+   "name": "Dung Nga",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dung-yen",
+   "name": "Dung Yên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "duyen-diem",
+   "name": "Duyên Diễm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "duyen-lien",
+   "name": "Duyên Liên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "da-chi",
+   "name": "Dạ Chi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "da-may",
+   "name": "Dạ Mây",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "da-diep",
+   "name": "Dạ Điệp",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "diu-bach",
+   "name": "Dịu Bạch",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "diu-anh",
+   "name": "Dịu Ánh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "giang-da",
+   "name": "Giang Dạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hoa-bich",
+   "name": "Hoa Bích",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hoa-sang",
+   "name": "Hoa Sáng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hoa-thao",
+   "name": "Hoa Thảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hoai-nha",
+   "name": "Hoài Nhã",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hoai-thu",
+   "name": "Hoài Thu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huyen-khanh",
+   "name": "Huyên Khanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huyen-nguyet",
+   "name": "Huyên Nguyệt",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huyen-thuan",
+   "name": "Huyên Thuần",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huyen-hang",
+   "name": "Huyền Hằng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huyen-thuong",
+   "name": "Huyền Thương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hue-tien",
+   "name": "Huệ Tiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hue-tra",
+   "name": "Huệ Trà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hue-vy",
+   "name": "Huệ Vy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ha-hanh",
+   "name": "Hà Hạnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ha-suong",
+   "name": "Hà Sương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ha-tra",
+   "name": "Hà Trà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "han-kieu",
+   "name": "Hân Kiều",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "han-sang",
+   "name": "Hân Sáng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "huong-khoi",
+   "name": "Hương Khôi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "huong-nuong",
+   "name": "Hương Nương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ha-ly",
+   "name": "Hạ Lý",
+   "gender": "female",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nữ miền Trung"
+  },
+  {
+   "id": "ha-man",
+   "name": "Hạ Mẫn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hanh-bao",
+   "name": "Hạnh Bảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hanh-nuong",
+   "name": "Hạnh Nương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hanh-tien",
+   "name": "Hạnh Tiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "hang-thu",
+   "name": "Hằng Thư",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hang-uyen",
+   "name": "Hằng Uyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hang-an",
+   "name": "Hằng Ân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "hong-tuyen",
+   "name": "Hồng Tuyền",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "khanh-bich",
+   "name": "Khanh Bích",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "khanh-linh",
+   "name": "Khanh Linh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "khue-bich",
+   "name": "Khuê Bích",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "khoi-diu",
+   "name": "Khôi Dịu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "khoi-kim",
+   "name": "Khôi Kim",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "khoi-sao",
+   "name": "Khôi Sao",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "kim-thi",
+   "name": "Kim Thi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "kim-vi",
+   "name": "Kim Vi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "kieu-nhung",
+   "name": "Kiều Nhung",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lam-chi",
+   "name": "Lam Chi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lam-chieu",
+   "name": "Lam Chiêu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lam-hang",
+   "name": "Lam Hằng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lan-chau",
+   "name": "Lan Châu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "lan-hong",
+   "name": "Lan Hồng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "linh-xuan",
+   "name": "Linh Xuân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "linh-anh",
+   "name": "Linh Ánh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lien-an",
+   "name": "Liên An",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lien-tham",
+   "name": "Liên Thắm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lieu-phung",
+   "name": "Liễu Phụng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "lieu-trinh",
+   "name": "Liễu Trinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "loan-thy",
+   "name": "Loan Thy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "loan-dao",
+   "name": "Loan Đào",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ly-duyen",
+   "name": "Ly Duyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ly-kim",
+   "name": "Ly Kim",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ly-san",
+   "name": "Ly San",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "le-nhu",
+   "name": "Lệ Nhu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "le-tran",
+   "name": "Lệ Trân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "le-tuyet",
+   "name": "Lệ Tuyết",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "mai-da",
+   "name": "Mai Dạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "mai-lan",
+   "name": "Mai Lan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "mi-may",
+   "name": "Mi Mây",
+   "gender": "female",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nữ miền Trung"
+  },
+  {
+   "id": "mi-phung",
+   "name": "Mi Phụng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "my-cat",
+   "name": "My Cát",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "my-trinh",
+   "name": "My Trinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "my-tuyet",
+   "name": "My Tuyết",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "may-binh",
+   "name": "Mây Bình",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "may-nguyet",
+   "name": "Mây Nguyệt",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "mo-nghi",
+   "name": "Mơ Nghi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "man-cuc",
+   "name": "Mạn Cúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "man-lien",
+   "name": "Mẫn Liên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "man-vi",
+   "name": "Mẫn Vi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "my-ai",
+   "name": "Mỹ Ái",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "my-dao",
+   "name": "Mỹ Đào",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nga-man",
+   "name": "Nga Mạn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nga-my",
+   "name": "Nga Mỹ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nga-vy",
+   "name": "Nga Vy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nghi-dung",
+   "name": "Nghi Dung",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nghi-khoi",
+   "name": "Nghi Khôi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nữ miền Trung"
+  },
+  {
+   "id": "nghi-xinh",
+   "name": "Nghi Xinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nguyet-hoa",
+   "name": "Nguyệt Hoa",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nga-tho",
+   "name": "Ngà Thơ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ngan-le",
+   "name": "Ngân Lệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ngan-van",
+   "name": "Ngân Vân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ngan-dan",
+   "name": "Ngân Đan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "ngan-thien",
+   "name": "Ngần Thiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ngoc-cam",
+   "name": "Ngọc Cầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ngoc-thu",
+   "name": "Ngọc Thu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhi-nguyet",
+   "name": "Nhi Nguyệt",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nhi-ai",
+   "name": "Nhi Ái",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhien-chi",
+   "name": "Nhiên Chi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhien-thien",
+   "name": "Nhiên Thiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhien-thy",
+   "name": "Nhiên Thy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhu-cat",
+   "name": "Nhu Cát",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhu-diu",
+   "name": "Nhu Dịu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nhu-ly",
+   "name": "Nhu Ly",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhung-huyen",
+   "name": "Nhung Huyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nhung-hang",
+   "name": "Nhung Hằng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nhung-nghi",
+   "name": "Nhung Nghi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nữ miền Trung"
+  },
+  {
+   "id": "nhai-ha",
+   "name": "Nhài Hạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhan-ai",
+   "name": "Nhàn Ái",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nha-thanh",
+   "name": "Nhã Thanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nha-tra",
+   "name": "Nhã Trà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "nhu-nhu",
+   "name": "Như Nhu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhu-phi",
+   "name": "Như Phi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nhu-quynh",
+   "name": "Như Quỳnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ninh-hoai",
+   "name": "Ninh Hoài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nuong-oanh",
+   "name": "Nương Oanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nuong-thien",
+   "name": "Nương Thiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "nuong-anh",
+   "name": "Nương Ánh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "oanh-tram",
+   "name": "Oanh Trâm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "oanh-tu",
+   "name": "Oanh Tú",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "phi-cam",
+   "name": "Phi Cẩm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "phi-my",
+   "name": "Phi My",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "phi-phuong",
+   "name": "Phi Phượng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "phuong-lai",
+   "name": "Phương Lài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "phuong-thu",
+   "name": "Phương Thư",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "phuong-yen",
+   "name": "Phương Yên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "phuong-dieu",
+   "name": "Phượng Diệu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "phung-khue",
+   "name": "Phụng Khuê",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "que-cat",
+   "name": "Quế Cát",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "que-lan",
+   "name": "Quế Lan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "quynh-lam",
+   "name": "Quỳnh Lam",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "quynh-san",
+   "name": "Quỳnh San",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "quynh-tham",
+   "name": "Quỳnh Thắm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "san-ninh",
+   "name": "San Ninh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "san-xuan",
+   "name": "San Xuân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "sao-binh",
+   "name": "Sao Bình",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "sao-nhien",
+   "name": "Sao Nhiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "sao-nha",
+   "name": "Sao Nhã",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "sen-ha",
+   "name": "Sen Hà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "sen-le",
+   "name": "Sen Lệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "sen-tram",
+   "name": "Sen Trầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "sang-an",
+   "name": "Sáng Ân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "suong-nhu",
+   "name": "Sương Như",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thanh-tho",
+   "name": "Thanh Thơ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thanh-tram",
+   "name": "Thanh Trầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thi-hanh",
+   "name": "Thi Hạnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thi-quynh",
+   "name": "Thi Quỳnh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thien-diem",
+   "name": "Thiên Diễm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thien-huyen",
+   "name": "Thiên Huyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thien-yen",
+   "name": "Thiên Yên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thu-nhien",
+   "name": "Thu Nhiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thu-tue",
+   "name": "Thu Tuệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thu-diep",
+   "name": "Thu Điệp",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuan-huong",
+   "name": "Thuần Hương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuan-ngoc",
+   "name": "Thuần Ngọc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuan-phuong",
+   "name": "Thuần Phương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thy-ha",
+   "name": "Thy Hà",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thy-khoi",
+   "name": "Thy Khôi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thy-yen",
+   "name": "Thy Yến",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tho-binh",
+   "name": "Thơ Bình",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tho-duyen",
+   "name": "Thơ Duyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thu-chau",
+   "name": "Thư Châu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thu-cam",
+   "name": "Thư Cầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thu-hong",
+   "name": "Thư Hồng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuong-giang",
+   "name": "Thương Giang",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuong-mai",
+   "name": "Thương Mai",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuong-thu",
+   "name": "Thương Thư",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thao-huyen",
+   "name": "Thảo Huyền",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tham-ly",
+   "name": "Thắm Ly",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "thuc-giang",
+   "name": "Thục Giang",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "thuc-truc",
+   "name": "Thục Trúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tien-linh",
+   "name": "Tiên Linh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tien-lai",
+   "name": "Tiên Lài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tien-dan",
+   "name": "Tiên Đan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "trang-cam",
+   "name": "Trang Cầm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "trang-man",
+   "name": "Trang Mẫn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "trang-tuyet",
+   "name": "Trang Tuyết",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "trinh-nhung",
+   "name": "Trinh Nhung",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "trinh-an",
+   "name": "Trinh Ân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tra-chieu",
+   "name": "Trà Chiêu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tram-my",
+   "name": "Trâm Mỹ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tran-dieu",
+   "name": "Trân Diệu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tran-tho",
+   "name": "Trân Thơ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tran-dan",
+   "name": "Trân Đan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "truc-hue",
+   "name": "Trúc Huệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "truc-huong",
+   "name": "Trúc Hương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "truc-kieu",
+   "name": "Trúc Kiều",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tram-nhai",
+   "name": "Trầm Nhài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tram-nuong",
+   "name": "Trầm Nương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tuyet-han",
+   "name": "Tuyết Hân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tuyet-nhung",
+   "name": "Tuyết Nhung",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tuyen-lai",
+   "name": "Tuyền Lài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tuyen-oanh",
+   "name": "Tuyền Oanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tuyen-phuong",
+   "name": "Tuyền Phương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tue-hue",
+   "name": "Tuệ Huệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "tue-phi",
+   "name": "Tuệ Phi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tu-diep",
+   "name": "Tú Điệp",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "tinh-sen",
+   "name": "Tịnh Sen",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "uyen-hoa",
+   "name": "Uyên Hoa",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "uyen-ly",
+   "name": "Uyên Lý",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "vi-ninh",
+   "name": "Vi Ninh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "vi-van",
+   "name": "Vi Vân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nữ miền Trung"
+  },
+  {
+   "id": "vy-man",
+   "name": "Vy Mạn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "vy-sao",
+   "name": "Vy Sao",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "van-hue",
+   "name": "Vân Huệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "van-lan",
+   "name": "Vân Lan",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "xinh-vi",
+   "name": "Xinh Vi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "xuan-hoai",
+   "name": "Xuân Hoài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "xuan-phuong",
+   "name": "Xuân Phương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "yen-que",
+   "name": "Yến Quế",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "ai-hoa",
+   "name": "Ái Hoa",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "anh-kim",
+   "name": "Ánh Kim",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "anh-tham",
+   "name": "Ánh Thắm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "anh-tu",
+   "name": "Ánh Tú",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "an-vy",
+   "name": "Ân Vy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dan-khanh",
+   "name": "Đan Khanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "diep-han",
+   "name": "Điệp Hân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "diep-lam",
+   "name": "Điệp Lam",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "diep-tran",
+   "name": "Điệp Trân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dao-nghi",
+   "name": "Đào Nghi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nữ miền Bắc"
+  },
+  {
+   "id": "dao-thi",
+   "name": "Đào Thi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nữ miền Nam"
+  },
+  {
+   "id": "binh-thao",
+   "name": "Bình Thảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "bach-cuc",
+   "name": "Bạch Cúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "bao-ly",
+   "name": "Bảo Lý",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "chieu-tuyen",
+   "name": "Chiêu Tuyền",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "cuc-xuan",
+   "name": "Cúc Xuân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "cam-may",
+   "name": "Cẩm Mây",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "diem-san",
+   "name": "Diễm San",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "diep-lieu",
+   "name": "Diệp Liễu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "hoai-anh",
+   "name": "Hoài Anh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "huyen-bach",
+   "name": "Huyền Bạch",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "han-nhan",
+   "name": "Hân Nhàn",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "huong-ha",
+   "name": "Hương Hạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ha-xinh",
+   "name": "Hạ Xinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "khanh-thanh",
+   "name": "Khanh Thanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "khue-nha",
+   "name": "Khuê Nhã",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "khue-thuong",
+   "name": "Khuê Thương",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "kim-thao",
+   "name": "Kim Thảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "kieu-nhu",
+   "name": "Kiều Như",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "lan-lieu",
+   "name": "Lan Liễu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "lieu-bao",
+   "name": "Liễu Bảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "loan-tue",
+   "name": "Loan Tuệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ly-sang",
+   "name": "Lý Sáng",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "mi-truc",
+   "name": "Mi Trúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "may-ngan",
+   "name": "Mây Ngân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "man-tuyen",
+   "name": "Mẫn Tuyền",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "my-yen",
+   "name": "Mỹ Yến",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nguyet-bach",
+   "name": "Nguyệt Bạch",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nguyet-xinh",
+   "name": "Nguyệt Xinh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nga-oanh",
+   "name": "Ngà Oanh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nga-truc",
+   "name": "Ngà Trúc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ngan-nhai",
+   "name": "Ngần Nhài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ngoc-ngan",
+   "name": "Ngọc Ngân",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nhi-my",
+   "name": "Nhi Mỹ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nhai-mo",
+   "name": "Nhài Mơ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nhai-thy",
+   "name": "Nhài Thy",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "nha-dieu",
+   "name": "Nhã Diệu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ninh-linh",
+   "name": "Ninh Linh",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ninh-tien",
+   "name": "Ninh Tiên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "oanh-nhu",
+   "name": "Oanh Như",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "phung-le",
+   "name": "Phụng Lệ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "que-da",
+   "name": "Quế Dạ",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "sang-bao",
+   "name": "Sáng Bảo",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "sang-diep",
+   "name": "Sáng Diệp",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "suong-chau",
+   "name": "Sương Châu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "suong-ly",
+   "name": "Sương Ly",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "thanh-thi",
+   "name": "Thanh Thi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tho-ngoc",
+   "name": "Thơ Ngọc",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tham-huyen",
+   "name": "Thắm Huyền",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tham-mi",
+   "name": "Thắm Mi",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "trinh-diep",
+   "name": "Trinh Diệp",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tra-lam",
+   "name": "Trà Lam",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tuyet-lieu",
+   "name": "Tuyết Liễu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tue-huyen",
+   "name": "Tuệ Huyên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "tinh-lien",
+   "name": "Tịnh Liên",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "uyen-cam",
+   "name": "Uyên Cẩm",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "vi-hoai",
+   "name": "Vi Hoài",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "xinh-que",
+   "name": "Xinh Quế",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "ai-thu",
+   "name": "Ái Thu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "dao-diu",
+   "name": "Đào Dịu",
+   "gender": "female",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nữ"
+  },
+  {
+   "id": "an-hoang",
+   "name": "An Hoàng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "an-dat",
+   "name": "An Đạt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "anh-hien",
+   "name": "Anh Hiển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "anh-trung",
+   "name": "Anh Trung",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "bach-cong",
+   "name": "Bách Công",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "bach-dung",
+   "name": "Bách Dũng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "binh-hau",
+   "name": "Bình Hậu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "binh-nhat",
+   "name": "Bình Nhật",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "bao-chien",
+   "name": "Bảo Chiến",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "bao-xuan",
+   "name": "Bảo Xuân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "bang-anh",
+   "name": "Bằng Anh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "bang-hung",
+   "name": "Bằng Hưng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "bang-dang",
+   "name": "Bằng Đăng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "chien-khang",
+   "name": "Chiến Khang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "chien-dien",
+   "name": "Chiến Điền",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "chi-huan",
+   "name": "Chí Huân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "chi-uy",
+   "name": "Chí Uy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "chi-doan",
+   "name": "Chí Đoàn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "cong-chien",
+   "name": "Công Chiến",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "cong-phu",
+   "name": "Công Phú",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "cuong-danh",
+   "name": "Cường Danh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "cuong-khue",
+   "name": "Cường Khuê",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "cuong-song",
+   "name": "Cường Song",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "canh-hao",
+   "name": "Cảnh Hào",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "canh-van",
+   "name": "Cảnh Văn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "danh-khai",
+   "name": "Danh Khải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "danh-thinh",
+   "name": "Danh Thịnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "duy-doan",
+   "name": "Duy Đoàn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dan-nhuan",
+   "name": "Dân Nhuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "dan-tuan",
+   "name": "Dân Tuấn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dan-tai",
+   "name": "Dân Tài",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dung-chi",
+   "name": "Dũng Chí",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dung-nguyen",
+   "name": "Dũng Nguyên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dung-trung",
+   "name": "Dũng Trung",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "duong-khai",
+   "name": "Dương Khải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "duong-thieu",
+   "name": "Dương Thiều",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "giap-phuc",
+   "name": "Giáp Phúc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "giap-quan",
+   "name": "Giáp Quân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "giap-thinh",
+   "name": "Giáp Thịnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hieu-than",
+   "name": "Hiếu Thân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hieu-tan",
+   "name": "Hiếu Tân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hieu-duc",
+   "name": "Hiếu Đức",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hien-phong",
+   "name": "Hiển Phong",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hien-thoi",
+   "name": "Hiển Thời",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hiep-khoa",
+   "name": "Hiệp Khoa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hiep-nam",
+   "name": "Hiệp Nam",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hiep-tuong",
+   "name": "Hiệp Tường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoan-giap",
+   "name": "Hoan Giáp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoan-manh",
+   "name": "Hoan Mạnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoang-thien",
+   "name": "Hoàng Thiên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoang-viet",
+   "name": "Hoàng Việt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "huy-nhuan",
+   "name": "Huy Nhuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hao-hau",
+   "name": "Hào Hậu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hao-thoi",
+   "name": "Hào Thời",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hao-vong",
+   "name": "Hào Vọng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoa-bao",
+   "name": "Hòa Bảo",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoa-loc",
+   "name": "Hòa Lộc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hoa-nghia",
+   "name": "Hòa Nghĩa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hung-kiet",
+   "name": "Hùng Kiệt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hung-hien",
+   "name": "Hưng Hiển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hung-truong",
+   "name": "Hưng Trường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hung-viet",
+   "name": "Hưng Việt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "hai-thuy",
+   "name": "Hải Thụy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hau-hoang",
+   "name": "Hậu Hoàng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hau-dang",
+   "name": "Hậu Đăng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hop-hoang",
+   "name": "Hợp Hoàng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hop-nhan",
+   "name": "Hợp Nhân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "hop-dong",
+   "name": "Hợp Đông",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "huu-giap",
+   "name": "Hữu Giáp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khang-binh",
+   "name": "Khang Bình",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khang-thai",
+   "name": "Khang Thái",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khoa-khue",
+   "name": "Khoa Khuê",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khoa-tam",
+   "name": "Khoa Tâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "khue-sam",
+   "name": "Khuê Sâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khanh-danh",
+   "name": "Khánh Danh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khanh-the",
+   "name": "Khánh Thể",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khanh-tuong",
+   "name": "Khánh Tường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khoi-vinh",
+   "name": "Khôi Vinh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "khoi-vi",
+   "name": "Khôi Vĩ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "khai-hiep",
+   "name": "Khải Hiệp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khai-tam",
+   "name": "Khải Tâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "khai-tuong",
+   "name": "Khải Tương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "kien-binh",
+   "name": "Kiên Bình",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "kien-khoi",
+   "name": "Kiên Khôi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "kien-toan",
+   "name": "Kiên Toàn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "kiet-phong",
+   "name": "Kiệt Phong",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "kiet-sang",
+   "name": "Kiệt Sang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "ky-vu",
+   "name": "Kỳ Vũ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "long-bao",
+   "name": "Long Bảo",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "long-khai",
+   "name": "Long Khải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "lam-phuoc",
+   "name": "Lâm Phước",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "lam-thien",
+   "name": "Lâm Thiện",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "lam-triet",
+   "name": "Lâm Triết",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "loc-ky",
+   "name": "Lộc Kỳ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "loc-triet",
+   "name": "Lộc Triết",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "loc-tuong",
+   "name": "Lộc Tường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "loi-tuyen",
+   "name": "Lợi Tuyển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "luc-khoi",
+   "name": "Lực Khôi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "luc-an",
+   "name": "Lực Ân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "minh-chi",
+   "name": "Minh Chí",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "minh-the",
+   "name": "Minh Thể",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "manh-nhat",
+   "name": "Mạnh Nhật",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "manh-toan",
+   "name": "Mạnh Toàn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "nam-khanh",
+   "name": "Nam Khánh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "nam-thong",
+   "name": "Nam Thông",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nam-trong",
+   "name": "Nam Trọng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "nghia-duy",
+   "name": "Nghĩa Duy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nghia-vien",
+   "name": "Nghĩa Viên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhuan-quang",
+   "name": "Nhuận Quang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhuan-son",
+   "name": "Nhuận Sơn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhuan-doan",
+   "name": "Nhuận Đoàn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhan-dan",
+   "name": "Nhân Dân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "nhan-hai",
+   "name": "Nhân Hải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhan-thai",
+   "name": "Nhân Thái",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhat-an",
+   "name": "Nhật An",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "nhat-nam",
+   "name": "Nhật Nam",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "nhat-vien",
+   "name": "Nhật Viên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "phi-thuan",
+   "name": "Phi Thuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phi-vu",
+   "name": "Phi Vũ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phong-thach",
+   "name": "Phong Thạch",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phat-ky",
+   "name": "Phát Kỳ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phat-lam",
+   "name": "Phát Lâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "phat-dien",
+   "name": "Phát Điền",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "phu-quoc",
+   "name": "Phú Quốc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phu-dong",
+   "name": "Phú Đông",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phuc-hai",
+   "name": "Phúc Hải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phuc-loc",
+   "name": "Phúc Lộc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "phuc-duc",
+   "name": "Phúc Đức",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "phuoc-duy",
+   "name": "Phước Duy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "phuoc-kien",
+   "name": "Phước Kiên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "quang-nam",
+   "name": "Quang Nam",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "quyen-khoa",
+   "name": "Quyền Khoa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "quyen-an",
+   "name": "Quyền Ân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "quy-lam",
+   "name": "Quý Lâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "quy-trieu",
+   "name": "Quý Triều",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "quang-anh",
+   "name": "Quảng Anh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "quang-tan",
+   "name": "Quảng Tân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "quoc-dan",
+   "name": "Quốc Dân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "quoc-nghia",
+   "name": "Quốc Nghĩa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "sang-phi",
+   "name": "Sang Phi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "sang-vinh",
+   "name": "Sang Vĩnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "sinh-tri",
+   "name": "Sinh Trí",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "song-bach",
+   "name": "Song Bách",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "song-sam",
+   "name": "Song Sâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "sang-sang",
+   "name": "Sáng Sang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "sang-vo",
+   "name": "Sáng Võ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "sam-quy",
+   "name": "Sâm Quý",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "son-kien",
+   "name": "Sơn Kiên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "son-sinh",
+   "name": "Sơn Sinh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "son-tien",
+   "name": "Sơn Tiến",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thien-hop",
+   "name": "Thiên Hợp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thien-sang",
+   "name": "Thiên Sáng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thien-trong",
+   "name": "Thiên Trọng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thieu-an",
+   "name": "Thiều An",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thieu-hiep",
+   "name": "Thiều Hiệp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thieu-phat",
+   "name": "Thiều Phát",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thien-song",
+   "name": "Thiện Song",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thuan-huu",
+   "name": "Thuận Hữu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thuan-tai",
+   "name": "Thuận Tài",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thuan-vinh",
+   "name": "Thuận Vĩnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thanh-hien",
+   "name": "Thành Hiển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thanh-son",
+   "name": "Thành Sơn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thanh-an",
+   "name": "Thành Ân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thai-song",
+   "name": "Thái Song",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "than-duong",
+   "name": "Thân Dương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "than-quan",
+   "name": "Thân Quân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "than-vinh",
+   "name": "Thân Vinh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thong-ky",
+   "name": "Thông Kỳ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thong-sinh",
+   "name": "Thông Sinh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thach-bang",
+   "name": "Thạch Bằng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thach-hung",
+   "name": "Thạch Hùng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thach-dai",
+   "name": "Thạch Đại",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "thang-hau",
+   "name": "Thắng Hậu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thang-thuan",
+   "name": "Thắng Thuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "the-lam",
+   "name": "Thể Lâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "the-phong",
+   "name": "Thể Phong",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "thinh-long",
+   "name": "Thịnh Long",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thoi-bach",
+   "name": "Thời Bách",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thoi-sam",
+   "name": "Thời Sâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "thuy-tuyen",
+   "name": "Thụy Tuyển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tien-khang",
+   "name": "Tiến Khang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tien-kiet",
+   "name": "Tiến Kiệt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tien-thach",
+   "name": "Tiến Thạch",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "toan-tri",
+   "name": "Toàn Trí",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "toan-dat",
+   "name": "Toàn Đạt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "triet-huy",
+   "name": "Triết Huy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "triet-vo",
+   "name": "Triết Võ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trieu-chi",
+   "name": "Triều Chí",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "trieu-thuy",
+   "name": "Triều Thụy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trieu-tuan",
+   "name": "Triều Tuấn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trieu-khoa",
+   "name": "Triệu Khoa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trieu-sang",
+   "name": "Triệu Sáng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trieu-dang",
+   "name": "Triệu Đăng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trung-phuoc",
+   "name": "Trung Phước",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trung-dong",
+   "name": "Trung Đông",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "truong-binh",
+   "name": "Trường Bình",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "truong-thong",
+   "name": "Trường Thông",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trong-nhan",
+   "name": "Trọng Nhân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "trong-viet",
+   "name": "Trọng Việt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tuyen-hung",
+   "name": "Tuyển Hùng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tuyen-kien",
+   "name": "Tuyển Kiên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tuyen-than",
+   "name": "Tuyển Thân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tuan-hao",
+   "name": "Tuấn Hào",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tai-duy",
+   "name": "Tài Duy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tai-quang",
+   "name": "Tài Quảng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tai-dai",
+   "name": "Tài Đại",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tam-thien",
+   "name": "Tâm Thiện",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tam-trieu",
+   "name": "Tâm Triều",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tan-hiep",
+   "name": "Tân Hiệp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tan-quy",
+   "name": "Tân Quý",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tan-triet",
+   "name": "Tân Triết",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tin-nhuan",
+   "name": "Tín Nhuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tin-phat",
+   "name": "Tín Phát",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tin-phu",
+   "name": "Tín Phú",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tung-khanh",
+   "name": "Tùng Khánh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "tuong-hieu",
+   "name": "Tương Hiếu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tuong-quang",
+   "name": "Tương Quang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tuong-phi",
+   "name": "Tường Phi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "tuong-truong",
+   "name": "Tường Trường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "uy-trong",
+   "name": "Uy Trọng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "uy-tai",
+   "name": "Uy Tài",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vinh-tien",
+   "name": "Vinh Tiến",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vien-huy",
+   "name": "Viên Huy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vien-vuong",
+   "name": "Viên Vương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vien-dat",
+   "name": "Viên Đạt",
+   "gender": "male",
+   "lang": "vi",
+   "region": "trung",
+   "desc": "Giọng nam miền Trung"
+  },
+  {
+   "id": "viet-sinh",
+   "name": "Việt Sinh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "vo-thieu",
+   "name": "Võ Thiều",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vo-thuan",
+   "name": "Võ Thuận",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vo-tuyen",
+   "name": "Võ Tuyển",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "van-danh",
+   "name": "Văn Danh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "van-quang",
+   "name": "Văn Quang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "van-vien",
+   "name": "Văn Viên",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "vu-hai",
+   "name": "Vũ Hải",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "vu-tung",
+   "name": "Vũ Tùng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vuong-phi",
+   "name": "Vương Phi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "vuong-thach",
+   "name": "Vương Thạch",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "vuong-khanh",
+   "name": "Vượng Khánh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vong-hoan",
+   "name": "Vọng Hoan",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "vong-dinh",
+   "name": "Vọng Định",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "xuan-khang",
+   "name": "Xuân Khang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "xuan-luc",
+   "name": "Xuân Lực",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "xuan-vuong",
+   "name": "Xuân Vượng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dien-vu",
+   "name": "Điền Vũ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "doan-hieu",
+   "name": "Đoan Hiếu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "doan-hao",
+   "name": "Đoan Hào",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "doan-thang",
+   "name": "Đoan Thắng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "doan-vuong",
+   "name": "Đoàn Vương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dinh-dung",
+   "name": "Đình Dũng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dinh-nhan",
+   "name": "Đình Nhân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dong-doan",
+   "name": "Đông Đoan",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dong-dai",
+   "name": "Đông Đại",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dang-chien",
+   "name": "Đăng Chiến",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dai-bach",
+   "name": "Đại Bách",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dai-bao",
+   "name": "Đại Bảo",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "dat-hieu",
+   "name": "Đạt Hiếu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dat-uy",
+   "name": "Đạt Uy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "bac",
+   "desc": "Giọng nam miền Bắc"
+  },
+  {
+   "id": "dong-giap",
+   "name": "Đồng Giáp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "duc-vi",
+   "name": "Đức Vĩ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "nam",
+   "desc": "Giọng nam miền Nam"
+  },
+  {
+   "id": "bach-tuong",
+   "name": "Bách Tương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "binh-luc",
+   "name": "Bình Lực",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "bao-nhat",
+   "name": "Bảo Nhật",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "canh-vuong",
+   "name": "Cảnh Vượng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "danh-huan",
+   "name": "Danh Huân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "duong-vi",
+   "name": "Dương Vĩ",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "hoan-tam",
+   "name": "Hoan Tâm",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "hoang-quan",
+   "name": "Hoàng Quân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "huu-cong",
+   "name": "Hữu Công",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "khoa-cuong",
+   "name": "Khoa Cường",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "khue-sang",
+   "name": "Khuê Sang",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "khoi-duc",
+   "name": "Khôi Đức",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "kiet-doan",
+   "name": "Kiệt Đoan",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "ky-huu",
+   "name": "Kỳ Hữu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "loi-cong",
+   "name": "Lợi Công",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "loi-quy",
+   "name": "Lợi Quý",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "nguyen-phu",
+   "name": "Nguyên Phú",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "phi-hop",
+   "name": "Phi Hợp",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "phong-dinh",
+   "name": "Phong Định",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "phuoc-dien",
+   "name": "Phước Điền",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "quang-thai",
+   "name": "Quang Thái",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "quyen-van",
+   "name": "Quyền Văn",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "quan-khue",
+   "name": "Quân Khuê",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "quoc-hoan",
+   "name": "Quốc Hoan",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "sang-long",
+   "name": "Sang Long",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "song-quoc",
+   "name": "Song Quốc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "sang-nghia",
+   "name": "Sáng Nghĩa",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "sam-vinh",
+   "name": "Sâm Vĩnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "the-thinh",
+   "name": "Thể Thịnh",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "thinh-luc",
+   "name": "Thịnh Lực",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "triet-thieu",
+   "name": "Triết Thiều",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "tri-vuong",
+   "name": "Trí Vượng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "tam-quoc",
+   "name": "Tâm Quốc",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "tung-quang",
+   "name": "Tùng Quảng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "tuong-tan",
+   "name": "Tường Tân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "uy-tuong",
+   "name": "Uy Tương",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "vinh-long",
+   "name": "Vĩnh Long",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "vuong-dan",
+   "name": "Vương Dân",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "vuong-vong",
+   "name": "Vượng Vọng",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "dien-khoi",
+   "name": "Điền Khôi",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "dien-thuy",
+   "name": "Điền Thụy",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "dinh-huu",
+   "name": "Đình Hữu",
+   "gender": "male",
+   "lang": "vi",
+   "region": "",
+   "desc": "Giọng nam"
+  },
+  {
+   "id": "bella-irwin",
+   "name": "Bella Irwin",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "ella-fischer",
+   "name": "Ella Fischer",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "fiona-palmer",
+   "name": "Fiona Palmer",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "gemma-nash",
+   "name": "Gemma Nash",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "holly-lawson",
+   "name": "Holly Lawson",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "lena-keller",
+   "name": "Lena Keller",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "lucy-young",
+   "name": "Lucy Young",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "maya-thorne",
+   "name": "Maya Thorne",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "nora-grant",
+   "name": "Nora Grant",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "paige-gray",
+   "name": "Paige Gray",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "piper-wade",
+   "name": "Piper Wade",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "scarlett-walsh",
+   "name": "Scarlett Walsh",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "tessa-hale",
+   "name": "Tessa Hale",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "vivian-porter",
+   "name": "Vivian Porter",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "zoe-yates",
+   "name": "Zoe Yates",
+   "gender": "female",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nữ tiếng Anh"
+  },
+  {
+   "id": "caleb-chase",
+   "name": "Caleb Chase",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "declan-dawson",
+   "name": "Declan Dawson",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "dylan-harper",
+   "name": "Dylan Harper",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "eli-archer",
+   "name": "Eli Archer",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "ethan-vance",
+   "name": "Ethan Vance",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "graham-cole",
+   "name": "Graham Cole",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "hugo-bishop",
+   "name": "Hugo Bishop",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "hunter-jensen",
+   "name": "Hunter Jensen",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "isaac-turner",
+   "name": "Isaac Turner",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "jasper-carter",
+   "name": "Jasper Carter",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "julian-quinn",
+   "name": "Julian Quinn",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "leo-marsh",
+   "name": "Leo Marsh",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "liam-blake",
+   "name": "Liam Blake",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "logan-hayes",
+   "name": "Logan Hayes",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "mason-finch",
+   "name": "Mason Finch",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "miles-jordan",
+   "name": "Miles Jordan",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "noah-ellis",
+   "name": "Noah Ellis",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "nolan-foster",
+   "name": "Nolan Foster",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "owen-lowe",
+   "name": "Owen Lowe",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "peter-rhodes",
+   "name": "Peter Rhodes",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "quentin-monroe",
+   "name": "Quentin Monroe",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "reid-kent",
+   "name": "Reid Kent",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "sean-abbott",
+   "name": "Sean Abbott",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "tyler-stone",
+   "name": "Tyler Stone",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "victor-reeves",
+   "name": "Victor Reeves",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "warren-sutton",
+   "name": "Warren Sutton",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "wyatt-brooks",
+   "name": "Wyatt Brooks",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "xavier-drake",
+   "name": "Xavier Drake",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  },
+  {
+   "id": "zachary-doyle",
+   "name": "Zachary Doyle",
+   "gender": "male",
+   "lang": "en",
+   "region": "",
+   "desc": "Giọng nam tiếng Anh"
+  }
+ ]
+}

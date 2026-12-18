@@ -37,7 +37,7 @@ Xong: `hello.wav` là giọng nói 24 kHz.
 
 {{partial:samples}}
 {{partial:voiceprompt_onnx}}
-{{partial:presets_onnx}}
+{{partial:voices_onnx}}
 {{partial:api_onnx}}
 {{partial:pronunciation_onnx}}
 {{partial:siblings}}

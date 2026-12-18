@@ -6,7 +6,6 @@
 /debugs/
 /hf_release/
 *.npy
-!/src/donglaotts/voices/*.npy
 *.wav
 !/hf/samples/**/*.wav
 *.pt
@@ -16,6 +15,7 @@
 *.gguf
 *.weights
 *.npz
+!/src/donglaotts/voices/voices.npz
 *.ckpt
 /bench.json
 wandb/

@@ -35,7 +35,7 @@ build-native/dtts_cli --model ../weights/v1/gguf/student/student-f16.gguf --voic
 from donglaotts.onnx import VoiceEncoder
 enc = VoiceEncoder.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 VoiceEncoder.save_voice("voice.npy", enc.encode("ref.wav"))
-# built-in voices need no encoder at all: np.save("voice.npy", donglaotts.voices.load_preset("hoang-nam"))
+# built-in voices need no encoder at all: np.save("voice.npy", donglaotts.voices.load_builtin("bich-tinh"))
 ```
 With the sea-g2p C library: `dtts_cli ... --text "Xin chào" --g2p-lib libsea_g2p_rs.so --g2p-dict sea_g2p.bin`
 (see `third_party/sea_g2p/README.md`; the dictionary is 63 MB, larger than the TTS weights).

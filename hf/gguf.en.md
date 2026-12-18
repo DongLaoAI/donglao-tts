@@ -31,13 +31,13 @@ pip install "donglaotts[onnx]"        # no PyTorch
 import sys
 import soundfile as sf
 from donglaotts.hub import snapshot_download
-from donglaotts.voices import load_preset
+from donglaotts.voices import load_builtin
 
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS
 
 model = snapshot_download("{{BASE}}-{{PRECISION}}-gguf")                          # downloads the model on first use
-voice = load_preset("hoang-nam")                                                  # built-in voice, ships with the donglaotts package
+voice = load_builtin("bich-tinh")                                                  # built-in voice, ships with the donglaotts package
 tts = CppTTS(f"{model}/student-{{PRECISION}}.gguf", lib="donglao-tts/cpp/build-native/libdtts_c.so", vocab=f"{model}/phonemes.json")
 wav, info = tts.synthesize("Xin chào các bạn. Let's start the meeting at nine.", voice, seed=0)
 sf.write("hello.wav", wav, tts.sample_rate)
@@ -46,7 +46,7 @@ Done: `hello.wav` is 24 kHz speech. Each format downloads only its own files: th
 
 {{partial:samples}}
 {{partial:voiceprompt_gguf}}
-{{partial:presets_gguf}}
+{{partial:voices_gguf}}
 {{partial:api_gguf}}
 {{partial:pronunciation_gguf}}
 {{partial:siblings}}

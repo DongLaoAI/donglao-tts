@@ -30,7 +30,7 @@ done
 
 for m in $models; do
   code=$(curl -sS -m "${TTS_TIMEOUT:-600}" "${AUTH[@]}" -o "$TMP/$m.wav" -w "%{http_code}" \
-        -F 'text=Xin chào các bạn, đây là bài kiểm tra.' -F 'voice=preset:nhu-ai' -F "variant=$m" "$BASE/api/tts")
+        -F 'text=Xin chào các bạn, đây là bài kiểm tra.' -F 'voice=bich-tinh' -F "variant=$m" "$BASE/api/tts")
   size=$(stat -c %s "$TMP/$m.wav" 2>/dev/null || echo 0)
   magic=$(head -c 4 "$TMP/$m.wav" 2>/dev/null)
   if [ "$code" = 200 ] && [ "$size" -gt 10000 ] && [ "$magic" = RIFF ]; then ok "tts $m ($size bytes)"
@@ -38,7 +38,7 @@ for m in $models; do
 done
 
 code=$(curl -s -m 60 "${AUTH[@]}" -o /dev/null -w "%{http_code}" -H 'Content-Type: application/json' \
-      -d '{"input":"Xin chào","voice":"preset:nhu-ai"}' "$BASE/v1/audio/speech")
+      -d '{"input":"Xin chào","voice":"bich-tinh"}' "$BASE/v1/audio/speech")
 [ "$code" = 200 ] && ok "/v1/audio/speech" || bad "/v1/audio/speech -> $code"
 
 [ $fail = 0 ] && echo "ALL PASSED" || echo "SOME CHECKS FAILED"

@@ -17,5 +17,5 @@ def test_say_onnx_rejects_the_teacher(capsys):
     from donglaotts.cli import main
 
     with pytest.raises(SystemExit) as e:
-        main(["say", "x", "--voice", "preset:hoang-nam", "--backend", "onnx", "--variant", "teacher"])
+        main(["say", "x", "--voice", "bich-tinh", "--backend", "onnx", "--variant", "teacher"])
     assert e.value.code != 0 and "only has the student" in capsys.readouterr().err

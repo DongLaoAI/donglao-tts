@@ -38,7 +38,7 @@ Web UI + REST API: `pip install "donglaotts[serve]"` then `donglaotts serve --we
 
 {{partial:samples}}
 {{partial:voiceprompt_pytorch}}
-{{partial:presets_pytorch}}
+{{partial:voices_pytorch}}
 {{partial:api_pytorch}}
 {{partial:pronunciation_pytorch}}
 {{partial:siblings}}

@@ -96,28 +96,40 @@ def samples_md(lang: str, base: str) -> str:
     return "\n".join(out)
 
 
-def presets_md(lang: str) -> str:
-    """Table of the built-in voices (src/donglaotts/voices/presets.json)."""
-    path = ROOT / "src" / "donglaotts" / "voices" / "presets.json"
-    ps = json.loads(path.read_text(encoding="utf-8"))["voices"] if path.exists() else []
+def voices_md(lang: str) -> str:
+    """Summary of the built-in voices (src/donglaotts/voices/voices.json): one row per language / gender / region group, with a few ids.
+    The full list is far too long for a model card (`donglaotts voices`, or voices.json)."""
+    path = ROOT / "src" / "donglaotts" / "voices" / "voices.json"
+    vs = json.loads(path.read_text(encoding="utf-8"))["voices"] if path.exists() else []
     vi = lang == "vi"
-    g = {"female": "Nữ" if vi else "Female", "male": "Nam" if vi else "Male"}
-    reg = {"": "-", "bac": "Bắc" if vi else "North", "nam": "Nam" if vi else "South"}
-    show_region = any(p["region"] for p in ps)  # no column of dashes while the regional labels are not set
-    cols = [
-        "ID",
-        "Tên" if vi else "Name",
-        "Giới tính" if vi else "Gender",
-        "Độ tuổi" if vi else "Age",
-        "Giọng" if vi else "Pitch",
-    ]
-    cols += ["Vùng miền" if vi else "Region"] if show_region else []
+    lang_name = {"vi": "Tiếng Việt" if vi else "Vietnamese", "en": "Tiếng Anh" if vi else "English"}
+    gender = {"female": "Nữ" if vi else "Female", "male": "Nam" if vi else "Male"}
+    region = {
+        "bac": "Bắc" if vi else "North",
+        "trung": "Trung" if vi else "Central",
+        "nam": "Nam" if vi else "South",
+        "": "-",
+    }
+    groups: dict[tuple, list] = {}
+    for v in vs:
+        groups.setdefault((v["lang"], v["gender"], v["region"]), []).append(v["id"])
+    order = sorted(groups, key=lambda k: (k[0] != "vi", k[1], k[2] == "", ["bac", "trung", "nam", ""].index(k[2])))
+    cols = (
+        ["Ngôn ngữ", "Giới tính", "Vùng miền", "Số giọng", "Ví dụ id"]
+        if vi
+        else ["Language", "Gender", "Region", "Voices", "Example ids"]
+    )
     rows = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    for p in ps:
-        cells = [f"`preset:{p['id']}`", p["name"], g[p["gender"]], p["age"], p["pitch"]] + (
-            [reg[p["region"]]] if show_region else []
+    for k in order:
+        ids = groups[k]
+        label = region[k[2]] if k[0] == "vi" else "-"
+        if k[0] == "vi" and not k[2]:
+            label = "chưa gán" if vi else "not labelled"
+        rows.append(
+            f"| {lang_name[k[0]]} | {gender[k[1]]} | {label} | {len(ids)} | "
+            + ", ".join(f"`{i}`" for i in ids[:3])
+            + " |"
         )
-        rows.append("| " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
 
@@ -133,7 +145,14 @@ def render(template: str, lang: str, values: dict[str, str]) -> str:
         logo=LOGO,
         langswitch=LANGSWITCH[lang],
         samples=samples_md(lang, values["BASE"]),
-        presets_table=presets_md(lang),
+        presets_table=voices_md(lang),
+        VOICE_COUNT=str(
+            len(
+                json.loads((ROOT / "src" / "donglaotts" / "voices" / "voices.json").read_text(encoding="utf-8"))[
+                    "voices"
+                ]
+            )
+        ),
     )
     # partials may contain placeholders too: substitute until stable
     for _ in range(3):

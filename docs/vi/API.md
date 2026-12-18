@@ -51,11 +51,11 @@ Lỗi trả JSON `{"detail": ...}` với mã 400 (đầu vào sai), 401 (key), 4
 
 ## Giọng có sẵn
 
-`GET /api/presets` liệt kê các giọng đã đặt tên (`id`, `name`, `gender`, `age`, `pitch`, `region`); dùng bằng `voice=preset:<id>` trong `/api/tts` (và `voice` của `/v1/audio/speech`).
-`GET /api/presets/{id}/audio` trả về đoạn gốc (flac). `POST /api/presets/{id}/region` với `region=bac|trung|nam|` (để trống là xóa) lưu nhãn vùng miền trong thư mục voices.
+`GET /api/library` liệt kê 655 giọng có sẵn (`id`, `name`, `gender`, `lang`, `region`, `desc`) và `default` là id giọng mặc định. Chỉ cần truyền `id`: `voice=<id>` trong `/api/tts` (và `voice` của `/v1/audio/speech`); server không cho lưu giọng riêng trùng id đó, dạng cũ `preset:<id>` vẫn dùng được.
+`GET /api/library/{id}/audio` trả về đoạn nghe thử (MP3, khoảng 20 KB). `POST /api/library/{id}/region` với `region=bac|trung|nam|` (để trống là xóa) gán vùng miền cho giọng chưa có nhãn, lưu trong thư mục voices. (`/api/presets*` là tên cũ của các đường dẫn này.)
 ```bash
-curl -s localhost:8000/api/presets | head -c 300
-curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=preset:hoang-nam -o hello.wav
+curl -s localhost:8000/api/library | head -c 300
+curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=bich-tinh -o hello.wav
 ```
 
 ## Sửa phát âm qua REST

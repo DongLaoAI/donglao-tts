@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+- **New built-in voice library: 655 voices** (611 Vietnamese: female and male, Northern / Central / Southern accents; 44 English) replace the 40 old ones. Pass just the voice **id**: `DongLaoTTS.load_voice("bich-tinh")`, `OnnxTTS.load_voice(...)`, `donglaotts say --voice bich-tinh`, `voice=bich-tinh` in `/api/tts` and `/v1/audio/speech`. No `preset:` prefix and no file (the old `preset:<id>` form still works; a file with that name wins over a built-in id, and the server refuses to save a voice under the id of a built-in one). Old voice ids (`hoang-nam`, `nhu-ai`, ...) no longer exist.
+- Library files: `src/donglaotts/voices/voices.npz` (latents, 8 MB), `voices.json` (id, name, gender, lang, region, desc) and `audio/<id>.mp3` (a ~20 KB preview of each voice, MP3 so that the package stays small: 22 MB for all of it). `scripts/build_voices.py` rebuilds them from a folder of clips; `make_presets.py` / `refresh_presets.py` are removed.
+- API: `donglaotts.voices.voices()`, `voice_ids()`, `load_builtin(id)`, `audio_path(id)`, `DEFAULT_VOICE` (the old `presets()`, `load_preset()` names still work). `donglaotts voices` gains `--lang`; its columns are now id, name, gender, language, region. REST: `GET /api/library` (with the `default` voice id), `/api/library/{id}/audio` (MP3), `/api/library/{id}/region`; `/api/presets*` stay as old names. The `age` and `pitch` fields are gone (the new set carries no age label).
+- Web UI: the voice list shows the 655 voices (default voice first) with a language filter in place of the age filter; the regional label can still be set for Vietnamese voices that have none (101 voices).
+- Hugging Face cards and README: the built-in voices section is a summary table by language / gender / region (a 655-row table does not fit a card) and every example uses an id.
+
 ## 1.0.2
 - README screenshots (`assets/screenshots/`) retaken with the current web UI (new colour theme and logo, GGUF f16 marked "Recommended"), Vietnamese and English.
 - README rewritten for discoverability: `README.md` is now **English** and `README.vi.md` is Vietnamese (`README.en.md` is gone; PyPI shows the English one). New descriptive H1 and overview, a Model specifications table, the benchmarks moved up with how they were measured (median over 20 sentences, warm start, pre-encoded voice, text vs phoneme input) and a command to reproduce them, Audio demos, Use cases, Training datasets, Architecture, FAQ and Documentation sections.
