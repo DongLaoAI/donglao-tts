@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.2
+- README screenshots (`assets/screenshots/`) retaken with the current web UI (new colour theme and logo, GGUF f16 marked "Recommended"), Vietnamese and English.
 - README rewritten for discoverability: `README.md` is now **English** and `README.vi.md` is Vietnamese (`README.en.md` is gone; PyPI shows the English one). New descriptive H1 and overview, a Model specifications table, the benchmarks moved up with how they were measured (median over 20 sentences, warm start, pre-encoded voice, text vs phoneme input) and a command to reproduce them, Audio demos, Use cases, Training datasets, Architecture, FAQ and Documentation sections.
 - Numbers made consistent: the speed-up of the ONNX/GGUF builds is "about 18-28 times faster than real time" (it said 15-25, the table says 18.2-27.6), also on the Hugging Face intro. Parameters: the student backbone has 28.6M parameters; with the 11.5M-parameter codec decoder that the ONNX and GGUF files also contain it is about 40M, and the voice encoder (82M) is only used to clone a voice from a recording.
 - Web UI first: `donglaotts serve` no longer loads a model before the page opens (`--preload` is off by default; `--preload` restores it). A model is downloaded and loaded in the background when it is picked in the Model box (`POST /api/models/{model}/load`, 202; progress in `GET /api/system`), or on the first Generate. The status poll runs every 0.65 s while a model downloads or loads.
