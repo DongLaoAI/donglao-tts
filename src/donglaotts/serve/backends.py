@@ -6,6 +6,7 @@ A model id is one of: student, teacher (PyTorch), onnx, gguf-f16, gguf-q8_0, ggu
 from __future__ import annotations
 
 import os
+import re
 import sys
 import threading
 from pathlib import Path
@@ -17,15 +18,23 @@ from donglaotts.inference import VARIANTS, Synthesis, pytorch_dir
 from donglaotts.text import Phonemes, check_pauses, pause_after, split_chunks
 
 PRECISIONS = ("f16", "q8_0", "f32")
-LABELS = {
-    "student": "student (PyTorch)",
-    "teacher": "teacher (PyTorch)",
-    "onnx": "student (ONNX)",
-    "gguf-f16": "student (GGUF f16)",
-    "gguf-q8_0": "student (GGUF q8_0)",
-    "gguf-f32": "student (GGUF f32)",
+MODEL_SUFFIXES = {
+    "student": "student-PyTorch",
+    "teacher": "teacher-PyTorch",
+    "onnx": "student-ONNX",
+    "gguf-f16": "student-GGUF16",
+    "gguf-q8_0": "student-GGUF-Q8_0",
+    "gguf-f32": "student-GGUF32",
 }
 ALL_MODELS = (*VARIANTS, "onnx", *(f"gguf-{p}" for p in PRECISIONS))
+
+
+def model_labels(release: Path, remote: str | None = None) -> dict[str, str]:
+    """Read the release tag from weights/v2 or Owner/DongLao-TTS-v2, independent of the server version."""
+    source = Path(remote).name if remote else release.name
+    match = re.fullmatch(r"(?:DongLao-TTS-)?(v[0-9]+(?:[.][0-9]+)*)", source, re.I)
+    version = match[1].lower() if match else "v1"
+    return {key: f"DongLao-TTS-{version}-{suffix}" for key, suffix in MODEL_SUFFIXES.items()}
 
 
 def onnx_dir(release: str | Path) -> Path | None:

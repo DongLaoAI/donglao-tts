@@ -30,3 +30,11 @@ def test_fetch_downloads_only_the_format_of_the_model(tmp_path, monkeypatch):
     calls.clear()
     backends.fetch(Path(tmp_path), None, "onnx")  # a local folder: never downloads
     assert calls == []
+
+
+def test_model_labels_follow_release_version(tmp_path):
+    assert backends.model_labels(tmp_path / "v1")["gguf-f16"] == "DongLao-TTS-v1-student-GGUF16"
+    assert backends.model_labels(tmp_path / "v2")["teacher"] == "DongLao-TTS-v2-teacher-PyTorch"
+    remote = backends.model_labels(tmp_path, "org/DongLao-TTS-v2.1")
+    assert remote["onnx"] == "DongLao-TTS-v2.1-student-ONNX"
+    assert set(remote) == set(backends.ALL_MODELS)

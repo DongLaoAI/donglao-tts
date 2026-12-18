@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 from donglaotts import __version__, audio_fx
 from donglaotts import voices as presets_mod
 from donglaotts.inference import VARIANTS, DongLaoTTS, pytorch_dir
+from donglaotts.lexicon import Lexicon, get_lexicon, lexicon_path, set_lexicon
 from donglaotts.serve import backends
 from donglaotts.serve.store import OutputStore
 from donglaotts.text import MAX_PAUSE_MS, PAUSE_MS, Phonemes, phonemize
@@ -146,8 +147,11 @@ class Engine:
                 wav, sr = sf.read(str(wav_path), dtype="float32", always_2d=True)
                 out = model.encode_voice(wav.mean(1), sample_rate=sr)
                 arr = (out.detach().cpu().numpy() if torch_family else np.asarray(out)).astype(np.float32)
-                cache.parent.mkdir(parents=True, exist_ok=True)
-                np.save(cache, arr)
+                try:
+                    cache.parent.mkdir(parents=True, exist_ok=True)
+                    np.save(cache, arr)
+                except OSError as exc:  # read-only voices folder: keep it in memory only
+                    logger.warning("cannot cache the encoded voice %r: %s", name, exc)
             hit = self._latents[key] = (stamp, arr)
         arr = hit[1]
         return torch.from_numpy(arr).to(model.device) if torch_family else arr
@@ -193,9 +197,11 @@ def create_app(
     preload: bool = False,
     outputs_dir: str = "outputs",
     max_outputs: int = 1000,
+    lexicon: str | None = None,
 ) -> FastAPI:
     release, remote = backends.resolve(weights)
     weights = str(release)
+    labels = backends.model_labels(release, remote)
     present = backends.available(release, remote)
     variants = variants or present or ["student"]  # default: every format found in `weights`
     for v in variants:
@@ -209,8 +215,14 @@ def create_app(
     engine = Engine(weights, variants, device, Path(voices_dir), preload, remote)
     app = FastAPI(title="DongLao-TTS", version=__version__, docs_url="/docs", redoc_url=None)
     app.state.engine = engine
-    store = OutputStore(outputs_dir or None, max_outputs)  # every generated audio is kept here ("" = off)
+    try:
+        store = OutputStore(outputs_dir or None, max_outputs)  # every generated audio is kept here ("" = off)
+    except OSError as exc:  # read-only folder, no permission: the server still works, it just keeps nothing
+        logger.warning("cannot use --outputs-dir %r (%s): generated audio will not be kept", outputs_dir, exc)
+        store = OutputStore(None)
     app.state.store = store
+    if lexicon:
+        set_lexicon(lexicon)  # the file is read again whenever it changes
 
     def auth(request: Request):
         if api_key is None:
@@ -231,6 +243,15 @@ def create_app(
         if origin == "null":
             return JSONResponse({"error": "cross-origin request refused"}, status_code=403)
         return await call_next(request)
+
+    @app.middleware("http")
+    async def revalidate_ui(request: Request, call_next):
+        """The page, app.js and app.css change together; a browser that kept an old copy of one of them breaks the UI, so they
+        are always revalidated (cheap: the server answers 304 when nothing changed)."""
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     def voice_latents(model: DongLaoTTS, voice: str | None, data: bytes | None):
         if data is not None:
@@ -277,25 +298,30 @@ def create_app(
             "X-EOS-Fired": str(result.eos_fired).lower(),
             "X-Chunks": str(result.chunks),
         }
-        saved = store.save(
-            buf.getvalue(),
-            fmt,
-            {
-                "text": text,
-                "voice": voice if voice else "upload",
-                "model": variant,
-                "lang": lang,
-                "phonemes": bool(phonemes),
-                "seconds": round(seconds, 2),
-                "took": round(time.perf_counter() - t0, 2),
-                "settings": {
-                    "speed": speed,
-                    "pitch": pitch,
-                    "volume": volume,
-                    **{k: v for k, v in kw.items() if v is not None},
+        try:
+            saved = store.save(
+                buf.getvalue(),
+                fmt,
+                {
+                    "text": text,
+                    "voice": voice if voice else "upload",
+                    "model": variant,
+                    "model_label": labels[variant],
+                    "lang": lang,
+                    "phonemes": bool(phonemes),
+                    "seconds": round(seconds, 2),
+                    "took": round(time.perf_counter() - t0, 2),
+                    "settings": {
+                        "speed": speed,
+                        "pitch": pitch,
+                        "volume": volume,
+                        **{k: v for k, v in kw.items() if v is not None},
+                    },
                 },
-            },
-        )
+            )
+        except OSError as exc:  # disk full, folder removed: the audio is still returned
+            logger.warning("could not keep the generated audio: %s", exc)
+            saved = None
         if saved:
             headers["X-Output-Id"] = saved
         return Response(buf.getvalue(), media_type=mime, headers=headers)
@@ -303,7 +329,13 @@ def create_app(
     # ------------------------------------------------------------------ pages and info
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index():
-        return FileResponse(STATIC / "index.html")
+        # app.js / app.css are requested as `?v=<their file time>`: when they change the URL changes, so a browser can never run
+        # an old script against a new page (that left the UI empty), whatever it cached before
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        for name in ("app.js", "app.css"):
+            v = (STATIC / name).stat().st_mtime_ns // 1000
+            html = html.replace(f'"/static/{name}"', f'"/static/{name}?v={v}"')
+        return HTMLResponse(html)
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")  # css, js, logo (no secrets here)
 
@@ -328,7 +360,7 @@ def create_app(
             cfgs[v] = {
                 "enabled": v in variants,
                 "loaded": v in engine._models,
-                "label": backends.LABELS[v],
+                "label": labels[v],
                 "temperature": temp,
                 "cfg": cfg_ if v in VARIANTS else None,
                 "eos_threshold": eos,
@@ -402,7 +434,7 @@ def create_app(
 
     @app.post("/api/presets/{voice_id}/region", dependencies=protected)
     def set_preset_region(voice_id: str, region: str = Form("")):
-        """Label a preset as Northern (`bac`), Southern (`nam`) or not labelled (empty); stored in the voices folder."""
+        """Label a preset as Northern (`bac`), Central (`trung`), Southern (`nam`) or not labelled (empty); stored in the voices folder."""
         if region not in presets_mod.REGIONS:
             raise HTTPException(400, f"region must be one of {list(presets_mod.REGIONS)}")
         if voice_id not in presets_mod.preset_ids():
@@ -535,6 +567,35 @@ def create_app(
     @app.delete("/api/outputs", dependencies=protected)
     def clear_outputs():
         return {"deleted": store.clear()}
+
+    # ------------------------------------------------------------------ pronunciation dictionary
+    @app.get("/api/lexicon", dependencies=protected)
+    def get_lexicon_entries():
+        """The pronunciation dictionary: word -> replacement text, or /phonemes/ between slashes (see donglaotts.lexicon)."""
+        p = lexicon_path()
+        try:
+            entries = dict(get_lexicon().entries)
+        except ValueError as exc:  # the file was edited by hand and is not valid
+            raise HTTPException(500, str(exc)) from exc
+        return {"entries": entries, "path": str(p) if p else None}
+
+    class LexiconBody(BaseModel):
+        entries: dict[str, str]
+
+    @app.put("/api/lexicon", dependencies=protected)
+    def put_lexicon(body: LexiconBody):
+        """Replace the whole dictionary; it applies to the next request."""
+        p = lexicon_path()
+        if p is None:
+            raise HTTPException(409, "the dictionary is set in code, not in a file")
+        if len(body.entries) > 5000:
+            raise HTTPException(413, "at most 5000 entries")
+        try:
+            lex = Lexicon(body.entries)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        lex.save(p)
+        return {"entries": lex.entries, "path": str(p)}
 
     @app.post("/api/phonemize", dependencies=protected)
     async def phonemize_text(text: str = Form(...), lang: str = Form("auto")):

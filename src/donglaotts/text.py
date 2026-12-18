@@ -3,6 +3,8 @@
 import re
 import threading
 
+from donglaotts.lexicon import get_lexicon
+
 
 class Phonemes(str):
     """A phoneme string (the output of sea-g2p) to be spoken as it is: no normalisation, no g2p, no sentence splitting.
@@ -17,7 +19,7 @@ _VI_CHARS = frozenset("àáảãạăằắẳẵặâầấẩẫậèéẻẽ�
 
 
 def phonemize(text: str, lang: str = "auto") -> Phonemes:
-    """The phonemes the model would read for `text` (sea-g2p; `pip install sea-g2p`). lang: "vi" | "en" | "auto" (vi if the text has a
+    """The phonemes the model would read for `text` (sea-g2p; `pip install sea-g2p`), after the pronunciation dictionary (`donglaotts.lexicon`). lang: "vi" | "en" | "auto" (vi if the text has a
     Vietnamese letter). Vietnamese text is normalised first (numbers, dates, units spoken out) and read as a whole sentence, so English
     words inside it get English phonemes. Text is returned as a Phonemes value: print it, edit it, pass it back to synthesize."""
     with _lock:
@@ -30,10 +32,13 @@ def phonemize(text: str, lang: str = "auto") -> Phonemes:
     g2p, norm = _engines["g2p"], _engines["norm"]
     if lang == "auto":
         lang = "vi" if any(c in _VI_CHARS for c in text.lower()) else "en"
-    if lang == "vi":
-        return Phonemes(" ".join(g2p.convert(norm.normalize(text)).split()))
-    words = text.split()
-    return Phonemes(" ".join(r.strip() for r in g2p.convert(words) if r.strip()))
+
+    def read(segment: str) -> str:
+        if lang == "vi":
+            return " ".join(g2p.convert(norm.normalize(segment)).split())
+        return " ".join(r.strip() for r in g2p.convert(segment.split()) if r.strip())
+
+    return Phonemes(get_lexicon().phonemize(text, read))
 
 
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")

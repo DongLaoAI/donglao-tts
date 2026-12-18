@@ -6,7 +6,7 @@
     voice = load_preset("hoang-nam")                    # numpy [frames, 64]: also what CppTTS takes
 
 Every preset is the voice prompt (first 5 s) of a synthetic reference speaker, so no real person's voice is included. `region` is "bac" (Northern),
-"nam" (Southern) or "" (not labelled yet): the bank the voices come from has no regional label, so it is set by listening (the web UI has a
+"trung" (Central), "nam" (Southern) or "" (not labelled yet): the bank the voices come from has no regional label, so it is set by listening (the web UI has a
 "Vùng miền" selector that stores your choice in the voices folder, or edit `presets.json`).
 """
 
@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 
 DIR = Path(__file__).parent
-REGIONS = ("", "bac", "nam")
-REGION_VI = {"": "Chưa gán", "bac": "Bắc", "nam": "Nam"}
+REGIONS = ("", "bac", "trung", "nam")
+REGION_VI = {"": "Chưa gán", "bac": "Bắc", "trung": "Trung", "nam": "Nam"}
 
 
 def presets(overrides: dict[str, str] | None = None) -> list[dict]:

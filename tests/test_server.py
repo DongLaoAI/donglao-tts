@@ -86,6 +86,8 @@ def test_preset_voices_list_region_and_speak(client):
     assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "x"}).status_code == 400
     assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "bac"}).status_code == 200
     assert {p["id"]: p["region"] for p in client.get("/api/presets", headers=AUTH).json()["presets"]}[pid] == "bac"
+    assert client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": "trung"}).status_code == 200
+    assert {p["id"]: p["region"] for p in client.get("/api/presets", headers=AUTH).json()["presets"]}[pid] == "trung"
     client.post(f"/api/presets/{pid}/region", headers=AUTH, data={"region": ""})
     r = client.post("/api/tts", headers=AUTH, data={"text": "Xin chào.", "voice": f"preset:{pid}", "max_seconds": "4"})
     assert r.status_code == 200 and len(r.content) > 1000

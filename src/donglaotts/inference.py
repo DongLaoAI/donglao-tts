@@ -18,8 +18,10 @@ import torch
 
 from donglaotts.audio import fade_in, fade_out
 from donglaotts.codec import DongLaoCodec
+from donglaotts.lexicon import get_lexicon
 from donglaotts.models.flow_lm import FlowLMModel
 from donglaotts.models.sampling import generate, generate_iter
+from donglaotts.phoneme import phonemize_text
 from donglaotts.prompt import trim_prompt
 from donglaotts.resample import resample
 from donglaotts.text import Phonemes, check_pauses, pause_after, split_chunks
@@ -168,16 +170,7 @@ class DongLaoTTS:
         eos_countdown: int,
         max_seconds: float,
     ) -> tuple[torch.Tensor, bool]:
-        if not isinstance(text, Phonemes):
-            text = text.strip()
-            if text and text[-1] not in ".!?…\"'":
-                text += "."  # training transcripts end with punctuation
-        tokens = torch.tensor(self.tokenizer.encode(text), dtype=torch.long)
-        if getattr(self.tokenizer, "dropped", 0):
-            logger.warning("%d symbols outside the phoneme vocabulary were dropped", self.tokenizer.dropped)
-            self.tokenizer.dropped = 0
-        if len(tokens) == 0:
-            raise ValueError(f"nothing to say in {text!r}")
+        tokens = self._encode_text(text)  # adds the final "." and applies the pronunciation dictionary
         trace: list[torch.Tensor] = []
         dev = self.device
         with torch.autocast(device_type=dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
@@ -278,15 +271,7 @@ class DongLaoTTS:
         temperature = c.default_temperature if temperature is None else temperature
         cfg = c.default_cfg_coef if cfg is None else cfg
         eos_threshold = c.default_eos_threshold if eos_threshold is None else eos_threshold
-        rows = []
-        for t in texts:
-            if not isinstance(t, Phonemes):
-                t = t.strip()
-                t = t + "." if t and t[-1] not in ".!?…\"'" else t
-            ids = torch.tensor(self.tokenizer.encode(t), dtype=torch.long)
-            if len(ids) == 0:
-                raise ValueError(f"nothing to say in {t!r}")
-            rows.append(ids)
+        rows = [self._encode_text(t) for t in texts]  # final ".", pronunciation dictionary
         dev = self.device
         trace: list[torch.Tensor] = []
         with self._lock:
@@ -321,6 +306,9 @@ class DongLaoTTS:
             text = text.strip()
             if text and text[-1] not in ".!?…\"'":
                 text += "."
+        lex = get_lexicon()
+        if lex and not isinstance(text, Phonemes):  # pronunciation dictionary (donglaotts.lexicon)
+            text = Phonemes(lex.phonemize(text, phonemize_text))
         ids = torch.tensor(self.tokenizer.encode(text), dtype=torch.long)
         if getattr(self.tokenizer, "dropped", 0):
             logger.warning("%d symbols outside the phoneme vocabulary were dropped", self.tokenizer.dropped)

@@ -2,9 +2,10 @@
 
 __version__ = "1.0.1"
 
+from .lexicon import set_lexicon
 from .text import Phonemes, phonemize
 
-__all__ = ["DongLaoTTS", "Phonemes", "Synthesis", "__version__", "phonemize"]
+__all__ = ["DongLaoTTS", "Phonemes", "Synthesis", "__version__", "phonemize", "set_lexicon"]
 
 
 def __getattr__(name: str):  # lazy: `donglaotts.onnx` must work without importing PyTorch

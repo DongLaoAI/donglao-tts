@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DongLao-TTS</title>
+<title>DongLao Studio · DongLao-TTS</title>
 <link rel="icon" type="image/svg+xml" href="/static/img/icon.svg">
+<link rel="preload" href="/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .5 7"/></symbol>
   <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
     <rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>
     <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>
@@ -52,8 +55,8 @@
 
 <header class="top">
   <a class="brand" href="/" aria-label="DongLao-TTS">
-    <img src="/static/img/icon.svg" alt="">
-    <div><b>DongLao-TTS</b></div>
+    <img src="/static/img/icon.svg" width="38" height="38" alt="">
+    <b>DongLao<span>Studio</span></b>
   </a>
   <nav class="side">
     <button class="nav on" data-view="tts" data-t="nav_tts"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-i="nav_tts">Tạo giọng nói</span></button>
@@ -74,9 +77,10 @@
   <main>
     <!-- ======================================================= TTS -->
     <section id="v-tts" class="view tts">
-      <div class="card work">
+      <div class="work">
+        <div class="editor card">
         <div class="sech">
-          <h2><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i="t_text">Văn bản</span></h2>
+          <h2><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i="t_text">Nội dung</span></h2>
           <div class="tools">
             <button class="tb" id="loadfile" data-t="open"><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i="open">Mở tệp</span></button>
             <input type="file" id="txtfile" accept=".txt,text/plain" hidden>
@@ -91,20 +95,18 @@
         </div>
         <div class="textwrap">
           <textarea data-t="t_text" id="text" spellcheck="false" maxlength="20000"></textarea>
-          <span class="count" id="count">0</span>
+          <div class="editorFoot"><button id="dict" class="tb"><svg aria-hidden="true"><use href="#i-box"/></svg><span data-i="lex_title">Từ điển phát âm</span></button><span class="count" id="count">0 ký tự</span></div>
         </div>
 
-        <div id="runtime">
-          <div class="device"><svg aria-hidden="true"><use href="#i-chip"/></svg><b id="hardware">—</b></div>
-          <div class="phase" role="status" aria-atomic="true">
-            <i aria-hidden="true"></i><span id="phaseText"></span>
-          </div>
-          <time id="elapsed" aria-hidden="true"></time>
         </div>
-        <div id="controls">
+        <div id="controls" class="card">
           <div class="sech">
-            <h2><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i="setup"></span></h2>
-            <button class="tb" id="advanced"><span data-i="adv"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <div class="tuning">
+              <button class="on" data-panel="tone" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i="tone">Giọng đọc</span></button>
+              <button data-panel="pauses" aria-pressed="false"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="pauses">Khoảng nghỉ</span></button>
+            </div>
+            <button class="iconbtn" id="reset" data-t="reset"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+            <button class="tb" id="advanced"><span data-i="adv">Nâng cao</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
           </div>
           <div class="grid3">
           <label><span class="lb"><svg aria-hidden="true"><use href="#i-chat"/></svg><span data-i="language">Ngôn ngữ</span></span>
@@ -112,39 +114,23 @@
           <label><span class="lb"><svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i="model">Mô hình</span></span><select id="variant" aria-describedby="phaseText"></select></label>
           <label><span class="lb"><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i="format">Định dạng</span></span>
             <select id="fmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
-          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-gauge"/></svg><span data-i="speed">Tốc độ</span></span><b id="speedv">1.00×</b></div><input type="range" id="speed" data-t="speed" min="0.5" max="2" step="0.05" value="1"></div>
-          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-i="pitch">Cao độ</span></span><b id="pitchv">0.0 st</b></div><input type="range" id="pitch" data-t="pitch" min="-6" max="6" step="0.5" value="0"></div>
-          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-vol"/></svg><span data-i="volume">Âm lượng</span></span><b id="volumev">100%</b></div><input type="range" id="volume" data-t="volume" min="0" max="200" step="5" value="100"></div>
-          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="pause_s">Nghỉ sau câu</span></span><b id="pausesv">400 ms</b></div><input type="range" id="pauses" data-t="pause_s" min="0" max="1500" step="50" value="400"></div>
-          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="pause_p">Nghỉ sau đoạn</span></span><b id="pausepv">700 ms</b></div><input type="range" id="pausep" data-t="pause_p" min="0" max="3000" step="50" value="700"></div>
-        </div>
-
-        </div>
-        <div class="actions">
-          <button id="picked" data-t="choose"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="govoice"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-          <button class="tb compact" id="adjust" data-t="setup"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i="setup"></span></button>
-          <button class="go" id="go" disabled><svg class="gi"><use href="#i-wave"/></svg><span id="gotxt" data-i="go">Tạo giọng nói</span><span class="gobars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-        </div>
-        <div class="result empty" id="result">
-          <div class="pbar">
-            <button class="pp" id="rplay" data-t="play" aria-label="play" disabled><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-            <div class="rmid">
-              <div class="rhead"><svg class="ok"><use href="#i-check"/></svg><b data-i="result">Kết quả</b><span class="rmeta" id="rmeta"></span><span class="time" id="rtime"></span></div>
-              <canvas id="wave" width="900" height="34"></canvas>
-              <span class="rempty" id="rempty" data-i="rempty">Âm thanh sẽ hiện ở đây sau khi bấm “Tạo giọng nói”.</span>
-            </div>
-            <button class="iconbtn sm" id="rmute" data-t="mute" aria-label="mute" disabled><svg aria-hidden="true"><use href="#i-vol"/></svg></button>
-            <div class="menuwrap">
-              <button class="iconbtn sm" id="rmore" data-t="actions" aria-label="more" disabled><svg aria-hidden="true"><use href="#i-more"/></svg></button>
-              <div class="menu right up hidden" id="rmenu">
-                <button data-act="copy" data-i="copytext">Sao chép văn bản</button>
-                <button data-act="again" data-i="again">Tạo lại (seed khác)</button>
-                <button data-act="history" data-i="openhist">Mở lịch sử</button>
-              </div>
-            </div>
-            <a class="dl disabled" id="rdl" data-t="download" href="#" download><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i="download">Tải xuống</span></a>
           </div>
-          <audio id="raudio" preload="auto"></audio>
+          <div class="sliders" id="tone">
+          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-gauge"/></svg><span data-i="speed">Tốc độ</span></span><b class="num"><input type="number" id="speedn" inputmode="decimal" aria-label="speed"><span id="speedu"></span></b></div><input type="range" id="speed" data-t="speed" min="0.5" max="2" step="0.05" value="1"></div>
+          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-i="pitch">Cao độ</span></span><b class="num"><input type="number" id="pitchn" inputmode="decimal" aria-label="pitch"><span id="pitchu"></span></b></div><input type="range" id="pitch" data-t="pitch" min="-6" max="6" step="0.5" value="0"></div>
+          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-vol"/></svg><span data-i="volume">Âm lượng</span></span><b class="num"><input type="number" id="volumen" inputmode="decimal" aria-label="volume"><span id="volumeu"></span></b></div><input type="range" id="volume" data-t="volume" min="0" max="200" step="5" value="100"></div>
+          </div>
+          <div class="sliders hidden" id="pausesPanel">
+          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="pause_s">Nghỉ sau câu</span></span><b class="num"><input type="number" id="pausesn" inputmode="decimal" aria-label="pauses"><span id="pausesu"></span></b></div><input type="range" id="pauses" data-t="pause_s" min="0" max="1500" step="50" value="400"></div>
+          <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="pause_p">Nghỉ sau đoạn</span></span><b class="num"><input type="number" id="pausepn" inputmode="decimal" aria-label="pausep"><span id="pausepu"></span></b></div><input type="range" id="pausep" data-t="pause_p" min="0" max="3000" step="50" value="700"></div>
+          </div>
+        </div>
+        <div id="runtime">
+          <div class="device"><svg aria-hidden="true"><use href="#i-chip"/></svg><b id="hardware">—</b></div>
+          <div class="phase" role="status" aria-atomic="true">
+            <i aria-hidden="true"></i><span id="phaseText"></span>
+          </div>
+          <time id="elapsed" aria-hidden="true"></time>
         </div>
       </div>
     </section>
@@ -153,13 +139,16 @@
     <section id="v-manage" class="view hidden">
       <div class="card page">
         <div class="head"><span class="hicon"><svg aria-hidden="true"><use href="#i-box"/></svg></span><div><h1 data-i="nav_manage">Quản lý giọng</h1><p data-i="manage_sub">Giọng đã lưu, giọng mặc định và nhãn vùng miền của giọng có sẵn.</p></div></div>
-        <div class="sec">
-          <div class="sech"><h2 data-i="my_voices">Giọng đã lưu (clone)</h2></div>
-          <div class="list" id="savedlist"></div>
+        <div class="catalogTools">
+          <div class="subnav" role="group">
+            <button data-catalog="preset"><span data-i="tab_presets"></span><b id="presetCount">0</b></button>
+            <button data-catalog="saved"><span data-i="my_voices"></span><b id="savedCount">0</b></button>
+          </div>
+          <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="adminSearch" data-ph="searchph" data-t="searchph"></label>
         </div>
-        <div class="sec">
-          <div class="sech"><h2 data-i="tab_presets">Giọng có sẵn</h2><span class="hint" data-i="region_hint">Nghe rồi gán vùng miền; nhãn được lưu trên máy chủ này.</span></div>
+        <div class="scrollList">
           <div class="list" id="presetadmin"></div>
+          <div class="list hidden" id="savedlist"></div>
         </div>
       </div>
     </section>
@@ -169,7 +158,12 @@
       <div class="card page">
         <div class="head"><span class="hicon"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><div><h1 data-i="nav_history">Lịch sử</h1><p data-i="hist_sub">Mỗi lần tạo được lưu trên máy chủ (cả âm thanh), nghe lại hoặc tải về bất cứ lúc nào.</p></div>
           <div class="grow"></div><button class="tb" id="clearhist"><svg aria-hidden="true"><use href="#i-trash"/></svg><span data-i="clearhist">Xoá lịch sử</span></button></div>
-        <div class="list sec" id="histlist"></div>
+        <div class="catalogTools">
+          <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="histSearch" data-ph="histSearch" data-t="histSearch"></label>
+          <select id="histOrder" data-t="sort"><option value="new" data-i="newest"></option><option value="old" data-i="oldest"></option></select>
+          <span class="hint" id="histCount"></span>
+        </div>
+        <div class="scrollList"><div class="list" id="histlist"></div><button class="btn hidden" id="moreHistory" data-i="loadMore"></button></div>
       </div>
     </section>
 
@@ -177,7 +171,12 @@
     <section id="v-settings" class="view hidden">
       <div class="card page">
         <div class="head"><span class="hicon"><svg aria-hidden="true"><use href="#i-gear"/></svg></span><div><h1 data-i="nav_settings">Cấu hình</h1><p data-i="set_sub">Lưu trong trình duyệt này.</p></div></div>
-        <div class="sec form">
+        <div class="subnav" role="group">
+          <button data-settings="general"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i="general"></span></button>
+          <button data-settings="lexsec"><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i="lex_title"></span></button>
+          <button data-settings="system"><svg aria-hidden="true"><use href="#i-chip"/></svg><span data-i="system"></span></button>
+        </div>
+        <div class="sec form settingsPanel" id="general">
           <label><span data-i="key">API key</span><input id="key2" type="password" autocomplete="off"><small class="hint" data-i="keyhint">Chỉ cần khi server chạy với --api-key.</small></label>
           <label><span data-i="defvoice">Giọng mặc định</span><select id="setvoice"></select></label>
           <label><span data-i="model">Mô hình</span><select id="setvariant"></select></label>
@@ -185,7 +184,28 @@
           <label><span data-i="format">Định dạng</span><select id="setfmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
           <div class="formbtn"><button class="btn primary" id="savesettings" data-i="savesettings">Lưu cấu hình</button></div>
         </div>
-        <div class="sec">
+        <div class="sec settingsPanel hidden" id="lexsec">
+          <div class="sech"><h2 id="dictionaryTitle" data-i="lex_title">Từ điển phát âm</h2></div>
+          <p class="hint" data-i="lex_help">Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈo t̪ˈe fˈe/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.</p>
+          <div class="lexTools">
+            <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="lexSearch" data-ph="lexSearch" data-t="lexSearch"></label>
+            <input type="file" id="lexfile" accept=".json,application/json" hidden>
+            <button class="btn" id="leximport"><svg aria-hidden="true"><use href="#i-up"/></svg><span data-i="importFile"></span></button>
+            <button class="btn" id="lexadd" data-i="lex_add"></button>
+          </div>
+          <div class="lexHeader"><span data-i="lex_word"></span><span data-i="reading"></span></div>
+          <div id="lexrows" class="lexrows"></div>
+          <div class="lexFoot">
+            <span id="lexCount" class="hint"></span>
+            <button class="iconbtn" id="lexPrev" data-t="previous"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <button class="iconbtn" id="lexNext" data-t="next"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <span class="grow"></span>
+            <button class="btn" id="lexUndo" data-i="discard"></button>
+            <button class="btn primary" id="lexsave" data-i="lex_save"></button>
+          </div>
+          <div class="hint" role="status" id="lexpath"></div>
+        </div>
+        <div class="sec settingsPanel hidden" id="system">
           <div class="sech"><h2 data-i="sysinfo">Thông tin hệ thống</h2></div>
           <div class="kv" id="syskv"></div>
         </div>
@@ -197,14 +217,14 @@
   <aside class="card picker">
     <div class="phead"><svg class="pic"><use href="#i-mic"/></svg><h2 data-i="choose">Chọn giọng nói</h2></div>
     <div class="modes" role="group">
-      <button data-mode="library" class="on"><svg aria-hidden="true"><use href="#i-voices2"/></svg><span data-i="m_library">Có sẵn</span></button>
+      <button data-mode="library" class="on"><svg aria-hidden="true"><use href="#i-voices2"/></svg><span data-i="m_library">Thư viện</span></button>
       <button data-mode="upload"><svg aria-hidden="true"><use href="#i-up"/></svg><span data-i="m_upload">Tải lên</span></button>
       <button data-mode="mic"><svg aria-hidden="true"><use href="#i-rec"/></svg><span data-i="m_mic">Ghi âm</span></button>
     </div>
 
     <div id="p-library" class="pbody">
       <div class="searchrow">
-        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="fsearch" data-ph="searchph" placeholder="Tìm giọng theo tên…"></label>
+        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="fsearch" data-t="searchph" data-ph="searchph" placeholder="Tìm giọng theo tên…"></label>
         <button class="iconbtn sq" id="filterbtn" aria-expanded="false" aria-label="filter" data-t="filters"><svg aria-hidden="true"><use href="#i-filter"/></svg><i class="fdot hidden" id="fdot"></i></button>
       </div>
       <div class="filters hidden" id="filters">
@@ -217,7 +237,7 @@
         <button data-pt="fav"><svg aria-hidden="true"><use href="#i-star"/></svg><span><span data-i="fav">Yêu thích</span> <span class="n" id="nfav">0</span></span></button>
         <button data-pt="recent"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-i="recentv">Gần dùng</span></button>
       </div>
-      <div role="listbox" class="vlist" id="vlist"></div>
+      <div role="listbox" data-t="choose" class="vlist" id="vlist"></div>
     </div>
 
     <div id="p-upload" class="pbody hidden">
@@ -245,7 +265,48 @@
       <div class="saveline"><input id="vname" maxlength="64" data-ph="vnameph" placeholder="Tên giọng"><button class="btn" id="savevoice" data-i="save">Lưu</button></div>
     </div>
   </aside>
+  <footer class="dock card">
+        <div class="actions">
+          <button id="picked" data-t="choose"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="govoice"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button class="tb compact" id="adjust" data-t="setup"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i="setup">Thiết lập giọng</span></button>
+          <button class="go" id="go" disabled><svg class="gi"><use href="#i-wave"/></svg><span id="gotxt" data-i="go">Tạo giọng nói</span><kbd aria-hidden="true">Ctrl ↵</kbd><span class="gobars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+        </div>
+        <div class="result empty" id="result">
+          <div class="pbar">
+            <button class="pp" id="rplay" data-t="play" aria-label="play" disabled><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+            <div class="rmid">
+              <div class="rhead"><svg class="ok"><use href="#i-check"/></svg><b data-i="result">Kết quả</b><span class="rmeta" id="rmeta"></span><span class="time" id="rtime"></span></div>
+              <canvas id="wave" width="900" height="34"></canvas>
+              <span class="rempty" id="rempty" data-i="rempty">Chưa có âm thanh</span>
+            </div>
+            <button class="iconbtn sm" id="rmute" data-t="mute" aria-label="mute" disabled><svg aria-hidden="true"><use href="#i-vol"/></svg></button>
+            <div class="menuwrap">
+              <button class="iconbtn sm" id="rmore" data-t="actions" aria-label="more" disabled><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+              <div class="menu right up hidden" id="rmenu">
+                <button data-act="copy" data-i="copytext">Sao chép văn bản</button>
+                <button data-act="again" data-i="again">Tạo lại (seed khác)</button>
+                <button data-act="history" data-i="openhist">Mở lịch sử</button>
+              </div>
+            </div>
+            <a class="dl disabled" id="rdl" data-t="download" href="#" download><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i="download">Tải xuống</span></a>
+          </div>
+          <audio id="raudio" preload="auto"></audio>
+        </div>
+  </footer>
 </div>
+<dialog id="dictionary" aria-labelledby="dictionaryTitle">
+  <button class="btn" data-close data-i="done">Xong</button>
+</dialog>
+<dialog id="mergeDialog" aria-labelledby="mergeTitle">
+  <h2 id="mergeTitle" data-i="mergeTitle"></h2>
+  <p id="mergeInfo"></p>
+  <div id="mergeSamples"></div>
+  <label id="mergeChoice"><input type="checkbox" id="replaceWords"> <span data-i="replaceWords"></span></label>
+  <div class="mergeActions">
+    <button class="btn" data-close data-i="cancel"></button>
+    <button class="btn primary" id="confirmMerge" data-i="merge"></button>
+  </div>
+</dialog>
 <dialog id="options" aria-labelledby="atitle">
   <h2 id="atitle" data-i="adv"></h2>
           <div class="gen4">

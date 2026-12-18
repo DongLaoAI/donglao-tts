@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from donglaotts.lexicon import get_lexicon
 from donglaotts.text import Phonemes
 
 _VI_CHARS = frozenset("àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ")
@@ -45,9 +46,13 @@ class PhonemeFrontend:
         return self._g2p, self._norm
 
     def phonemize(self, text: str, lang: str = "auto") -> str:
-        g2p, norm = self._engines()
+        """The phonemes of `text`, after the pronunciation dictionary (`donglaotts.lexicon`)."""
         if lang == "auto":
             lang = "vi" if has_vietnamese(text) else "en"
+        return get_lexicon().phonemize(text, lambda seg: self._read(seg, lang))
+
+    def _read(self, text: str, lang: str) -> str:
+        g2p, norm = self._engines()
         if lang == "vi":
             return " ".join(g2p.convert(norm.normalize(text)).split())
         words = text.split()

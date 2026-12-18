@@ -71,14 +71,35 @@ def _build_parser() -> argparse.ArgumentParser:
             metavar="MS",
             help=f"silence after a {kind} in a long text (default {ms} ms; 0 = none)",
         )
+    s.add_argument(
+        "--lexicon",
+        type=Path,
+        default=None,
+        help='pronunciation dictionary (JSON {"zalo": "da lô", "OTP": "/phonemes/"}); default: $DONGLAOTTS_LEXICON or ./lexicon.json if it exists',
+    )
     _bool(s, "show-phonemes", False, "print the phonemes of TEXT before speaking (to copy and correct)")
     s.set_defaults(func=say)
+
+    ph = sub.add_parser(
+        "phonemes",
+        help="Print the phonemes the model reads for a text (after the pronunciation dictionary).",
+        formatter_class=ap.formatter_class,
+    )
+    ph.add_argument("text", help="text; '-' reads stdin")
+    ph.add_argument("--lang", default="auto", choices=["auto", "vi", "en"])
+    ph.add_argument(
+        "--lexicon",
+        type=Path,
+        default=None,
+        help="pronunciation dictionary file (default: $DONGLAOTTS_LEXICON or ./lexicon.json)",
+    )
+    ph.set_defaults(func=phonemes)
 
     v = sub.add_parser(
         "voices", help="List the built-in voices (use one as --voice preset:<id>).", formatter_class=ap.formatter_class
     )
     v.add_argument("--gender", default=None, help="female | male")
-    v.add_argument("--region", default=None, help="bac | nam")
+    v.add_argument("--region", default=None, help="bac | trung | nam")
     v.set_defaults(func=voices)
 
     sv = sub.add_parser(
@@ -100,6 +121,11 @@ def _build_parser() -> argparse.ArgumentParser:
     sv.add_argument("--voices-dir", default="voices", help="where saved voices live")
     sv.add_argument("--api-key", default=None, help="require 'Authorization: Bearer <key>' (or env DONGLAOTTS_API_KEY)")
     sv.add_argument("--max-chars", type=int, default=2000)
+    sv.add_argument(
+        "--lexicon",
+        default="lexicon.json",
+        help="pronunciation dictionary file (JSON), also edited in the web UI; created when the first entry is saved",
+    )
     sv.add_argument(
         "--outputs-dir",
         default="outputs",
@@ -139,6 +165,12 @@ def say(a: argparse.Namespace) -> None:
     from donglaotts import Phonemes, phonemize
 
     logging.basicConfig(level=logging.WARNING)
+    if a.lexicon:
+        from donglaotts.lexicon import set_lexicon
+
+        if not a.lexicon.is_file():
+            _fail(f"--lexicon {a.lexicon}: no such file")
+        set_lexicon(a.lexicon)
     weights, voice, variant, text = a.weights, a.voice, a.variant, a.text
     onnx_folder = next(
         (p for p in (Path(weights), Path(weights) / "onnx" / "student") if (p / "lm_step.onnx").exists()), None
@@ -183,6 +215,16 @@ def say(a: argparse.Namespace) -> None:
         print("warning: the model never ended the sentence (hit --max-seconds); check the text", file=sys.stderr)
 
 
+def phonemes(a: argparse.Namespace) -> None:
+    from donglaotts import phonemize
+
+    if a.lexicon:
+        from donglaotts.lexicon import set_lexicon
+
+        set_lexicon(a.lexicon)
+    print(phonemize(sys.stdin.read() if a.text == "-" else a.text, a.lang))
+
+
 def voices(a: argparse.Namespace) -> None:
     from donglaotts.voices import REGION_VI, presets
 
@@ -211,6 +253,7 @@ def serve(a: argparse.Namespace) -> None:
         a.max_chars,
         preload=a.preload,
         outputs_dir=a.outputs_dir,
+        lexicon=a.lexicon,
         max_outputs=a.max_outputs,
     )
     uvicorn.run(application, host=a.host, port=a.port, log_level="info")

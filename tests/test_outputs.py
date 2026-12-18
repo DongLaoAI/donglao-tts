@@ -105,3 +105,37 @@ def test_pause_defaults_and_overrides():
         check_pauses({"bogus": 1})
     with pytest.raises(ValueError):
         check_pauses({"sentence": -1})
+
+
+@needs_weights
+def test_server_survives_an_unusable_outputs_dir_and_never_caches_the_ui(tmp_path):
+    from donglaotts.serve.app import create_app
+
+    blocker = tmp_path / "file"
+    blocker.write_text("x")  # a file where the folder should be: mkdir fails, like a read-only install folder
+    c = TestClient(
+        create_app(
+            str(WEIGHTS), ["student"], device="cpu", voices_dir=str(tmp_path / "v"), outputs_dir=str(blocker / "o")
+        )
+    )
+    assert c.get("/api/outputs").json() == {"enabled": False, "total": 0, "items": []}
+    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "preset:hoang-nam", "seed": 0})
+    assert r.status_code == 200 and "X-Output-Id" not in r.headers
+    for path in ("/", "/static/app.js", "/static/app.css"):
+        assert c.get(path).headers["cache-control"] == "no-cache"
+
+
+@needs_weights
+def test_a_failing_save_does_not_fail_the_request(srv, monkeypatch):
+    c, _ = srv
+    monkeypatch.setattr(OutputStore, "save", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
+    r = c.post("/api/tts", data={"text": "Xin chào.", "voice": "preset:hoang-nam", "seed": 0})
+    assert r.status_code == 200 and r.content[:4] == b"RIFF" and "X-Output-Id" not in r.headers
+
+
+@needs_weights
+def test_page_asks_for_versioned_assets(srv):
+    c, _ = srv
+    html = c.get("/").text
+    assert "/static/app.js?v=" in html and "/static/app.css?v=" in html
+    assert c.get("/static/app.js").status_code == 200  # the query string does not change what is served

@@ -23,6 +23,7 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | DELETE | `/api/voices/{name}` | delete a saved voice |
 | POST | `/api/tts` | synthesise (form fields below) |
 | POST | `/v1/audio/speech` | OpenAI-style: JSON `{model, input, voice, response_format, speed, seed}` |
+| GET · PUT | `/api/lexicon` | the pronunciation dictionary `{"entries": {"zalo": "da lô", "OTP": "/phonemes/"}}`; PUT replaces it (file `--lexicon`, default `lexicon.json`) and applies to the next request |
 | GET | `/api/outputs` | audio the server generated, newest first (`limit`, `offset`): id, text, voice, model, seconds, settings |
 | GET | `/api/outputs/{id}` · `/api/outputs/{id}/audio` | one item's metadata · the audio file exactly as it was returned |
 | DELETE | `/api/outputs/{id}` · `/api/outputs` | delete one · delete all |
@@ -50,7 +51,7 @@ Errors are JSON `{"detail": ...}` with 400 (bad input), 401 (key), 413 (upload t
 ## Built-in voices
 
 `GET /api/presets` lists the named voices (`id`, `name`, `gender`, `age`, `pitch`, `region`); use one as `voice=preset:<id>` in `/api/tts` (and `voice` of `/v1/audio/speech`).
-`GET /api/presets/{id}/audio` returns the original clip (flac). `POST /api/presets/{id}/region` with `region=bac|nam|` (empty clears) stores a regional label in the voices folder.
+`GET /api/presets/{id}/audio` returns the original clip (flac). `POST /api/presets/{id}/region` with `region=bac|trung|nam|` (empty clears) stores a regional label in the voices folder.
 ```bash
 curl -s localhost:8000/api/presets | head -c 300
 curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=preset:hoang-nam -o hello.wav

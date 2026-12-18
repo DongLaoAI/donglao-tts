@@ -23,6 +23,7 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | DELETE | `/api/voices/{name}` | xóa giọng đã lưu |
 | POST | `/api/tts` | tổng hợp (các trường form bên dưới) |
 | POST | `/v1/audio/speech` | kiểu OpenAI: JSON `{model, input, voice, response_format, speed, seed}` |
+| GET · PUT | `/api/lexicon` | từ điển phát âm `{"entries": {"zalo": "da lô", "OTP": "/phoneme/"}}`; PUT thay toàn bộ (file `--lexicon`, mặc định `lexicon.json`) và áp dụng từ yêu cầu kế tiếp |
 | GET | `/api/outputs` | các audio server đã tạo, mới nhất trước (`limit`, `offset`): id, văn bản, giọng, model, thời lượng, cấu hình |
 | GET | `/api/outputs/{id}` · `/api/outputs/{id}/audio` | thông tin một mục · file audio đúng như đã trả về |
 | DELETE | `/api/outputs/{id}` · `/api/outputs` | xóa một mục · xóa tất cả |
@@ -50,7 +51,7 @@ Lỗi trả JSON `{"detail": ...}` với mã 400 (đầu vào sai), 401 (key), 4
 ## Giọng có sẵn
 
 `GET /api/presets` liệt kê các giọng đã đặt tên (`id`, `name`, `gender`, `age`, `pitch`, `region`); dùng bằng `voice=preset:<id>` trong `/api/tts` (và `voice` của `/v1/audio/speech`).
-`GET /api/presets/{id}/audio` trả về đoạn gốc (flac). `POST /api/presets/{id}/region` với `region=bac|nam|` (để trống là xóa) lưu nhãn vùng miền trong thư mục voices.
+`GET /api/presets/{id}/audio` trả về đoạn gốc (flac). `POST /api/presets/{id}/region` với `region=bac|trung|nam|` (để trống là xóa) lưu nhãn vùng miền trong thư mục voices.
 ```bash
 curl -s localhost:8000/api/presets | head -c 300
 curl -s -X POST localhost:8000/api/tts -F "text=Xin chào các bạn." -F voice=preset:hoang-nam -o hello.wav

@@ -51,8 +51,16 @@ def bench_pytorch(a, texts, device, res):
         sync(device)
         dt = time.perf_counter() - t0
         rows.append((dt, out.seconds))
+    first = []  # time to first audio (TTFA): streaming, first piece after one frame (80 ms of audio)
+    for i, t in enumerate(texts[: a.n]):
+        sync(device)
+        t0 = time.perf_counter()
+        next(iter(tts.stream(t, voice, seed=i)))
+        sync(device)
+        first.append(time.perf_counter() - t0)
     res[f"pytorch-{device}-{a.variant}/single"] = dict(
         latency_ms=1000 * statistics.median(r[0] for r in rows),
+        first_audio_ms=1000 * statistics.median(first),
         audio_s=statistics.median(r[1] for r in rows),
         rtf=statistics.median(r[0] / r[1] for r in rows),
         rss_mib=rss_mib(),

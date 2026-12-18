@@ -2,6 +2,40 @@
 // DongLao-TTS web UI. Talks to the local server only: /api/info, /api/presets, /api/voices, /api/tts, /api/phonemize, /api/system.
 const I = {
   vi: {
+    general: "Chung",
+    system: "Hệ thống",
+    r_trung: "Miền Trung",
+    lexScope: "Từ điển được dùng chung trên máy chủ này.",
+    systemHint: "Theo dõi mô hình và tài nguyên máy chủ.",
+    histSearch: "Tìm nội dung, giọng đọc hoặc mô hình…",
+    lexSearch: "Tìm từ hoặc cách đọc…",
+    sort: "Sắp xếp",
+    newest: "Mới nhất",
+    oldest: "Cũ nhất",
+    loadMore: "Xem thêm bản ghi",
+    reading: "Cách đọc",
+    importFile: "Nhập JSON",
+    previous: "Trang trước",
+    next: "Trang sau",
+    discard: "Hoàn tác",
+    discardAsk: "Bỏ toàn bộ thay đổi chưa lưu?",
+    mergeTitle: "Nhập lexicon.json",
+    replaceWords: "Dùng cách đọc trong tệp cho các từ trùng",
+    cancel: "Hủy",
+    merge: "Gộp vào bản nháp",
+    draft: "Có thay đổi chưa lưu.",
+    retry: "Thử lại",
+    emptyLex: "Chưa có từ nào. Thêm từ hoặc nhập lexicon.json.",
+    noResults: "Không tìm thấy kết quả.",
+    tooMany: "Từ điển chỉ chứa tối đa 5.000 từ.",
+    badFile: "Cần tệp JSON dạng {\"zalo\": \"da lô\"} với từ và cách đọc là chuỗi văn bản.",
+    duplicate: "Từ bị trùng",
+    unchanged: "Đã giữ nguyên từ điển.",
+    removeAudio: "Xóa bản ghi này?",
+    localHist: "Âm thanh chỉ phát lại được trong phiên này.",
+    mergeInfo: (file, added, conflicts) => `${file} · ${added} từ mới, ${conflicts} từ trùng. Từ cũ được giữ nguyên nếu bạn không chọn ghi đè.`,
+    merged: n => `Đã gộp ${n} từ. Bấm “Lưu từ điển” để áp dụng.`,
+    tone: "Giọng đọc", pauses: "Khoảng nghỉ", reset: "Đặt lại thông số của nhóm này",
     online: "Đã kết nối", offline: "Mất kết nối", checking: "Đang kết nối…", unknown: "Chưa rõ thiết bị",
     not_downloaded: "Lần đầu tạo giọng sẽ tải mô hình về máy chủ.",
     unloaded: "Lần đầu tạo giọng sẽ nạp mô hình vào bộ nhớ.",
@@ -10,9 +44,9 @@ const I = {
     error: "Không nạp được mô hình. Bấm tạo giọng để thử lại.",
     generating: "Đang tạo giọng nói…", unavailable: "Không lấy được trạng thái mô hình.",
     planned: "Thiết bị dự kiến",
-    speakPh: "Đọc phoneme", done: "Xong", preview: "Nghe thử", theme: "Đổi giao diện", play: "Phát / Tạm dừng", mute: "Bật / Tắt tiếng", actions: "Thao tác khác", chars: "ký tự", local: "Máy cục bộ", nav_tts: "Tạo giọng nói", nav_clone: "Nhân bản giọng", nav_manage: "Quản lý giọng", nav_history: "Lịch sử", nav_settings: "Cấu hình",
+    speakPh: "Đọc phoneme", done: "Xong", preview: "Nghe thử", theme: "Đổi giao diện", play: "Phát / Tạm dừng", mute: "Bật / Tắt tiếng", actions: "Thao tác khác", chars: "ký tự", local: "Máy cục bộ", nav_tts: "Tạo giọng nói", nav_clone: "Nhân bản giọng", nav_manage: "Quản lý giọng", nav_history: "Lịch sử", nav_settings: "Cài đặt",
     sub: "Chuyển văn bản tiếng Việt và tiếng Anh thành giọng nói tự nhiên, chạy trên máy của bạn", key: "API key",
-    t_text: "Văn bản", open: "Mở tệp", paste: "Dán", clear: "Xoá", examples: "Ví dụ",
+    t_text: "Nội dung", open: "Mở tệp", paste: "Dán", clear: "Xoá", examples: "Ví dụ",
     ex_vi: "Tiếng Việt", ex_en: "Tiếng Anh", ex_mix: "Trộn Việt - Anh", ex_num: "Số, ngày, đơn vị",
     textph: "Nhập nội dung cần đọc…",
     setup: "Thiết lập giọng", m_library: "Thư viện", m_upload: "Tải lên", m_mic: "Ghi âm", adv_hint: "nhiệt độ, seed, sửa phoneme", rempty: "Chưa có âm thanh", save_hint: "Lưu lại để dùng lần sau:", filters: "Bộ lọc", fullscreen: "Toàn màn hình", upload_go: "giọng tải lên", mic_go: "giọng ghi âm",
@@ -23,7 +57,7 @@ const I = {
     language: "Ngôn ngữ", lang_auto: "Tự động", lang_vi: "Tiếng Việt", lang_en: "English",
     gender: "Giới tính", region: "Vùng miền", age: "Độ tuổi", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
     r_: "Chưa gán", r_bac: "Miền Bắc", r_nam: "Miền Nam",
-    adv: "Tuỳ chọn nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
+    lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈo t̪ˈe fˈe/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
     fxnote: "Tốc độ, cao độ và âm lượng được xử lý trên âm thanh sau khi mô hình tạo xong; thay đổi lớn sẽ nghe kém tự nhiên.",
     temp: "Nhiệt độ", maxs: "Tối đa (giây)", showph: "Xem phoneme",
     phhint: "Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên chuỗi phoneme”.", usephon: "Đọc nguyên chuỗi phoneme này thay cho văn bản",
@@ -36,7 +70,7 @@ const I = {
     choose: "Chọn giọng nói", searchph: "Tìm giọng theo tên…", fav: "Yêu thích", recentv: "Gần dùng", only_cloned: "Chỉ giọng đã lưu (clone)",
     more: n => `Xem thêm (${n})`, less: "Thu gọn", nomatch: "Không có giọng phù hợp.", nofav: "Bấm ☆ để thêm giọng yêu thích.", norecentv: "Chưa dùng giọng nào.",
     default: "Mặc định", clone: "Clone", cloned_meta: "Giọng đã lưu", setdefault: "Đặt mặc định", use: "Dùng", delete: "Xoá",
-    manage_sub: "Giọng đã lưu, giọng mặc định và nhãn vùng miền của giọng có sẵn.", my_voices: "Giọng đã lưu (clone)", tab_presets: "Giọng có sẵn",
+    manage_sub: "Nghe thử, đặt giọng mặc định và gán vùng miền cho giọng có sẵn.", my_voices: "Giọng đã lưu", tab_presets: "Giọng có sẵn",
     region_hint: "Nghe rồi gán vùng miền; nhãn được lưu trên máy chủ này.",
     novoice: "Chưa có giọng nào được lưu. Dùng “Clone giọng” để tải lên hoặc ghi âm 3–10 giây, rồi lưu lại.",
     hist_sub: "Mỗi lần tạo được lưu trên máy chủ (cả âm thanh), nghe lại hoặc tải về bất cứ lúc nào.", clearhist: "Xoá lịch sử", nohist: "Chưa có lần tạo nào.", regen: "Dùng văn bản", noaudio: "chỉ còn văn bản",
@@ -45,6 +79,40 @@ const I = {
     s_vram: "Bộ nhớ GPU", s_cpu: "CPU", s_ram: "RAM", s_notloaded: "chưa nạp (nạp ở lần tạo đầu)", s_version: "Phiên bản", s_max: "Giới hạn ký tự", s_auth: "API key", yes: "Bật", no: "Tắt",
   },
   en: {
+    general: "General",
+    system: "System",
+    r_trung: "Central",
+    lexScope: "This dictionary applies to everyone on this server.",
+    systemHint: "Monitor models and server resources.",
+    histSearch: "Search text, voice or model…",
+    lexSearch: "Search words or pronunciations…",
+    sort: "Sort",
+    newest: "Newest first",
+    oldest: "Oldest first",
+    loadMore: "Load more recordings",
+    reading: "Pronunciation",
+    importFile: "Import JSON",
+    previous: "Previous page",
+    next: "Next page",
+    discard: "Discard changes",
+    discardAsk: "Discard all unsaved changes?",
+    mergeTitle: "Import lexicon.json",
+    replaceWords: "Use the file’s pronunciation for matching words",
+    cancel: "Cancel",
+    merge: "Merge into draft",
+    draft: "Unsaved changes.",
+    retry: "Retry",
+    emptyLex: "Add a word or import lexicon.json to get started.",
+    noResults: "No matches found.",
+    tooMany: "The dictionary supports up to 5,000 words.",
+    badFile: "Use a JSON object such as {\"zalo\": \"da lô\"} with text keys and values.",
+    duplicate: "Duplicate word",
+    unchanged: "Dictionary unchanged.",
+    removeAudio: "Delete this recording?",
+    localHist: "Audio is available for this session only.",
+    mergeInfo: (file, added, conflicts) => `${file} · ${added} new, ${conflicts} matching. Existing words are kept unless you choose to overwrite them.`,
+    merged: n => `Merged ${n} entries. Save the dictionary to apply changes.`,
+    tone: "Voice", pauses: "Pauses", reset: "Reset this group",
     online: "Connected", offline: "Disconnected", checking: "Connecting…", unknown: "Device unknown",
     not_downloaded: "The server will download the model on first use.",
     unloaded: "The model will load into memory on first use.",
@@ -55,7 +123,7 @@ const I = {
     planned: "Expected device",
     speakPh: "Speak phonemes", done: "Done", preview: "Preview", theme: "Toggle theme", play: "Play / Pause", mute: "Mute / Unmute", actions: "More actions", chars: "characters", local: "Local server", nav_tts: "Text to Speech", nav_clone: "Voice cloning", nav_manage: "Manage voices", nav_history: "History", nav_settings: "Settings",
     sub: "Natural Vietnamese and English speech, running on your own machine", key: "API key",
-    t_text: "Text", open: "Open file", paste: "Paste", clear: "Clear", examples: "Examples",
+    t_text: "Script", open: "Open file", paste: "Paste", clear: "Clear", examples: "Examples",
     ex_vi: "Vietnamese", ex_en: "English", ex_mix: "Vietnamese + English", ex_num: "Numbers, dates, units",
     textph: "Type what to say…",
     setup: "Voice settings", m_library: "Library", m_upload: "Upload", m_mic: "Record", adv_hint: "temperature, seed, fix phonemes", rempty: "No audio yet", save_hint: "Save it for next time:", filters: "Filters", fullscreen: "Fullscreen", upload_go: "uploaded voice", mic_go: "recorded voice",
@@ -66,7 +134,7 @@ const I = {
     language: "Language", lang_auto: "Auto", lang_vi: "Vietnamese", lang_en: "English",
     gender: "Gender", region: "Region", age: "Age", model: "Model", all: "All", female: "Female", male: "Male",
     r_: "Not set", r_bac: "Northern", r_nam: "Southern",
-    adv: "Advanced options", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
+    lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈo t̪ˈe fˈe/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
     fxnote: "Speed, pitch and volume are applied to the audio after the model has generated it; large changes sound less natural.",
     temp: "Temperature", maxs: "Max seconds", showph: "Show phonemes",
     phhint: "If a word is read wrongly: show the phonemes, edit them, then switch on “Speak these phonemes”.", usephon: "Speak these phonemes as they are, instead of the text",
@@ -76,10 +144,10 @@ const I = {
     needvoice: "Pick a voice from the library, or upload / record one.", needclip: "Upload or record a voice clip first.", needtext: "Enter some text.", needname: "Enter a name for the voice.",
     noeos: "Note: the model did not end the sentence by itself (hit the time limit). Try shorter or corrected text.",
     saved: "Voice saved to the library", delconfirm: "Delete this voice?",
-    choose: "Choose a voice", searchph: "Search voices by name…", fav: "Favourites", recentv: "Recent", only_cloned: "Saved (cloned) voices only",
+    choose: "Choose a voice", searchph: "Search voices by name…", fav: "Favourites", recentv: "Recent", only_cloned: "Saved voices only",
     more: n => `Show more (${n})`, less: "Show less", nomatch: "No voice matches.", nofav: "Press ☆ to add a favourite.", norecentv: "No voice used yet.",
     default: "Default", clone: "Clone", cloned_meta: "Saved voice", setdefault: "Make default", use: "Use", delete: "Delete",
-    manage_sub: "Saved voices, the default voice and the region labels of the built-in voices.", my_voices: "Saved (cloned) voices", tab_presets: "Built-in voices",
+    manage_sub: "Saved voices, the default voice and the region labels of the built-in voices.", my_voices: "Saved voices", tab_presets: "Built-in voices",
     region_hint: "Listen, then set the region; labels are stored on this server.",
     novoice: "No saved voices yet. In Text to Speech, upload or record 3–10 s, then save it.",
     hist_sub: "Every generation is kept on the server (audio included): replay or download it any time.", clearhist: "Clear history", nohist: "Nothing generated yet.", regen: "Use text", noaudio: "text only",
@@ -112,6 +180,10 @@ setTheme(store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ?
 $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("#fullscreen").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 
+function markChoice(button, active) {
+  button.classList.toggle("on", active);
+  button.setAttribute("aria-pressed", String(active));
+}
 function applyLang() {
   document.documentElement.lang = lang;
   $$("[data-i]").forEach(e => { const v = t(e.dataset.i); if (typeof v === "string") e.textContent = v; });
@@ -120,10 +192,13 @@ function applyLang() {
     e.title = t(e.dataset.t);
     e.setAttribute("aria-label", e.title);
   });
+  for (const r of $$(".sl input[type=range]")) {
+    $("#" + r.id + "n").setAttribute("aria-label", t(r.dataset.t));
+  }
   $("#go").title = t("go") + " (Ctrl / ⌘ + Enter)";
   syncPhonemes();
   count();
-  $$(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  $$(".lang button").forEach(b => markChoice(b, b.dataset.l === lang));
   $("#text").placeholder = t("textph");
   for (const s of [$("#lang"), $("#setlang")]) [...s.options].forEach(o => o.textContent = t("lang_" + o.value));
   $("#rectxt").textContent = recorder ? t("stop") : t("rec");
@@ -165,16 +240,52 @@ sheet.onclose = () => {
   prev.pause();
   $("#upprev").pause();
   $("#recprev").pause();
-  $(".app").append(picker);
-  $(".actions").before(controls);
+  if (sheet.contains(picker)) $(".dock").before(picker);
+  if (sheet.contains(controls)) $("#runtime").before(controls);
 };
 $("#picked").onclick = () => {
   if (!picker.offsetWidth) openSheet(picker, "choose");
-  if (mode === "library") scrollToSel();
+  if (mode === "library") {
+    if (!$("#vlist .vc.on") && sel) {
+      for (const id of ["#fsearch", "#fgender", "#fregion", "#fage"]) $(id).value = "";
+      ptab = "all";
+      renderVoices();
+    }
+    scrollToSel();
+  }
   if (mode === "library") $("#fsearch").focus();
   else $(mode === "mic" ? "#rec" : "#drop").focus();
 };
 $("#adjust").onclick = () => openSheet(controls, "setup");
+const dictionary = $("#dictionary"), lexicon = $("#lexsec");
+const lexiconHome = lexicon.parentElement;
+$("#dict").onclick = () => {
+  lexicon.classList.remove("hidden");
+  dictionary.prepend(lexicon);
+  dictionary.showModal();
+  loadLexicon();
+};
+dictionary.onclose = () => {
+  lexiconHome.insertBefore(lexicon, $("#system"));
+  lexicon.classList.toggle("hidden", settingsTab !== "lexsec");
+};
+$(".brand").onclick = e => { e.preventDefault(); showView("tts"); };
+const panels = { tone: $("#tone"), pauses: $("#pausesPanel") };
+for (const button of $$("[data-panel]")) {
+  button.onclick = () => {
+    for (const tab of $$("[data-panel]")) {
+      const active = tab === button;
+      markChoice(tab, active);
+      panels[tab.dataset.panel].classList.toggle("hidden", !active);
+    }
+  };
+}
+$("#reset").onclick = () => {
+  for (const slider of $$(".sliders:not(.hidden) input[type=range]")) {
+    slider.value = slider.dataset.def ?? slider.defaultValue;
+    slider.oninput();
+  }
+};
 $("#advanced").onclick = () => $("#options").showModal();
 for (const dialog of $$("dialog")) {
   dialog.querySelector("[data-close]").onclick = () => dialog.close();
@@ -196,7 +307,7 @@ async function api(path, opts = {}) {
 let statusTimer;
 function status(msg, err = false) {
   const s = $("#status");
-  ($("#options:modal") || $("#sheet:modal") || document.body).append(s);
+  ($("#options:modal") || $("#sheet:modal") || $("#dictionary:modal") || document.body).append(s);
   s.textContent = msg;
   s.className = err ? "err" : "";
   clearTimeout(statusTimer);
@@ -237,22 +348,35 @@ function fillExamples() {
 }
 
 // ---------------------------------------------------------------- models, sliders
+const modelLabel = id => info?.models[id]?.label || id;
 function fillVariants() {
   for (const s of [$("#variant"), $("#setvariant")]) {
     const cur = s.value || store.get("variant", info.default_variant); s.innerHTML = "";
     for (const [v, m] of Object.entries(info.models)) if (m.enabled) s.add(new Option(m.label || t(v), v));
     s.value = [...s.options].some(o => o.value === cur) ? cur : info.default_variant;
+    s.title = modelLabel(s.value);
   }
   syncDefaults();
 }
-function syncDefaults() { renderRuntime(); const m = info?.models[$("#variant").value]; if (m) { $("#temp").placeholder = m.temperature; $("#cfg").placeholder = m.cfg ?? "—"; } }
+function syncDefaults() { $("#variant").title = modelLabel($("#variant").value); renderRuntime(); const m = info?.models[$("#variant").value]; if (m) { $("#temp").placeholder = m.temperature; $("#cfg").placeholder = m.cfg ?? "—"; } }
 $("#variant").onchange = () => { syncDefaults(); store.set("variant", $("#variant").value); };
 $("#lang").onchange = () => { resetPhonemes(); store.set("lang", $("#lang").value); };
 $("#fmt").onchange = () => store.set("fmt", $("#fmt").value);
-const SL = { speed: v => (+v).toFixed(2) + "×", pitch: v => (+v > 0 ? "+" : "") + (+v).toFixed(1) + " st", volume: v => v + "%", pauses: v => v + " ms", pausep: v => v + " ms" };
-for (const id of Object.keys(SL)) {
-  const r = $("#" + id), upd = () => { $("#" + id + "v").textContent = SL[id](r.value); r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%"); };
-  r.oninput = upd; r.ondblclick = () => { r.value = r.dataset.def ?? (id === "volume" ? 100 : id === "speed" ? 1 : 0); upd(); }; upd();
+// slider + number box: drag the slider or type a value (the box accepts any value the API accepts, the slider shows the nearest step)
+const SL = { speed: ["×", 2, 0.5, 2], pitch: ["st", 1, -12, 12], volume: ["%", 0, 0, 200], pauses: ["ms", 0, 0, 5000], pausep: ["ms", 0, 0, 5000] };
+const sval = id => { const v = parseFloat($("#" + id + "n").value); return Number.isFinite(v) ? v : +$("#" + id).value; };
+for (const [id, [unit, dec, lo, hi]] of Object.entries(SL)) {
+  const r = $("#" + id), n = $("#" + id + "n");
+  if (!r || !n) continue; // an old cached page: do not let one missing box stop the whole script
+  const fill = () => r.style.setProperty("--p", Math.min(100, Math.max(0, ((r.value - r.min) / (r.max - r.min)) * 100)) + "%");
+  n.min = lo; n.max = hi; n.step = r.step; $("#" + id + "u").textContent = unit;
+  const upd = () => { n.value = (+r.value).toFixed(dec); fill(); };
+  r.oninput = upd;
+  n.oninput = () => { const v = parseFloat(n.value); if (Number.isFinite(v)) { r.value = Math.min(+r.max, Math.max(+r.min, v)); fill(); } };
+  n.onchange = () => { let v = parseFloat(n.value); if (!Number.isFinite(v)) v = +r.value; v = Math.min(hi, Math.max(lo, v)); n.value = v.toFixed(dec); r.value = Math.min(+r.max, Math.max(+r.min, v)); fill(); };
+  n.onkeydown = e => { if (e.key === "Enter") n.blur(); };
+  r.ondblclick = () => { r.value = r.dataset.def ?? r.defaultValue; upd(); };
+  upd();
 }
 
 // ---------------------------------------------------------------- mode (library / upload / mic)
@@ -268,7 +392,7 @@ function setMode(m) {
   mode = m;
   pending = clips[m] || null;
   $("#vname").value = pending?.label ?? "";
-  $$(".modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+  $$(".modes button").forEach(b => markChoice(b, b.dataset.mode === m));
   for (const n of ["library", "upload", "mic"]) $("#p-" + n).classList.toggle("hidden", n !== m);
   $("#saverow").classList.toggle("hidden", m === "library" || !pending);
   if (view === "tts") markNav();
@@ -288,7 +412,7 @@ const findVoice = key => voiceItems().find(v => v.key === key);
 function fillFilters() {
   const g = $("#fgender"), r = $("#fregion"), a = $("#fage"), keep = [g.value, r.value, a.value];
   g.innerHTML = ""; [["", t("gender")], ["female", t("female")], ["male", t("male")]].forEach(([v, l]) => g.add(new Option(l, v)));
-  r.innerHTML = ""; [["", t("region")], ["bac", t("r_bac")], ["nam", t("r_nam")], ["none", t("r_")]].forEach(([v, l]) => r.add(new Option(l, v)));
+  r.innerHTML = ""; [["", t("region")], ["bac", t("r_bac")], ["trung", t("r_trung")], ["nam", t("r_nam")], ["none", t("r_")]].forEach(([v, l]) => r.add(new Option(l, v)));
   a.innerHTML = ""; a.add(new Option(t("age"), "")); AGES.forEach(k => a.add(new Option(k, k)));
   g.value = keep[0] || ""; r.value = keep[1] || ""; a.value = keep[2] || "";
 }
@@ -312,23 +436,36 @@ async function preview(key) {
 function renderVoices() {
   const all = voiceItems(), list = filtered(), box = $("#vlist");
   $("#nall").textContent = all.length; $("#nfav").textContent = favs.filter(k => all.some(v => v.key === k)).length;
-  $$(".ptabs button").forEach(b => b.classList.toggle("on", b.dataset.pt === ptab));
+  $$(".ptabs button").forEach(b => markChoice(b, b.dataset.pt === ptab));
   box.innerHTML = "";
   if (!list.length) box.innerHTML = `<div class="empty">${t(ptab === "fav" ? "nofav" : ptab === "recent" ? "norecentv" : "nomatch")}</div>`;
-  const shown = list;
-  for (const v of shown) {
+  for (const v of list) {
     const d = document.createElement("div"); d.className = "vc" + (v.key === sel ? " on" : ""); d.tabIndex = 0; d.setAttribute("role", "option"); d.dataset.key = v.key;
     const badge = v.key === defaultKey() ? `<span class="badge">${svg("crown")}${t("default")}</span>` : v.kind === "saved" ? `<span class="badge clone">${t("clone")}</span>` : "";
     d.innerHTML = `<button class="pl" type="button" title="${t("preview")}" aria-label="${t("preview")}">${svg(prevKey === v.key ? "pause" : "play")}</button>
       <div class="nm"><b></b>${badge}<span class="mt"></span></div>
       <button class="st${favs.includes(v.key) ? " on" : ""}" type="button" title="${t("fav")}" aria-label="${t("fav")}" aria-pressed="${favs.includes(v.key)}">${svg(favs.includes(v.key) ? "starf" : "star")}</button>
       <span class="eq${prevKey === v.key ? " play" : ""}"><i></i><i></i><i></i><i></i><i></i></span>`;
+    const hue = [...v.name].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 0);
+    d.style.setProperty("--hue", String((hue * 137) % 360));
+    d.querySelector(".pl").setAttribute("aria-label", t("preview") + " " + v.name);
+    d.querySelector(".st").setAttribute("aria-label", t("fav") + " · " + v.name);
     d.querySelector("b").textContent = v.name; d.querySelector(".mt").textContent = v.meta;
     d.querySelector(".pl").onclick = e => { e.stopPropagation(); preview(v.key); };
     d.querySelector(".st").onclick = e => { e.stopPropagation(); favs = favs.includes(v.key) ? favs.filter(k => k !== v.key) : [...favs, v.key]; store.set("favs", favs); renderVoices(); };
     d.setAttribute("aria-selected", String(v.key === sel));
     d.onclick = () => selectVoice(v.key);
-    d.onkeydown = e => { if (e.target !== d) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectVoice(v.key); } };
+    d.onkeydown = e => {
+      if (e.target !== d) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        (e.key === "ArrowDown" ? d.nextElementSibling : d.previousElementSibling)?.focus();
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectVoice(v.key);
+        if (!sheet.open && picker.offsetWidth) $("#vlist .vc.on")?.focus();
+      }
+    };
     box.append(d);
   }
 }
@@ -451,7 +588,7 @@ async function generate(opts = {}) {
     if (!pending) return status(t("needclip"), true);
     fd.append("reference", pending.blob, "ref.wav"); voiceName = pending.name;
   }
-  fd.append("pause_sentence_ms", $("#pauses").value); fd.append("pause_paragraph_ms", $("#pausep").value); fd.append("speed", $("#speed").value); fd.append("pitch", $("#pitch").value); fd.append("volume", String($("#volume").value / 100));
+  fd.append("pause_sentence_ms", sval("pauses")); fd.append("pause_paragraph_ms", sval("pausep")); fd.append("speed", sval("speed")); fd.append("pitch", sval("pitch")); fd.append("volume", String(sval("volume") / 100));
   for (const [id, k] of [["temp", "temperature"], ["cfg", "cfg"], ["seed", "seed"], ["maxs", "max_seconds"]]) if ($("#" + id).value !== "" && !(opts.newSeed && id === "seed")) fd.append(k, $("#" + id).value);
   busy = true;
   activeModel = fd.get("variant");
@@ -472,7 +609,8 @@ async function generate(opts = {}) {
     if (noeos) status(t("noeos"), true);
     if (voiceKey) { recentV = [voiceKey, ...recentV.filter(k => k !== voiceKey)].slice(0, 12); store.set("recentv", recentV); }
     const sid = r.headers.get("X-Output-Id");
-    const item = { id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
+    const item = { created: new Date().toISOString(), label: modelLabel(fd.get("variant")), id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
+    if (sid) { historyOffset++; historyTotal++; }
     history.unshift(item); if (!sid) store.set("hist", history.slice(0, 50).map(({ url, ...h }) => h));
     await showResult(item, blob); if (ptab === "recent") renderVoices();
   } catch (e) { status(e.message, true); }
@@ -496,7 +634,7 @@ text.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key ==
 const audio = $("#raudio"), canvas = $("#wave"); let peaks = [];
 function renderResultMeta() {
   if (!current) return; const m = $("#rmeta"); m.innerHTML = "";
-  for (const s of [t("done_in")(current.took.toFixed(2)), current.secs.toFixed(1) + "s", t(current.model).split(" — ")[0], current.voice]) { const e = document.createElement("span"); e.textContent = s; m.append(e); }
+  for (const s of [t("done_in")(current.took.toFixed(2)), current.secs.toFixed(1) + "s", modelLabel(current.model), current.voice]) { const e = document.createElement("span"); e.textContent = s; m.append(e); }
 }
 async function showResult(item, blob) {
   current = item; $("#result").classList.remove("empty"); ["#rplay", "#rmute", "#rmore"].forEach(i => $(i).disabled = false); $("#rdl").classList.remove("disabled"); renderResultMeta();
@@ -539,28 +677,71 @@ $("#rmenu").addEventListener("click", async e => {
 
 // ---------------------------------------------------------------- manage voices
 function rowPlay(key) { const b = document.createElement("button"); b.className = "pl"; b.title = t("preview"); b.innerHTML = svg(prevKey === key ? "pause" : "play"); b.onclick = () => preview(key); return b; }
-function rowButtons(d, acts) { for (const [lbl, fn] of acts) { const b = document.createElement("button"); b.className = "btn sm"; b.textContent = t(lbl); b.onclick = fn; d.append(b); } }
+function rowButtons(row, actions) {
+  for (const [label, handler] of actions) {
+    const button = document.createElement("button");
+    button.className = "btn sm";
+    button.classList.toggle("danger", ["delete", "delhist"].includes(label));
+    button.textContent = t(label);
+    button.onclick = handler;
+    row.append(button);
+  }
+}
+function voiceActions(row, key, name) {
+  const actions = [
+    ["use", () => { selectVoice(key); showView("tts"); }],
+    ["setdefault", () => setDefault(key)]
+  ];
+  if (name) actions.push(["delete", () => deleteVoice(name)]);
+  rowButtons(row, actions);
+  const pin = row.querySelectorAll(".btn")[1];
+  pin.classList.add("pin");
+  if (key === defaultKey()) {
+    pin.disabled = true;
+    pin.textContent = t("default");
+  }
+}
+let catalog = "preset";
+for (const button of $$("[data-catalog]")) button.onclick = () => {
+  catalog = button.dataset.catalog;
+  $("#adminSearch").value = "";
+  $("#v-manage .scrollList").scrollTop = 0;
+  renderManage();
+};
+$("#adminSearch").oninput = renderManage;
 function renderManage() {
   if (view !== "manage") return;
+  const q = $("#adminSearch").value.trim().toLowerCase();
+  const matches = name => name.toLowerCase().includes(q);
+  for (const button of $$("[data-catalog]")) markChoice(button, button.dataset.catalog === catalog);
+  $("#presetCount").textContent = presets.length;
+  $("#savedCount").textContent = saved.length;
+  $("#presetadmin").classList.toggle("hidden", catalog !== "preset");
+  $("#savedlist").classList.toggle("hidden", catalog !== "saved");
   const sb = $("#savedlist"); sb.innerHTML = saved.length ? "" : `<div class="empty">${t("novoice")}</div>`;
-  for (const n of saved) {
+  for (const n of saved.filter(matches)) {
     const k = "saved:" + n, d = document.createElement("div"); d.className = "it";
     d.append(rowPlay(k)); d.insertAdjacentHTML("beforeend", `<div class="tx"><b></b>${k === defaultKey() ? ` <span class="badge">${t("default")}</span>` : ""}</div>`); d.querySelector("b").textContent = n;
-    rowButtons(d, [["use", () => { selectVoice(k); showView("tts"); }], ["setdefault", () => setDefault(k)], ["delete", () => deleteVoice(n)]]);
+    voiceActions(d, k, n);
     sb.append(d);
   }
   const pb = $("#presetadmin"); pb.innerHTML = "";
-  for (const p of presets) {
+  for (const p of presets.filter(p => matches(p.name))) {
     const k = "preset:" + p.id, d = document.createElement("div"); d.className = "it";
     d.append(rowPlay(k));
     d.insertAdjacentHTML("beforeend", `<div class="tx"><b></b>${k === defaultKey() ? ` <span class="badge">${t("default")}</span>` : ""} <span class="hint"></span></div>`);
     d.querySelector("b").textContent = p.name; d.querySelector(".hint").textContent = `${p.gender === "female" ? t("female") : t("male")} · ${p.age} · ${p.pitch}`;
     const s = document.createElement("select"); s.dataset.preset = p.id;
-    [["", t("r_")], ["bac", t("r_bac")], ["nam", t("r_nam")]].forEach(([v, l]) => s.add(new Option(l, v))); s.value = p.region || "";
-    s.onchange = async () => { const fd = new FormData(); fd.append("region", s.value); try { await api(`/api/presets/${encodeURIComponent(p.id)}/region`, { method: "POST", body: fd }); p.region = s.value; renderVoices(); renderPicked(); } catch (e) { status(e.message, true); } };
+    s.setAttribute("aria-label", t("region") + " · " + p.name);
+    [["", t("r_")], ["bac", t("r_bac")], ["trung", t("r_trung")], ["nam", t("r_nam")]].forEach(([v, l]) => s.add(new Option(l, v))); s.value = p.region || "";
+    s.onchange = async () => { s.disabled = true; const fd = new FormData(); fd.append("region", s.value); try { await api(`/api/presets/${encodeURIComponent(p.id)}/region`, { method: "POST", body: fd }); p.region = s.value; renderVoices(); renderPicked(); } catch (e) { s.value = p.region || ""; status(e.message, true); } finally { s.disabled = false; } };
     d.append(s);
-    rowButtons(d, [["use", () => { selectVoice(k); showView("tts"); }], ["setdefault", () => setDefault(k)]]);
+    voiceActions(d, k);
     pb.append(d);
+  }
+  for (const box of [sb, pb]) {
+    if (!box.children.length) box.innerHTML = `<div class="empty">${t("noResults")}</div>`;
+
   }
 }
 function setDefault(k) { defVoice = k; store.set("defvoice", k); renderVoices(); renderManage(); }
@@ -573,44 +754,276 @@ for (const player of players) {
     for (const other of players) if (player !== other) other.pause();
   });
 }
+let historyOffset = 0, historyTotal = 0;
 async function loadHistory() {
-  if (!info?.outputs) return;
+  if (!info?.outputs || $("#moreHistory").disabled) return;
+  $("#moreHistory").disabled = true;
   try {
-    const j = await (await api("/api/outputs?limit=200")).json();
-    history = j.items.map(o => ({ id: o.id, server: true, text: o.text, voice: o.voice, secs: o.seconds, took: o.took, model: o.model, lang: guessLang(o.text), ext: o.ext, url: null }));
+    const j = await (await api(`/api/outputs?limit=200&offset=${historyOffset}`)).json();
+    historyTotal = j.total;
+    historyOffset += j.items.length;
+    const known = new Set(history.map(h => h.id));
+    const loaded = j.items.filter(o => !known.has(o.id)).map(o => ({
+      id: o.id, created: o.created, label: o.model_label, server: true, text: o.text,
+      voice: o.voice, secs: o.seconds, took: o.took, model: o.model, lang: guessLang(o.text), ext: o.ext, url: null
+    }));
+    history.push(...loaded);
+    if (!j.items.length) historyTotal = historyOffset;
     renderHistory();
-  } catch (e) { status(e.message, true); }
+  } catch (e) { status(e.message, true); return; }
+  finally { $("#moreHistory").disabled = false; }
+  if (historyOffset < historyTotal && ($("#histSearch").value.trim() || $("#histOrder").value === "old")) loadHistory();
 }
+$("#moreHistory").onclick = loadHistory;
+$("#histSearch").oninput = $("#histOrder").onchange = () => {
+  $("#v-history .scrollList").scrollTop = 0;
+  if (historyOffset < historyTotal) loadHistory();
+  renderHistory();
+};
 async function histUrl(h) {
   if (!h.url) h.url = URL.createObjectURL(await (await api(`/api/outputs/${h.id}/audio`)).blob());
   return h.url;
 }
 function renderHistory() {
   if (view !== "history") return;
-  const box = $("#histlist"); box.innerHTML = history.length ? "" : `<div class="empty">${t("nohist")}</div>`;
-  for (const h of history) {
+  const q = $("#histSearch").value.trim().toLowerCase();
+  const box = $("#histlist");
+  const rows = history.map(h => ({
+    h, label: h.label || modelLabel(h.model),
+    voice: presets.find(p => "preset:" + p.id === h.voice)?.name || h.voice
+  })).filter(({h, label, voice}) => [h.text, label, voice, h.ext].join(" ").toLowerCase().includes(q));
+  if ($("#histOrder").value === "old") rows.reverse();
+  $("#histCount").textContent = `${rows.length} / ${Math.max(historyTotal, history.length)}`;
+  $("#moreHistory").classList.toggle("hidden", historyOffset >= historyTotal);
+  $("#clearhist").disabled = !history.length;
+  $("#v-history .head p").textContent = t(info?.outputs ? "hist_sub" : "localHist");
+  box.innerHTML = rows.length ? "" : `<div class="empty">${t(q ? "noResults" : "nohist")}</div>`;
+  const dateFormat = new Intl.DateTimeFormat(lang, {dateStyle:"short", timeStyle:"short"});
+  for (const {h, label, voice} of rows) {
     const d = document.createElement("div"); d.className = "it";
     const pl = document.createElement("button"); pl.className = "pl"; pl.title = t("play"); pl.innerHTML = svg(hpId === h.id ? "pause" : "play"); pl.disabled = !h.url && !h.server;
     pl.onclick = async () => { if (hpId === h.id) return hp.pause(); try { hp.src = await histUrl(h); } catch (e) { return status(e.message, true); } hp.play(); hpId = h.id; renderHistory(); }; d.append(pl);
     d.insertAdjacentHTML("beforeend", `<div class="tx"><p><span class="chip ${h.lang === "EN" ? "en" : ""}">${h.lang}</span></p><span class="hint"></span></div>`);
-    d.querySelector("p").append(h.text); d.querySelector(".hint").textContent = `${h.voice} · ${(info?.models[h.model]?.label || t(h.model)).split(" — ")[0]} · ${h.secs.toFixed(1)}s` + (h.url || h.server ? "" : " · " + t("noaudio"));
-    if (h.url || h.server) { const a = document.createElement("a"); a.className = "btn sm"; a.title = t("download"); a.href = h.url || "#"; a.download = `donglaotts-${h.id}.${h.ext}`; a.innerHTML = svg("down"); if (!h.url) a.onclick = async e => { e.preventDefault(); a.href = await histUrl(h); a.onclick = null; a.click(); }; d.append(a); }
+    d.querySelector("p").append(h.text);
+    d.querySelector("p").title = h.text;
+    const when = new Date(h.created?.replace?.(/([+-]\d{2})(\d{2})$/, "$1:$2") ?? h.created ?? h.id);
+    const stamp = Number.isNaN(when.getTime()) ? "" : dateFormat.format(when);
+    d.querySelector(".hint").textContent = [voice, label, h.secs.toFixed(1) + "s", h.ext?.toUpperCase(), stamp, !h.url && !h.server && t("noaudio")].filter(Boolean).join(" · ");
+    if (h.url || h.server) { const a = document.createElement("a"); a.className = "btn sm"; a.title = t("download"); a.href = h.url || "#"; a.download = `donglaotts-${h.id}.${h.ext}`; a.innerHTML = svg("down"); if (!h.url) a.onclick = async e => { e.preventDefault(); try { a.href = await histUrl(h); a.onclick = null; a.click(); } catch (err) { status(err.message, true); } }; d.append(a); }
     rowButtons(d, [["regen", () => { text.value = h.text; text.oninput(); showView("tts"); text.focus(); }]]);
-    if (h.server) rowButtons(d, [["delhist", async () => { try { await api(`/api/outputs/${h.id}`, { method: "DELETE" }); } catch (e) { return status(e.message, true); } if (hpId === h.id) hp.pause(); history = history.filter(x => x !== h); renderHistory(); }]]);
+    if (h.server) rowButtons(d, [["delhist", async () => { if (!confirm(t("removeAudio"))) return; try { await api(`/api/outputs/${h.id}`, { method: "DELETE" }); } catch (e) { return status(e.message, true); } if (hpId === h.id) hp.pause(); history = history.filter(x => x !== h); historyOffset--; historyTotal--; renderHistory(); }]]);
     box.append(d);
   }
 }
 $("#clearhist").onclick = async () => {
   if (info?.outputs) { if (!confirm(t("confirmclear"))) return; try { await api("/api/outputs", { method: "DELETE" }); } catch (e) { return status(e.message, true); } }
-  hp.pause(); history = []; store.set("hist", []); renderHistory();
+  hp.pause(); historyOffset = historyTotal = 0; history = []; store.set("hist", []); renderHistory();
 };
 
 // ---------------------------------------------------------------- settings + system
+// Settings and studio share one draft. Only an explicit Save updates the server.
+let settingsTab = "general", lexRows = [], lexPage = 0, lexDirty = false, lexBusy = false;
+let lexStatus = "", pendingMerge = null;
+const pageSize = 30, maxWords = 5000;
+const cleanWord = word => word.trim().replace(/\s+/gu, " ");
+const wordKey = word => cleanWord(word).normalize("NFC").toLowerCase();
+function selectSettings(tab) {
+  settingsTab = tab;
+  for (const button of $$("[data-settings]")) {
+    const active = button.dataset.settings === tab;
+    markChoice(button, active);
+    $("#" + button.dataset.settings).classList.toggle("hidden", !active);
+  }
+  if (tab === "lexsec") loadLexicon();
+  $("#v-settings .head p").textContent = t(tab === "general" ? "set_sub" : tab === "system" ? "systemHint" : "lexScope");
+}
+for (const button of $$("[data-settings]")) button.onclick = () => selectSettings(button.dataset.settings);
+function lexNotice(message = "", error = false) {
+  const el = $("#lexpath");
+  el.textContent = message || (lexDirty ? t("draft") : lexStatus);
+  el.classList.toggle("err", error);
+  $("#lexUndo").disabled = !lexDirty || lexBusy;
+  $("#lexsave").disabled = !lexDirty || lexBusy;
+}
+function markDraft() {
+  lexDirty = true;
+  lexNotice();
+}
+function lockDictionary(busy) {
+  lexBusy = busy;
+  $("#lexrows").inert = busy;
+  for (const el of $$("#lexsec button, #lexSearch")) el.disabled = busy;
+  if (!busy) renderLexicon();
+}
+async function loadLexicon(force = false) {
+  if (lexBusy) return;
+  if (lexDirty && !force) { renderLexicon(); return; }
+  lockDictionary(true);
+  lexNotice(t("checking"));
+  try {
+    const j = await (await api("/api/lexicon")).json();
+    lexRows = Object.entries(j.entries);
+    lexDirty = false;
+    lexStatus = j.path ? t("lex_file") + " · " + j.path : "";
+    $("#lexSearch").value = "";
+    lexPage = 0;
+    lockDictionary(false);
+  } catch (e) {
+    lockDictionary(false);
+    if (!lexDirty) {
+      $("#lexrows").replaceChildren();
+      $("#lexadd").disabled = $("#leximport").disabled = true;
+      $("#lexUndo").textContent = t("retry");
+    }
+    lexNotice(e.message, true);
+    $("#lexUndo").disabled = false;
+  }
+}
+function renderLexicon() {
+  const q = wordKey($("#lexSearch").value);
+  const rows = q ? lexRows.filter(row => row.some(value => wordKey(value).includes(q))) : lexRows;
+  lexPage = Math.max(0, Math.min(lexPage, Math.ceil(rows.length / pageSize) - 1));
+  const start = lexPage * pageSize, end = Math.min(rows.length, start + pageSize);
+  const box = $("#lexrows");
+  box.replaceChildren();
+  box.scrollTop = 0;
+  if (!rows.length) box.innerHTML = `<div class="empty">${t(q ? "noResults" : "emptyLex")}</div>`;
+  for (const row of rows.slice(start, end)) {
+    const line = document.createElement("div");
+    line.className = "lexrow";
+    for (const [i, label] of ["lex_word", "lex_read"].entries()) {
+      const field = document.createElement("input");
+      field.spellcheck = false;
+      field.placeholder = t(label);
+      field.setAttribute("aria-label", t(label));
+      field.value = row[i];
+      field.oninput = () => { row[i] = field.value; markDraft(); };
+      line.append(field);
+    }
+    const remove = document.createElement("button");
+    remove.className = "iconbtn danger";
+    remove.title = t("delete");
+    remove.setAttribute("aria-label", t("delete") + " " + row[0]);
+    remove.innerHTML = svg("trash");
+    remove.onclick = () => {
+      const offset = box.scrollTop;
+      lexRows.splice(lexRows.indexOf(row), 1);
+      markDraft();
+      renderLexicon();
+      box.scrollTop = offset;
+    };
+    line.append(remove);
+    box.append(line);
+  }
+  $("#lexCount").textContent = rows.length ? `${start + 1}–${end} / ${rows.length}` : "0";
+  $("#lexPrev").disabled = !start;
+  $("#lexNext").disabled = end >= rows.length;
+  $("#lexUndo").textContent = t("discard");
+  lexNotice();
+}
+$("#lexPrev").onclick = () => { lexPage--; renderLexicon(); };
+$("#lexNext").onclick = () => { lexPage++; renderLexicon(); };
+$("#lexSearch").oninput = () => { lexPage = 0; renderLexicon(); };
+$("#lexUndo").onclick = () => { if (!lexDirty || confirm(t("discardAsk"))) loadLexicon(true); };
+$("#lexadd").onclick = () => {
+  if (lexRows.length >= maxWords) return lexNotice(t("tooMany"), true);
+  $("#lexSearch").value = "";
+  lexPage = Math.floor(lexRows.length / pageSize);
+  lexRows.push(["", ""]);
+  markDraft();
+  renderLexicon();
+  $("#lexrows .lexrow:last-child input").focus();
+};
+
+function checkedWords(rows, importing = false) {
+  const words = new Map();
+  for (const [index, [raw, value]] of rows.entries()) {
+    if (typeof value !== "string") throw new Error(t("badFile"));
+    const key = wordKey(raw);
+    if (!importing && !key && !value.trim()) continue;
+    const error = !key || !value.trim() ? "lex_incomplete" : words.has(key) ? "duplicate" : "";
+    if (error) {
+      if (!importing) {
+        $("#lexSearch").value = "";
+        lexPage = Math.floor(index / pageSize);
+        renderLexicon();
+        $("#lexrows").children[index % pageSize].children[key && !value.trim() ? 1 : 0].focus();
+      }
+      throw new Error(t(error) + " · " + (raw.trim() || "#" + (index + 1)));
+    }
+    words.set(key, [cleanWord(raw), value.trim()]);
+  }
+  if (words.size > maxWords) throw new Error(t("tooMany"));
+  return words;
+}
+$("#leximport").onclick = () => $("#lexfile").click();
+$("#lexfile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+    if (lexBusy || !lexicon.offsetWidth) return;
+    if (!data || Array.isArray(data) || typeof data !== "object") throw new Error(t("badFile"));
+    const incoming = checkedWords(Object.entries(data), true);
+    if (!incoming.size) throw new Error(t("badFile"));
+    const existing = checkedWords(lexRows);
+    const conflicts = [...incoming.keys()].filter(key => existing.has(key));
+    const added = incoming.size - conflicts.length;
+    if (existing.size + added > maxWords) throw new Error(t("tooMany"));
+    pendingMerge = { existing, incoming };
+    $("#mergeInfo").textContent = t("mergeInfo")(file.name, added, conflicts.length);
+    $("#mergeSamples").textContent = conflicts.slice(0, 5).map(k => {
+      const [word, value] = existing.get(k);
+      return word + " · " + value + " → " + incoming.get(k)[1];
+    }).join("\n");
+    $("#mergeChoice").classList.toggle("hidden", !conflicts.length);
+    $("#replaceWords").checked = false;
+    $("#mergeDialog").showModal();
+  } catch (err) {
+    lexNotice(err instanceof SyntaxError ? t("badFile") : err.message, true);
+  }
+};
+$("#confirmMerge").onclick = () => {
+  const { existing, incoming } = pendingMerge;
+  let changed = 0;
+  for (const [key, row] of incoming) {
+    if (!existing.has(key) || $("#replaceWords").checked) {
+      existing.set(key, row);
+      changed++;
+    }
+  }
+  $("#mergeDialog").close();
+  if (!changed) return lexNotice(t("unchanged"));
+  lexRows = [...existing.values()];
+  $("#lexSearch").value = "";
+  lexPage = Math.floor((lexRows.length - 1) / pageSize);
+  markDraft();
+  renderLexicon();
+  lexNotice(t("merged")(changed));
+};
+$("#mergeDialog").addEventListener("close", () => { pendingMerge = null; });
+$("#lexsave").onclick = async () => {
+  try {
+    const entries = Object.fromEntries(checkedWords(lexRows).values());
+    lockDictionary(true);
+    const r = await api("/api/lexicon", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entries }) });
+    lexRows = Object.entries((await r.json()).entries);
+    lexDirty = false;
+    lockDictionary(false);
+    lexNotice(t("lex_saved"));
+  } catch (e) {
+    if (lexBusy) lockDictionary(false);
+    lexNotice(e.message, true);
+  }
+};
+
 function renderSettings() {
   if (view !== "settings") return;
+  selectSettings(settingsTab);
   $("#key2").value = store.get("key", "");
   const sv = $("#setvoice"); sv.innerHTML = ""; voiceItems().forEach(v => sv.add(new Option(v.name + (v.kind === "saved" ? " (" + t("clone") + ")" : " — " + v.meta), v.key))); sv.value = defaultKey() || "";
-  $("#setvariant").value = $("#variant").value; $("#setlang").value = $("#lang").value; $("#setfmt").value = $("#fmt").value;
+  $("#setvariant").value = $("#variant").value; $("#setvariant").title = modelLabel($("#setvariant").value); $("#setlang").value = $("#lang").value; $("#setfmt").value = $("#fmt").value;
   renderSystem();
 }
 $("#savesettings").onclick = () => {
@@ -657,7 +1070,7 @@ function renderRuntime() {
     : t("unknown");
   $("#runtime").dataset.phase = phase;
   $("#runtime").classList.toggle("pending", ["preparing", "loading", "downloading", "generating"].includes(phase));
-  const modelName = info?.models[key]?.label || key;
+  const modelName = modelLabel(key);
   const message = (modelName ? modelName + " · " : "") + t(phase);
   if ($("#phaseText").textContent !== message) $("#phaseText").textContent = message;
   $("#connection").textContent = t(disconnected ? "offline" : lastSys ? "online" : "checking");
@@ -672,7 +1085,7 @@ function renderSystem() {
   const rows = [[t("s_status"), `<span class="pill ${busy || disconnected ? "busy" : ""}">${t(connection)}</span>`]];
   if (info) rows.push([t("s_version"), "v" + info.version], [t("s_max"), info.max_chars.toLocaleString()], [t("s_auth"), info.auth ? t("yes") : t("no")]);
   if (s) {
-    rows.push([t("s_model"), s.loaded.length ? s.loaded.map(v => t(v).split(" — ")[0]).join(", ") : t("s_notloaded")]);
+    rows.push([t("s_model"), s.loaded.length ? s.loaded.map(modelLabel).join(", ") : t("s_notloaded")]);
     const selected = s.models?.[$("#setvariant").value];
     const device = selected?.device;
     rows.push([t(selected?.state === "ready" ? "s_device" : "planned"),
@@ -683,7 +1096,7 @@ function renderSystem() {
   }
   $("#syskv").innerHTML = rows.map(([k, v]) => `<b>${k}</b><div>${v}</div>`).join("");
 }
-$("#setvariant").onchange = renderSystem;
+$("#setvariant").onchange = () => { $("#setvariant").title = modelLabel($("#setvariant").value); renderSystem(); };
 function schedulePoll(delay) {
   clearTimeout(pollTimer);
   pollTimer = setTimeout(pollSystem, delay);
@@ -713,14 +1126,16 @@ async function pollSystem() {
 (async () => {
   text.value = store.get("text", EXAMPLES.ex_vi);
   $("#lang").value = store.get("lang", "auto"); $("#fmt").value = store.get("fmt", "wav");
-  applyLang(); setMode("library");
+  applyLang(); setMode("library"); markNav();
   try {
     const r = await fetch("/api/info", { headers: hdr() });
     if (r.status === 401) { $("#authbox").classList.remove("hidden"); $("#key").value = store.get("key", ""); throw new Error("API key"); }
     info = await r.json(); $("#authbox").classList.toggle("hidden", !info.auth); $("#key").value = store.get("key", "");
     fillVariants(); count();
-    for (const [id, k] of [["pauses", "sentence"], ["pausep", "paragraph"]]) { const r = $("#" + id); r.dataset.def = info.pauses_ms[k]; r.max = info.max_pause_ms > 3000 ? 3000 : info.max_pause_ms; r.value = info.pauses_ms[k]; r.oninput(); }
-    pollSystem(); loadHistory();
+    for (const [id, k] of [["pauses", "sentence"], ["pausep", "paragraph"]]) { const r = $("#" + id); if (!r || !info.pauses_ms) continue; r.dataset.def = info.pauses_ms[k]; r.max = info.max_pause_ms > 3000 ? 3000 : info.max_pause_ms; r.value = info.pauses_ms[k]; r.oninput(); }
+    pollSystem();
+    if (info.outputs) history = [];
+    loadHistory();
     await refreshVoices();
     $("#go").disabled = !$("#variant").value;
   } catch (e) { status(e.message, true); disconnected = true; renderRuntime(); }
