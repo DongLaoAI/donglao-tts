@@ -37,6 +37,7 @@ Mã nguồn mở tổng hợp tiếng nói **zero-shot tiếng Việt và tiến
   - [Python: streaming, batch, batch + streaming](#python-streaming-batch-batch--streaming)
   - [Sửa phát âm (từ điển JSON, áp dụng mọi lần chạy)](#sửa-phát-âm-từ-điển-json-áp-dụng-mọi-lần-chạy)
   - [Giao diện web và API](#giao-diện-web-và-api)
+  - [Đổi cổng và địa chỉ truy cập](#đổi-cổng-và-địa-chỉ-truy-cập)
 - [Định dạng](#định-dạng)
 - [Tốc độ](#tốc-độ)
   - [Đọc một câu](#đọc-một-câu)
@@ -525,6 +526,25 @@ Giao diện web (Việt/Anh, sáng/tối) cho phép chọn giọng có sẵn ho�
 - `outputs/`: **mọi audio đã tạo** cùng văn bản và cấu hình, để lịch sử còn nguyên sau khi khởi động lại. Giữ tối đa 1000 mục (`--max-outputs`), tắt bằng `--outputs-dir ""`. Văn bản người dùng nhập nằm trong đó, nên đừng để thư mục này công khai.
 - `lexicon.json`: từ điển phát âm (`--lexicon`).
 Chi tiết API: [docs/API.md](docs/API.md) (tài liệu tương tác ở `/docs`).
+
+### Đổi cổng và địa chỉ truy cập
+
+Mặc định server chỉ nhận kết nối từ **chính máy chạy nó** (`127.0.0.1`, cổng `8000`). Đổi bằng hai tùy chọn:
+
+| Tùy chọn | Mặc định | Ý nghĩa |
+|---|---|---|
+| `--port` | `8000` | Cổng lắng nghe. Đổi khi cổng đã bị chương trình khác dùng. |
+| `--host` | `127.0.0.1` | Địa chỉ mạng mà server gắn vào: `127.0.0.1` (chỉ máy này), `0.0.0.0` (mọi card mạng, máy khác trong mạng LAN truy cập được), hoặc một IP cụ thể của máy (ví dụ `192.168.1.20`). |
+
+```bash
+donglaotts serve --port 9000                                         # máy này, cổng 9000: http://127.0.0.1:9000
+donglaotts serve --host 0.0.0.0 --port 9000 --api-key "$KEY"         # cả mạng LAN
+donglaotts serve --host 192.168.1.20 --api-key "$KEY"                # chỉ qua IP này
+```
+
+Máy khác mở `http://<IP-của-máy-chạy-server>:<cổng>` (xem IP bằng `hostname -I` trên Linux, `ipconfig` trên Windows), và gọi API với header `Authorization: Bearer $KEY`. Nhớ mở cổng trên tường lửa nếu cần. Cũng đặt được key bằng biến môi trường `DONGLAOTTS_API_KEY`.
+
+> **Bảo mật:** `0.0.0.0` hoặc IP mạng khiến bất kỳ ai trong mạng đều dùng được server (tạo giọng, tải/xóa giọng đã lưu, đọc lịch sử trong `outputs/`). Luôn đặt `--api-key`; không có key thì server chỉ in cảnh báo chứ không từ chối chạy. Không đưa server ra Internet trực tiếp: đặt sau reverse proxy có HTTPS.
 
 ## Định dạng
 

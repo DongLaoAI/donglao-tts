@@ -40,6 +40,7 @@ Open-source zero-shot text-to-speech for **Vietnamese and English, including cod
   - [Python: streaming, batch, batch + streaming](#python-streaming-batch-batch--streaming)
   - [Fix pronunciation (JSON dictionary, applied on every run)](#fix-pronunciation-json-dictionary-applied-on-every-run)
   - [Web UI and REST API](#web-ui-and-rest-api)
+  - [Change the port and address](#change-the-port-and-address)
 - [Formats](#formats)
 - [Speed](#speed)
   - [One sentence](#one-sentence)
@@ -529,6 +530,25 @@ Stop the server with Ctrl+C. The web UI (Vietnamese/English, light/dark) lets yo
 - `outputs/`: **every audio generated**, with its text and settings, so the history survives a restart. At most 1000 items (`--max-outputs`); turn it off with `--outputs-dir ""`. The text users type is stored there, so do not leave this folder public.
 - `lexicon.json`: the pronunciation dictionary (`--lexicon`).
 REST endpoints and examples: [docs/API.md](docs/API.md) (interactive docs at `/docs`).
+
+### Change the port and address
+
+By default the server only accepts connections from **the machine it runs on** (`127.0.0.1`, port `8000`). Change that with two options:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--port` | `8000` | Port to listen on. Change it when another program already uses it. |
+| `--host` | `127.0.0.1` | Network address the server binds to: `127.0.0.1` (this machine only), `0.0.0.0` (every network card, so other machines on the LAN can connect), or one specific IP of this machine (for example `192.168.1.20`). |
+
+```bash
+donglaotts serve --port 9000                                         # this machine, port 9000: http://127.0.0.1:9000
+donglaotts serve --host 0.0.0.0 --port 9000 --api-key "$KEY"         # the whole LAN
+donglaotts serve --host 192.168.1.20 --api-key "$KEY"                # only through this IP
+```
+
+Other machines open `http://<IP-of-the-server-machine>:<port>` (find the IP with `hostname -I` on Linux, `ipconfig` on Windows) and call the API with the header `Authorization: Bearer $KEY`. Open the port in the firewall if needed. The key can also be set with the `DONGLAOTTS_API_KEY` environment variable.
+
+> **Security:** `0.0.0.0` or a network IP lets anyone on the network use the server (generate speech, upload or delete saved voices, read the history in `outputs/`). Always set `--api-key`; without one the server only prints a warning and still starts. Do not expose it directly to the Internet: put it behind a reverse proxy with HTTPS.
 
 ## Formats
 
