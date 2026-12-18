@@ -52,3 +52,29 @@ def test_upload_limits_size_and_decoded_duration(client):
     assert client.post("/api/voices", data={"name": "big"}, files=big).status_code == 413
     long_but_small = {"file": ("a.wav", _wav(130, 400), "audio/wav")}  # 130 s of audio in about 100 kB
     assert client.post("/api/voices", data={"name": "long"}, files=long_but_small).status_code == 413
+
+
+def test_rename_voice_preserves_audio_and_invalidates_cache(client):
+    engine = client.app.state.engine
+    for name in ("demo", "taken"):
+        assert client.post("/api/voices", data={"name": name}, files={"file": ("a.wav", _wav(0.5, 8000))}).is_success
+    clip = client.get("/api/voices/demo/audio").content
+    rename = "/api/voices/demo/rename"
+    for invalid in ("../outside", "a/b", "  ", "..", ".", "x" * 65):
+        assert client.post(rename, data={"new_name": invalid}).status_code == 400
+    assert client.post(rename, data={"new_name": "taken"}).status_code == 409
+    assert client.post(rename, data={"new_name": "demo"}).is_success
+    assert client.get("/api/voices/demo/audio").content == clip
+    cache = engine.voices_dir / "_latents"
+    cache.mkdir(exist_ok=True)
+    for family in ("onnx", "torch"):
+        for name in ("demo", "Mai Anh"):
+            engine._latents[family, name] = (1, np.zeros(1))
+            (cache / f"{name}.{family}.npy").write_bytes(b"cached")
+    assert client.post(rename, data={"new_name": " Mai Anh "}).json() == {"name": "Mai Anh"}
+    assert not engine._latents and not list(cache.glob("*.npy"))
+    assert client.post(rename, data={"new_name": "missing"}).status_code == 404
+    assert client.get("/api/voices/demo/audio").status_code == 404
+    assert client.post("/api/voices/Mai Anh/rename", data={"new_name": "Hà Nội"}).status_code == 200
+    assert client.get("/api/voices/Hà Nội/audio").content == clip
+    assert client.get("/api/voices").json() == {"voices": ["Hà Nội", "taken"]}

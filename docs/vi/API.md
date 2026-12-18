@@ -20,6 +20,7 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | GET | `/api/voices` | tên các giọng đã lưu |
 | POST | `/api/voices` | form `name`, file `file`: lưu một giọng (đoạn giọng mẫu) |
 | GET | `/api/voices/{name}/audio` | đoạn giọng mẫu đã lưu |
+| POST | `/api/voices/{name}/rename` | Đổi tên giọng đã lưu bằng trường `new_name`. Trả về 409 nếu tên đã tồn tại. |
 | DELETE | `/api/voices/{name}` | xóa giọng đã lưu |
 | POST | `/api/tts` | tổng hợp (các trường form bên dưới) |
 | POST | `/v1/audio/speech` | kiểu OpenAI: JSON `{model, input, voice, response_format, speed, seed}` |

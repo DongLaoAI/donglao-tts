@@ -48,6 +48,10 @@ Mã nguồn mở tổng hợp tiếng nói **zero-shot tiếng Việt và tiến
 - [Trích dẫn](#trích-dẫn)
 - [Giấy phép](#giấy-phép)
 
+<p align="center"><img src="assets/screenshots/ui-dark-tts-vi.png" alt="Giao diện web DongLao Studio (chế độ tối): tạo giọng nói" width="900"></p>
+
+<p align="center"><em>Giao diện sử dụng của DongLao-TTS</em></p>
+
 ## Cài đặt
 
 ```bash
@@ -520,6 +524,13 @@ donglaotts serve --api-key $KEY --host 0.0.0.0            # mở cho cả mạng
 
 Lần chạy đầu tải model đầu tiên nên trang mở chậm hơn một chút (tiến trình hiện ở terminal). Dừng server bằng Ctrl+C.
 Giao diện web (Việt/Anh, sáng/tối) cho phép chọn giọng có sẵn hoặc clone giọng (tải lên, ghi âm), chọn ngôn ngữ, mô hình, tốc độ, cao độ, âm lượng, khoảng nghỉ giữa các câu và đoạn (thanh trượt hoặc nhập số), tạo và nghe kèm dạng sóng, tải về; ngoài ra có lịch sử, quản lý giọng đã lưu, từ điển phát âm và thông tin thiết bị, bộ nhớ đang dùng.
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/ui-dark-dictionary-vi.png" alt="Từ điển phát âm: sửa cách đọc từng từ, lưu vào lexicon.json"><br><sub>Từ điển phát âm: sửa cách đọc từng từ, lưu vào lexicon.json</sub></td>
+<td width="50%"><img src="assets/screenshots/ui-dark-history-vi.png" alt="Lịch sử: mọi lần tạo được lưu trên máy chủ, nghe lại hoặc tải về bất cứ lúc nào"><br><sub>Lịch sử: mọi lần tạo được lưu trên máy chủ, nghe lại hoặc tải về bất cứ lúc nào</sub></td>
+</tr>
+</table>
 
 **Server lưu gì trên máy bạn** (mọi thứ nằm trong thư mục bạn chạy `donglaotts serve`, không gửi đi đâu):
 - `voices/`: các giọng bạn đã lưu (kèm cache prompt đã mã hóa, `voices/_latents/`). Đổi bằng `--voices-dir`.

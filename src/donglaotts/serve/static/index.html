@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DongLao Studio · DongLao-TTS</title>
-<link rel="icon" type="image/svg+xml" href="/static/img/icon.svg">
+<link rel="icon" type="image/svg+xml" href="/static/img/icon.svg?v=2e71b2212f">
 <link rel="preload" href="/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
@@ -55,7 +55,7 @@
 
 <header class="top">
   <a class="brand" href="/" aria-label="DongLao-TTS">
-    <img src="/static/img/icon.svg" width="38" height="38" alt="">
+    <img src="/static/img/icon.svg?v=2e71b2212f" width="48" height="38" alt="">
     <b>DongLao<span>Studio</span></b>
   </a>
   <nav class="side">
@@ -186,7 +186,7 @@
         </div>
         <div class="sec settingsPanel hidden" id="lexsec">
           <div class="sech"><h2 id="dictionaryTitle" data-i="lex_title">Từ điển phát âm</h2></div>
-          <p class="hint" data-i="lex_help">Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈo t̪ˈe fˈe/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.</p>
+          <p class="hint" data-i="lex_help">Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈoʊ tˈiː pˈiː/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.</p>
           <div class="lexTools">
             <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="lexSearch" data-ph="lexSearch" data-t="lexSearch"></label>
             <input type="file" id="lexfile" accept=".json,application/json" hidden>
@@ -294,6 +294,18 @@
         </div>
   </footer>
 </div>
+<dialog id="renameDialog" aria-labelledby="renameTitle">
+  <form id="renameForm">
+    <h2 id="renameTitle" data-i="renameVoice"></h2>
+    <label for="renameInput" data-i="newName"></label>
+    <input id="renameInput" maxlength="64" autocomplete="off" spellcheck="false" autofocus aria-describedby="renameNote">
+    <p id="renameNote" class="hint" aria-live="polite"></p>
+    <div class="mergeActions">
+      <button type="button" class="btn" data-close data-i="cancel"></button>
+      <button type="submit" class="btn primary" id="renameSave" data-i="rename"></button>
+    </div>
+  </form>
+</dialog>
 <dialog id="dictionary" aria-labelledby="dictionaryTitle">
   <button class="btn" data-close data-i="done">Xong</button>
 </dialog>

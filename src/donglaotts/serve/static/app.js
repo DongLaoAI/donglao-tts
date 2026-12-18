@@ -2,6 +2,10 @@
 // DongLao-TTS web UI. Talks to the local server only: /api/info, /api/presets, /api/voices, /api/tts, /api/phonemize, /api/system.
 const I = {
   vi: {
+    rename: "Đổi tên", renameVoice: "Đổi tên giọng đã lưu", newName: "Tên giọng mới",
+    nameRule: "Dùng tối đa 64 ký tự gồm chữ, số, khoảng trắng, dấu chấm, gạch ngang hoặc gạch dưới.",
+    nameTaken: "Tên này đã có trong thư viện. Hãy chọn tên khác.",
+    voiceGone: "Giọng này không còn trong thư viện.", renamed: "Đã đổi tên giọng",
     general: "Chung",
     system: "Hệ thống",
     r_trung: "Miền Trung",
@@ -57,7 +61,7 @@ const I = {
     language: "Ngôn ngữ", lang_auto: "Tự động", lang_vi: "Tiếng Việt", lang_en: "English",
     gender: "Giới tính", region: "Vùng miền", age: "Độ tuổi", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
     r_: "Chưa gán", r_bac: "Miền Bắc", r_nam: "Miền Nam",
-    lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈo t̪ˈe fˈe/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
+    lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈoʊ tˈiː pˈiː/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
     fxnote: "Tốc độ, cao độ và âm lượng được xử lý trên âm thanh sau khi mô hình tạo xong; thay đổi lớn sẽ nghe kém tự nhiên.",
     temp: "Nhiệt độ", maxs: "Tối đa (giây)", showph: "Xem phoneme",
     phhint: "Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên chuỗi phoneme”.", usephon: "Đọc nguyên chuỗi phoneme này thay cho văn bản",
@@ -79,6 +83,10 @@ const I = {
     s_vram: "Bộ nhớ GPU", s_cpu: "CPU", s_ram: "RAM", s_notloaded: "chưa nạp (nạp ở lần tạo đầu)", s_version: "Phiên bản", s_max: "Giới hạn ký tự", s_auth: "API key", yes: "Bật", no: "Tắt",
   },
   en: {
+    rename: "Rename", renameVoice: "Rename saved voice", newName: "New voice name",
+    nameRule: "Use up to 64 letters, numbers, spaces, periods, hyphens or underscores.",
+    nameTaken: "A saved voice already uses that name. Choose another.",
+    voiceGone: "This voice is no longer in your library.", renamed: "Voice renamed",
     general: "General",
     system: "System",
     r_trung: "Central",
@@ -134,7 +142,7 @@ const I = {
     language: "Language", lang_auto: "Auto", lang_vi: "Vietnamese", lang_en: "English",
     gender: "Gender", region: "Region", age: "Age", model: "Model", all: "All", female: "Female", male: "Male",
     r_: "Not set", r_bac: "Northern", r_nam: "Southern",
-    lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈo t̪ˈe fˈe/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
+    lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈoʊ tˈiː pˈiː/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
     fxnote: "Speed, pitch and volume are applied to the audio after the model has generated it; large changes sound less natural.",
     temp: "Temperature", maxs: "Max seconds", showph: "Show phonemes",
     phhint: "If a word is read wrongly: show the phonemes, edit them, then switch on “Speak these phonemes”.", usephon: "Speak these phonemes as they are, instead of the text",
@@ -301,7 +309,7 @@ $$(".nav").forEach(b => b.onclick = () => showView(b.dataset.view));
 const hdr = () => { const k = $("#key").value || store.get("key", ""); return k ? { Authorization: "Bearer " + k } : {}; };
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...hdr() } });
-  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = j.detail || j.error || m; } catch {} throw new Error(typeof m === "string" ? m : JSON.stringify(m)); }
+  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = j.detail || j.error || m; } catch {} throw Object.assign(new Error(typeof m === "string" ? m : JSON.stringify(m)), { status: r.status }); }
   return r;
 }
 let statusTimer;
@@ -555,6 +563,71 @@ $("#savevoice").onclick = async () => {
   const fd = new FormData(); fd.append("name", name); fd.append("file", pending.blob, "voice.wav");
   try { await api("/api/voices", { method: "POST", body: fd }); await loadSaved(); status(t("saved")); selectVoice("saved:" + name); } catch (e) { status(e.message, true); }
 };
+const renameDialog = $("#renameDialog"), renameInput = $("#renameInput");
+function renameNote(error = "") {
+  $("#renameNote").textContent = error || t("nameRule");
+  renameInput.setAttribute("aria-invalid", String(!!error));
+  $("#renameSave").disabled = renameInput.value.trim() === renameDialog.dataset.original;
+}
+function openRename(name) {
+  renameDialog.dataset.original = name;
+  renameInput.value = name;
+  renameNote();
+  renameDialog.showModal();
+  renameInput.select();
+}
+renameInput.oninput = () => renameNote();
+renameDialog.oncancel = e => { if (renameInput.disabled) e.preventDefault(); };
+
+function updateVoiceName(oldName, name) {
+  const oldKey = "saved:" + oldName, key = "saved:" + name;
+  const replace = value => value === oldKey ? key : value;
+  if (prevKey === oldKey) prev.pause();
+  saved = saved.map(n => n === oldName ? name : n).sort();
+  sel = replace(sel);
+  defVoice = replace(defVoice);
+  favs = [...new Set(favs.map(replace))];
+  recentV = [...new Set(recentV.map(replace))];
+  store.set("sel", sel);
+  store.set("defvoice", defVoice);
+  store.set("favs", favs);
+  store.set("recentv", recentV);
+  for (const field of [$("#adminSearch"), $("#fsearch")]) {
+    const query = field.value.trim().toLowerCase();
+    if (oldName.toLowerCase().includes(query) && !name.toLowerCase().includes(query)) field.value = "";
+  }
+  renderVoices();
+  renderPicked();
+  renderManage();
+}
+
+$("#renameForm").onsubmit = async event => {
+  event.preventDefault();
+  const original = renameDialog.dataset.original;
+  const name = renameInput.value.trim().normalize("NFC");
+  if (renameInput.disabled || name === original) return;
+  if (!name) return renameNote(t("needname"));
+  if (!/^[\p{L}\p{N}_. -]{1,64}$/u.test(name) || name === "." || name === "..")
+    return renameNote(t("nameRule"));
+  const data = new FormData();
+  data.append("new_name", name);
+  const buttons = renameDialog.querySelectorAll("button");
+  renameInput.disabled = true;
+  buttons.forEach(b => b.disabled = true);
+  try {
+    const response = await api(`/api/voices/${encodeURIComponent(original)}/rename`, { method: "POST", body: data });
+    const result = await response.json();
+    updateVoiceName(original, result.name);
+    renameDialog.close();
+    status(t("renamed") + " · " + result.name);
+  } catch (err) {
+    renameNote(err.status === 409 ? t("nameTaken") : err.status === 404 ? t("voiceGone") : err.message);
+  } finally {
+    renameInput.disabled = false;
+    buttons.forEach(b => b.disabled = false);
+    if (renameDialog.open) renameInput.focus();
+  }
+};
 async function deleteVoice(name) {
   if (!confirm(t("delconfirm"))) return;
   try { await api(`/api/voices/${encodeURIComponent(name)}`, { method: "DELETE" }); const k = "saved:" + name; favs = favs.filter(x => x !== k); store.set("favs", favs); await refreshVoices(); } catch (e) { status(e.message, true); }
@@ -607,7 +680,7 @@ async function generate(opts = {}) {
     const blob = await r.blob(), secs = parseFloat(r.headers.get("X-Audio-Seconds")), took = (performance.now() - t0) / 1000, noeos = r.headers.get("X-EOS-Fired") === "false";
     if (lastSys?.models?.[activeModel]) lastSys.models[activeModel].state = "ready";
     if (noeos) status(t("noeos"), true);
-    if (voiceKey) { recentV = [voiceKey, ...recentV.filter(k => k !== voiceKey)].slice(0, 12); store.set("recentv", recentV); }
+    if (voiceKey && findVoice(voiceKey)) { recentV = [voiceKey, ...recentV.filter(k => k !== voiceKey)].slice(0, 12); store.set("recentv", recentV); }
     const sid = r.headers.get("X-Output-Id");
     const item = { created: new Date().toISOString(), label: modelLabel(fd.get("variant")), id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
     if (sid) { historyOffset++; historyTotal++; }
@@ -692,7 +765,7 @@ function voiceActions(row, key, name) {
     ["use", () => { selectVoice(key); showView("tts"); }],
     ["setdefault", () => setDefault(key)]
   ];
-  if (name) actions.push(["delete", () => deleteVoice(name)]);
+  if (name) actions.push(["rename", () => openRename(name)], ["delete", () => deleteVoice(name)]);
   rowButtons(row, actions);
   const pin = row.querySelectorAll(".btn")[1];
   pin.classList.add("pin");

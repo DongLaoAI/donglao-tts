@@ -51,6 +51,10 @@ Open-source zero-shot text-to-speech for **Vietnamese and English, including cod
 - [Citation](#citation)
 - [License](#license)
 
+<p align="center"><img src="assets/screenshots/ui-dark-tts-en.png" alt="DongLao Studio web UI (dark mode): text to speech" width="900"></p>
+
+<p align="center"><em>DongLao-TTS user interface</em></p>
+
 ## Install
 
 ```bash
@@ -524,6 +528,13 @@ donglaotts serve --api-key $KEY --host 0.0.0.0
 
 The first start downloads the first model, so the page opens a bit later (progress is printed in the terminal).
 Stop the server with Ctrl+C. The web UI (Vietnamese/English, light/dark) lets you pick a built-in voice or clone one (upload or record), set language, model, speed, pitch, volume and the pauses between sentences and paragraphs (slider or typed value), generate, play the waveform and download; it also keeps a history, manages saved voices, edits the pronunciation dictionary and shows the device and memory in use.
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/ui-dark-dictionary-en.png" alt="Pronunciation dictionary: fix how single words are read, saved to lexicon.json"><br><sub>Pronunciation dictionary: fix how single words are read, saved to lexicon.json</sub></td>
+<td width="50%"><img src="assets/screenshots/ui-dark-history-en.png" alt="History: every generation is kept on the server; replay or download it any time"><br><sub>History: every generation is kept on the server; replay or download it any time</sub></td>
+</tr>
+</table>
 
 **What the server keeps on your machine** (all of it in the folder you run `donglaotts serve` from, nothing is sent anywhere):
 - `voices/`: the voices you saved (plus the cache of their encoded prompts, `voices/_latents/`). Change it with `--voices-dir`.

@@ -56,6 +56,7 @@ class Engine:
         voices_dir.mkdir(parents=True, exist_ok=True)
         self._models: dict = {}
         self._latents: dict = {}
+        self._voice_lock = threading.Lock()
         self._phases: dict[str, str] = {}
         self._lock = threading.Lock()
         if preload:
@@ -126,7 +127,34 @@ class Engine:
                 data.pop(voice_id, None)
             self._regions_file.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    def save_voice(self, name: str, wav: np.ndarray, sr: int) -> None:
+        with self._voice_lock:
+            self.forget_voice(name)
+            sf.write(str(self.voices_dir / f"{name}.wav"), wav, sr, subtype="PCM_16")
+
+    def rename_voice(self, name: str, new_name: str) -> None:
+        with self._voice_lock:
+            source = self.voice_path(name)
+            if name == new_name:
+                return
+            target = self.voices_dir / f"{new_name}.wav"
+            if target.exists() or target.is_symlink():
+                raise HTTPException(409, "voice name already exists")
+            # Cached encodings use the filename as their key. Rebuild lazily under the new name.
+            self.forget_voice(new_name)
+            self.forget_voice(name)
+            source.rename(target)
+
+    def delete_voice(self, name: str) -> None:
+        with self._voice_lock:
+            self.voice_path(name).unlink()
+            self.forget_voice(name)
+
     def saved_latents(self, model, name: str):
+        with self._voice_lock:
+            return self._saved_latents(model, name)
+
+    def _saved_latents(self, model, name: str):
         """Voice prompt latents of a saved voice, encoded once per model family and kept (memory + `<voices>/_latents/*.npy`), so the
         same voice is not re-encoded for every request; a re-uploaded voice (new file time) is encoded again."""
         wav_path = self.voice_path(name)
@@ -442,23 +470,33 @@ def create_app(
         engine.set_preset_region(voice_id, region)
         return {"id": voice_id, "region": region}
 
+    def validated_voice_name(name: str) -> str:
+        name = name.strip()
+        if name in {".", ".."} or not _NAME.fullmatch(name):
+            raise HTTPException(400, "voice name: 1-64 letters, digits, space, - _ .")
+        return name
+
     @app.post("/api/voices", dependencies=protected)
     async def add_voice(name: str = Form(...), file: UploadFile = File(...)):
-        name = name.strip()
-        if not _NAME.match(name):
-            raise HTTPException(400, "voice name: 1-64 letters, digits, space, - _ .")
+        name = validated_voice_name(name)
         data = await file.read(int(max_upload_mb * 2**20) + 1)  # never buffer more than the limit
         if len(data) > max_upload_mb * 2**20:
             raise HTTPException(413, f"upload larger than {max_upload_mb} MB")
         wav, sr = _decode_upload(data)
         wav = wav[: int(sr * 12)]  # a prompt uses 5 s; keep a little more for listening
-        sf.write(str(engine.voices_dir / f"{name}.wav"), wav, sr, subtype="PCM_16")
+        await run_in_threadpool(engine.save_voice, name, wav, sr)
         return {"name": name, "seconds": round(len(wav) / sr, 2)}
+
+    @app.post("/api/voices/{name}/rename", dependencies=protected)
+    def rename_voice(name: str, new_name: str = Form(...)):
+        """Rename a saved clip without replacing an existing voice."""
+        new_name = validated_voice_name(new_name)
+        engine.rename_voice(name, new_name)
+        return {"name": new_name}
 
     @app.delete("/api/voices/{name}", dependencies=protected)
     def delete_voice(name: str):
-        engine.voice_path(name).unlink()
-        engine.forget_voice(name)
+        engine.delete_voice(name)
         return {"deleted": name}
 
     @app.get("/api/voices/{name}/audio", dependencies=protected)

@@ -20,6 +20,7 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 | GET | `/api/voices` | names of saved voices |
 | POST | `/api/voices` | form `name`, file `file`: save a voice (reference clip) |
 | GET | `/api/voices/{name}/audio` | the saved reference clip |
+| POST | `/api/voices/{name}/rename` | form `new_name` renames a saved voice. An existing name returns 409. |
 | DELETE | `/api/voices/{name}` | delete a saved voice |
 | POST | `/api/tts` | synthesise (form fields below) |
 | POST | `/v1/audio/speech` | OpenAI-style: JSON `{model, input, voice, response_format, speed, seed}` |

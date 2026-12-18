@@ -3,7 +3,7 @@
     {
       "zalo":   "da lô",            <- the word is REPLACED by this text before the text is read ("zalo" -> "da lô")
       "signal": "sig nal",
-      "OTP":    "/ˈo t̪ˈe fˈe/"      <- between slashes: these are PHONEMES, spoken as they are (see `donglaotts phonemes`)
+      "OTP":    "/ˈoʊ tˈiː pˈiː/"      <- between slashes: these are PHONEMES, spoken as they are (see `donglaotts phonemes`)
     }
 
 * A key is a word or a phrase; it matches whole words, ignoring case ("Zalo", "ZALO" too); the longest key wins.
