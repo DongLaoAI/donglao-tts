@@ -59,8 +59,8 @@ def test_bilingual_docs_pair_up():
     for en in sorted((ROOT / "docs").glob("*.md")):
         assert (ROOT / "docs" / "vi" / en.name).exists(), en.name
         assert "vi/" + en.name in en.read_text(encoding="utf-8").split("\n", 1)[0]
-    for f in ("README", "CONTRIBUTING"):
-        assert (ROOT / f"{f}.en.md").exists()
+    assert (ROOT / "README.vi.md").exists()  # README.md is English, README.vi.md Vietnamese
+    assert (ROOT / "CONTRIBUTING.en.md").exists()
     assert (ROOT / "cpp" / "README.en.md").exists()
 
 

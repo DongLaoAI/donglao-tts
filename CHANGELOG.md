@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- README rewritten for discoverability: `README.md` is now **English** and `README.vi.md` is Vietnamese (`README.en.md` is gone; PyPI shows the English one). New descriptive H1 and overview, a Model specifications table, the benchmarks moved up with how they were measured (median over 20 sentences, warm start, pre-encoded voice, text vs phoneme input) and a command to reproduce them, Audio demos, Use cases, Training datasets, Architecture, FAQ and Documentation sections.
+- Numbers made consistent: the speed-up of the ONNX/GGUF builds is "about 18-28 times faster than real time" (it said 15-25, the table says 18.2-27.6), also on the Hugging Face intro. Parameters: the student backbone has 28.6M parameters; with the 11.5M-parameter codec decoder that the ONNX and GGUF files also contain it is about 40M, and the voice encoder (82M) is only used to clone a voice from a recording.
+- Web UI first: `donglaotts serve` no longer loads a model before the page opens (`--preload` is off by default; `--preload` restores it). A model is downloaded and loaded in the background when it is picked in the Model box (`POST /api/models/{model}/load`, 202; progress in `GET /api/system`), or on the first Generate. The status poll runs every 0.65 s while a model downloads or loads.
+- The f16 GGUF model is marked "Recommended" in the Model box (`GET /api/info` -> `models.<id>.recommended`).
+- Fix: `donglaotts[serve]` did not install `onnxruntime`, so picking the ONNX model failed with HTTP 500 (`No module named 'onnxruntime'`); `serve` now includes it.
+- Fix: the GGUF models were missing from the Model box for a `pip install` (the C++ runtime was only searched in a source checkout). It is now also searched in `$DONGLAOTTS_HOME/cpp` (default `~/.cache/donglaotts/cpp`); asking for `--variants gguf-*` without the runtime says how to get it.
+- The access log no longer prints the UI's `/api/system` poll or successful `/static/` requests (200/304); errors and API calls are still logged. The page stops polling while its tab is hidden.
+- Tooling: `scripts/install_server.sh` (`make install-server`: package + C++ runtime + every model), `scripts/build_artifacts.sh` (wheel + runtime archive), `scripts/test_wheel.sh` and `scripts/test_in_docker.sh` (install the built wheel on a clean machine/container and smoke-test every model), `scripts/smoke_test_server.sh`; `cpp/build-*/`, `weights/` are git-ignored.
+
 ## 1.0.1
 - Fix: `donglaotts say --backend onnx --weights weights/v1` failed (`config.json` not found); it now finds `onnx/student` inside a release folder. `--backend onnx --variant teacher` is refused (ONNX has only the student). A teacher that was not downloaded now says how to get it (`donglaotts download <repo> --formats pytorch --variants student,teacher`).
 - README badges (CI, PyPI, Python, license, GitHub, Open in Colab, one per Hugging Face repo) and `examples/quickstart.ipynb`, a Colab notebook (install, load from Hugging Face, built-in and own voice, phoneme fix).

@@ -1,4 +1,6 @@
-.PHONY: install fmt check test build
+.PHONY: install install-server fmt check test build
+install-server:
+	bash scripts/install_server.sh
 install:
 	uv pip install -e ".[dev]"
 fmt:

@@ -16,6 +16,11 @@
 *.gguf
 *.weights
 *.npz
+*.ckpt
+/bench.json
+wandb/
+lightning_logs/
+tensorboard/
 
 # build and cache
 __pycache__/
@@ -23,17 +28,34 @@ __pycache__/
 *.egg-info/
 /dist/
 /build/
+/artifacts/
 /cpp/build*/
 .venv/
+.venv*/
+venv/
+env/
+*.so
+*.dylib
+*.dll
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+.tox/
 
 # secrets and local files
 .env
 .env.*
 *.token
 .DS_Store
+Thumbs.db
+*.swp
+*~
+.claude/settings.local.json
+CLAUDE.local.md
 .vscode/
 .idea/
 *.log

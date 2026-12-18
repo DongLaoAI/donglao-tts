@@ -67,6 +67,7 @@ const I = {
     phhint: "Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên chuỗi phoneme”.", usephon: "Đọc nguyên chuỗi phoneme này thay cho văn bản",
     go: "Tạo giọng nói", working: "Đang tạo…", result: "Kết quả", done_in: s => `Hoàn thành trong ${s}s`, download: "Tải xuống",
     copytext: "Sao chép văn bản", again: "Tạo lại (seed khác)", openhist: "Mở lịch sử", copied: "Đã sao chép",
+    recommended: "Đề xuất",
     student: "Student — Nhanh", teacher: "Teacher — Chất lượng cao",
     needvoice: "Chọn giọng trong thư viện, hoặc tải lên / ghi âm một giọng.", needclip: "Tải lên hoặc ghi âm một đoạn giọng trước.", needtext: "Nhập văn bản.", needname: "Nhập tên cho giọng.",
     noeos: "Lưu ý: mô hình không tự kết thúc câu (đã chạm giới hạn thời gian). Thử rút ngắn hoặc sửa văn bản.",
@@ -148,6 +149,7 @@ const I = {
     phhint: "If a word is read wrongly: show the phonemes, edit them, then switch on “Speak these phonemes”.", usephon: "Speak these phonemes as they are, instead of the text",
     go: "Generate speech", working: "Generating…", result: "Result", done_in: s => `Done in ${s}s`, download: "Download",
     copytext: "Copy text", again: "Generate again (new seed)", openhist: "Open history", copied: "Copied",
+    recommended: "Recommended",
     student: "Student — fast (6 layers)", teacher: "Teacher — best (24 layers)",
     needvoice: "Pick a voice from the library, or upload / record one.", needclip: "Upload or record a voice clip first.", needtext: "Enter some text.", needname: "Enter a name for the voice.",
     noeos: "Note: the model did not end the sentence by itself (hit the time limit). Try shorter or corrected text.",
@@ -360,14 +362,14 @@ const modelLabel = id => info?.models[id]?.label || id;
 function fillVariants() {
   for (const s of [$("#variant"), $("#setvariant")]) {
     const cur = s.value || store.get("variant", info.default_variant); s.innerHTML = "";
-    for (const [v, m] of Object.entries(info.models)) if (m.enabled) s.add(new Option(m.label || t(v), v));
+    for (const [v, m] of Object.entries(info.models)) if (m.enabled) s.add(new Option((m.label || t(v)) + (m.recommended ? " ★ " + t("recommended") : ""), v));
     s.value = [...s.options].some(o => o.value === cur) ? cur : info.default_variant;
     s.title = modelLabel(s.value);
   }
   syncDefaults();
 }
 function syncDefaults() { $("#variant").title = modelLabel($("#variant").value); renderRuntime(); const m = info?.models[$("#variant").value]; if (m) { $("#temp").placeholder = m.temperature; $("#cfg").placeholder = m.cfg ?? "—"; } }
-$("#variant").onchange = () => { syncDefaults(); store.set("variant", $("#variant").value); };
+$("#variant").onchange = () => { syncDefaults(); store.set("variant", $("#variant").value); prepareModel($("#variant").value); };
 $("#lang").onchange = () => { resetPhonemes(); store.set("lang", $("#lang").value); };
 $("#fmt").onchange = () => store.set("fmt", $("#fmt").value);
 // slider + number box: drag the slider or type a value (the box accepts any value the API accepts, the slider shows the nearest step)
@@ -1170,10 +1172,18 @@ function renderSystem() {
   $("#syskv").innerHTML = rows.map(([k, v]) => `<b>${k}</b><div>${v}</div>`).join("");
 }
 $("#setvariant").onchange = () => { $("#setvariant").title = modelLabel($("#setvariant").value); renderSystem(); };
+// picking a model downloads (if missing) and loads it right away, in the background; the status line shows the progress
+async function prepareModel(v) {
+  if (!v) return;
+  try { await api(`/api/models/${encodeURIComponent(v)}/load`, { method: "POST" }); } catch (e) { status(e.message, true); return; }
+  pollSystem();
+}
 function schedulePoll(delay) {
   clearTimeout(pollTimer);
+  if (document.hidden && !busy) return; // hidden tab: stop polling, resumed by visibilitychange
   pollTimer = setTimeout(pollSystem, delay);
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && info) pollSystem(); });
 async function pollSystem() {
   clearTimeout(pollTimer);
   const id = ++pollId;
@@ -1192,7 +1202,8 @@ async function pollSystem() {
     clearTimeout(timeout);
   }
   renderSystem();
-  schedulePoll(busy && !disconnected ? 650 : 5000);
+  const preparing = Object.values(lastSys?.models || {}).some(m => ["downloading", "loading"].includes(m.state));
+  schedulePoll((busy || preparing) && !disconnected ? 650 : 5000);
 }
 
 // ---------------------------------------------------------------- start

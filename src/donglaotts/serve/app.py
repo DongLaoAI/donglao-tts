@@ -62,6 +62,21 @@ class Engine:
         if preload:
             self.model(variants[0])  # the others load on first use (each one costs memory)
 
+    def prepare(self, variant: str) -> None:
+        """Download (if needed) and load `variant` in the background; returns at once. Used when a model is picked in the UI."""
+        if variant not in self.variants:
+            raise HTTPException(400, f"model {variant!r} is not enabled (enabled: {self.variants})")
+        if variant in self._models or self._phases.get(variant) in ("downloading", "loading"):
+            return
+
+        def work() -> None:
+            try:
+                self.model(variant)
+            except Exception:  # the phase is already "error"; the next Generate retries
+                logger.exception("cannot prepare %s", variant)
+
+        threading.Thread(target=work, name=f"prepare-{variant}", daemon=True).start()
+
     def model_status(self, variant: str) -> dict[str, str]:
         """Non-blocking snapshot, even while model() holds the loader lock."""
         model = self._models.get(variant)
@@ -236,9 +251,13 @@ def create_app(
         if v not in backends.ALL_MODELS:
             raise ValueError(f"unknown model {v!r} (one of {list(backends.ALL_MODELS)})")
         if v not in present:
-            raise ValueError(
-                f"model {v!r} is not in {weights!r} (found: {present}); download it with donglaotts download"
+            hint = (
+                "the C++ runtime is not found: build it (cd cpp && tools/build.sh native, or scripts/install_server.sh) "
+                "or set DONGLAOTTS_CPP"
+                if v.startswith("gguf-") and backends.cpp_files() is None
+                else "download it with donglaotts download"
             )
+            raise ValueError(f"model {v!r} is not available from {weights!r} (found: {present}); {hint}")
     api_key = api_key or os.environ.get("DONGLAOTTS_API_KEY") or None
     engine = Engine(weights, variants, device, Path(voices_dir), preload, remote)
     app = FastAPI(title="DongLao-TTS", version=__version__, docs_url="/docs", redoc_url=None)
@@ -389,6 +408,7 @@ def create_app(
                 "enabled": v in variants,
                 "loaded": v in engine._models,
                 "label": labels[v],
+                "recommended": v == backends.RECOMMENDED,
                 "temperature": temp,
                 "cfg": cfg_ if v in VARIANTS else None,
                 "eos_threshold": eos,
@@ -404,6 +424,12 @@ def create_app(
             "max_pause_ms": MAX_PAUSE_MS,
             "outputs": store.enabled,
         }
+
+    @app.post("/api/models/{variant}/load", status_code=202, dependencies=protected)
+    def load_model(variant: str):
+        """Start downloading/loading a model in the background (progress: /api/system -> models[variant].state)."""
+        engine.prepare(variant)
+        return engine.model_status(variant)
 
     @app.get("/api/system", dependencies=protected)
     def system():

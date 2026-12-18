@@ -1,0 +1,5 @@
+.git
+weights
+.venv*
+cpp/build-*
+__pycache__

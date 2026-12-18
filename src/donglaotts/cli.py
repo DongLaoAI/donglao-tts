@@ -134,7 +134,12 @@ def _build_parser() -> argparse.ArgumentParser:
     sv.add_argument(
         "--max-outputs", type=int, default=1000, help="keep at most this many generated audios (the oldest are deleted)"
     )
-    _bool(sv, "preload", True, "load the models at start instead of on first request")
+    _bool(
+        sv,
+        "preload",
+        False,
+        "load the first model before the web UI starts (default: the UI starts at once; a model is downloaded/loaded when you pick it)",
+    )
     sv.set_defaults(func=serve)
 
     d = sub.add_parser(
@@ -236,6 +241,18 @@ def voices(a: argparse.Namespace) -> None:
         )
 
 
+class _QuietAccess(logging.Filter):
+    """Keep routine web-UI traffic out of the access log: the /api/system poll and successful (200/304) /static/ files.
+    Errors (404, 500, ...) and every other request are still logged."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args if isinstance(record.args, tuple) else ()
+        path, status = (str(args[2]).split("?", 1)[0], args[4]) if len(args) >= 5 else ("", 0)
+        if path == "/api/system" and status == 200:
+            return False
+        return not (path.startswith("/static/") and status in (200, 304))
+
+
 def serve(a: argparse.Namespace) -> None:
     import uvicorn
 
@@ -256,6 +273,8 @@ def serve(a: argparse.Namespace) -> None:
         lexicon=a.lexicon,
         max_outputs=a.max_outputs,
     )
+
+    logging.getLogger("uvicorn.access").addFilter(_QuietAccess())
     uvicorn.run(application, host=a.host, port=a.port, log_level="info")
 
 

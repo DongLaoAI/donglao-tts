@@ -27,6 +27,7 @@ MODEL_SUFFIXES = {
     "gguf-f32": "student-GGUF32",
 }
 ALL_MODELS = (*VARIANTS, "onnx", *(f"gguf-{p}" for p in PRECISIONS))
+RECOMMENDED = "gguf-f16"  # best size/speed/quality balance; marked "recommended" in the web UI when it is available
 
 
 def model_labels(release: Path, remote: str | None = None) -> dict[str, str]:
@@ -52,15 +53,18 @@ def gguf_file(release: str | Path, precision: str) -> Path | None:
 
 
 def cpp_files() -> tuple[Path, Path] | None:
-    """(dtts_py.py, libdtts_c.so) of the C++ runtime: env DONGLAOTTS_CPP, or the `cpp/` folder of a source checkout."""
+    """(dtts_py.py, libdtts_c.so) of the C++ runtime. Searched in order: env DONGLAOTTS_CPP, the `cpp/` folder of a source checkout,
+    then `<DONGLAOTTS_HOME>/cpp` (default ~/.cache/donglaotts/cpp: where `scripts/install_server.sh` or a runtime archive puts it,
+    so a plain `pip install` of the wheel can use GGUF too). Layout: `tools/dtts_py.py` + `build*/libdtts_c.so`."""
+    home = Path(os.environ.get("DONGLAOTTS_HOME", "~/.cache/donglaotts")).expanduser()
     roots = [Path(os.environ["DONGLAOTTS_CPP"])] if os.environ.get("DONGLAOTTS_CPP") else []
-    roots += [p / "cpp" for p in Path(__file__).resolve().parents] + [Path("cpp")]
+    roots += [p / "cpp" for p in Path(__file__).resolve().parents] + [Path("cpp"), home / "cpp"]
     for r in roots:
         py = r / "tools" / "dtts_py.py"
-        for sub in ("build-native", "build"):
-            lib = r / sub / "libdtts_c.so"
-            if py.exists() and lib.exists():
-                return py, lib
+        if not py.exists():
+            continue
+        for lib in sorted(r.glob("build*/libdtts_c.so")):
+            return py, lib
     return None
 
 

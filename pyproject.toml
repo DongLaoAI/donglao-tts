@@ -39,7 +39,7 @@ torch = [        # PyTorch inference (DongLaoTTS), teacher and student, GPU or C
     "pyyaml>=6",
 ]
 onnx = ["onnxruntime>=1.18"]                       # ONNX CPU runtime (OnnxTTS), no PyTorch
-serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]   # web UI + REST API
+serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "onnxruntime>=1.18"]   # web UI + REST API (onnxruntime: the ONNX model in the model list)
 export = ["donglaotts[torch]", "typer>=0.12", "onnx>=1.16", "onnxruntime>=1.18"]            # donglaotts export / export-onnx
 data = ["donglaotts[torch]", "typer>=0.12", "transformers>=4.40", "scipy>=1.10", "sphn>=0.1.4", "tqdm", "torchaudio>=2.5"]  # alignment, packing, training data tools
 all = ["donglaotts[torch,onnx,serve,export,data]"]
@@ -60,7 +60,7 @@ Repository = "https://github.com/DongLaoAI/donglao-tts"
 packages = ["src/donglaotts"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/donglaotts", "/configs", "/docs", "/scripts", "/examples", "/tests", "/README.md", "/README.en.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
+include = ["/src/donglaotts", "/configs", "/docs", "/scripts", "/examples", "/tests", "/README.md", "/README.vi.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
            "/cpp/src", "/cpp/tools", "/cpp/tests", "/cpp/cmake", "/cpp/CMakeLists.txt", "/cpp/README.md", "/cpp/README.en.md", "/cpp/third_party/sea_g2p"]  # ggml is vendored in git only
 exclude = ["/hf/samples/**/*.wav"]
 

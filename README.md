@@ -5,204 +5,324 @@
   </picture>
 </p>
 
-# DongLao-TTS
+# DongLao-TTS: Vietnamese-English Text-to-Speech with Zero-Shot Voice Cloning
 
-Mã nguồn mở tổng hợp tiếng nói **zero-shot tiếng Việt và tiếng Anh, hỗ trợ nói lẫn hai thứ tiếng**
-("Xin chào, let's start the meeting at nine"). Chỉ cần một đoạn giọng mẫu ~5 giây và văn bản.
+**DongLao-TTS** is an open-source, lightweight, on-device text-to-speech (TTS) model for **Vietnamese and English**,
+with **zero-shot voice cloning** and **Vietnamese-English code-switching** ("Xin chào, let's start the meeting at nine").
+Give it a reference clip of about 5 seconds and a text; get speech in that voice, with no retraining.
 
-> **Nhanh và nhẹ ngay trên CPU, không cần GPU.** Mô hình student chỉ có **28,6M tham số**. Bản ONNX và GGUF (không dùng PyTorch) cho
-> **TTFA (thời gian đến tiếng đầu tiên) chưa đến 50 ms** khi streaming, tạo giọng nói **nhanh gấp khoảng 15–25 lần thời gian thực** trên CPU 4 luồng
-> (1 phút âm thanh trong khoảng 2,5–4 giây) và chỉ dùng **87–178 MiB RAM (GGUF)** hoặc khoảng **430 MiB (ONNX)**. Bản GGUF q8_0 nặng 60 MiB.
+It is designed for **low-latency CPU inference**: real-time streaming and offline speech synthesis, with no GPU and no PyTorch needed.
+The 28.6M-parameter student model runs with PyTorch, ONNX Runtime, or GGUF through a small C++ runtime.
+
+> **Benchmark** (AMD Threadripper 9960X, 4 CPU threads, one sentence at a time): the GGUF q8_0 build reaches a
+> **time to first audio (TTFA) of 19 ms**, a real-time factor (RTF) of **0.036** (27.6 times faster than real time) and uses **87 MiB of RAM**;
+> the model file is 60 MiB. The ONNX build: 34 ms TTFA, 18.2 times faster than real time, 434 MiB of RAM.
+> Conditions, definitions and the command to reproduce: [Performance benchmarks](#performance-benchmarks).
 
 [![CI](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/donglaotts?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![Python](https://img.shields.io/pypi/pyversions/donglaotts?logo=python&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![GitHub](https://img.shields.io/badge/GitHub-donglao--tts-181717?logo=github&logoColor=white)](https://github.com/DongLaoAI/donglao-tts)
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DongLaoAI/donglao-tts/blob/main/examples/quickstart.ipynb) [![Hugging Face PyTorch](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-PyTorch-orange)](https://huggingface.co/DongLao/DongLao-TTS-v1) [![Hugging Face ONNX](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-ONNX-blue)](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) [![Hugging Face GGUF%20f16](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20f16-brightgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) [![Hugging Face GGUF%20q8__0](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20q8__0-yellowgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf)
 
-**Tiếng Việt** | [English](README.en.md) · [Tài liệu](docs/vi/README.md) · [Weights](https://huggingface.co/DongLao/DongLao-TTS-v1)
+**English** | [Tiếng Việt](README.vi.md) · [Docs](docs/README.md) · [Weights](https://huggingface.co/DongLao/DongLao-TTS-v1)
 
-- **Hai mô hình:** `student` (6 lớp, 28,6M tham số, nhanh, mặc định) và `teacher` (24 lớp, 85,2M, chất lượng cao nhất).
-- **Dùng theo cách bạn muốn:** CLI một dòng, Python API, REST API (có endpoint kiểu OpenAI) và giao diện web.
-- **Tái huấn luyện được:** đủ công thức teacher, student và pipeline dữ liệu (align → pack → phonemize).
+- **Zero-shot voice cloning** from about 5 s of reference audio, or one of the 40 built-in voices.
+- **Vietnamese, English and code-switching** in the same sentence.
+- **CPU-first and offline:** ONNX and GGUF builds need no PyTorch and no GPU; after the weights are downloaded nothing leaves your machine.
+- **Real-time streaming** (first audio after one 80 ms frame) and batch synthesis.
+- **Three runtimes:** PyTorch (GPU or CPU), ONNX Runtime, and GGUF (f32 / f16 / q8_0) through a C++ runtime.
+- **Two models:** `student` (6 layers, 28.6M parameters, fast, default) and `teacher` (24 layers, 85.2M parameters, best quality).
+- **Every way to use it:** one-line CLI, Python API, REST API (with an OpenAI-compatible `/v1/audio/speech` endpoint) and a web UI.
+- **Reproducible:** full training recipes for teacher and student, plus the data pipeline (align → pack → phonemize).
 
-## Mục lục
+> v1 = first public release. Weights are published separately on Hugging Face (see [docs/RELEASE.md](docs/RELEASE.md)).
 
-- [Cài đặt](#cài-đặt)
-- [Bắt đầu nhanh](#bắt-đầu-nhanh)
-  - [Dòng lệnh](#dòng-lệnh)
+## Contents
+
+- [Model specifications](#model-specifications)
+- [Performance benchmarks](#performance-benchmarks)
+  - [How it was measured](#how-it-was-measured)
+  - [One sentence](#one-sentence)
+  - [Many sentences at once](#many-sentences-at-once)
+- [Audio demos](#audio-demos)
+- [Install](#install)
+- [Quick start](#quick-start)
+  - [Command line](#command-line)
   - [Python](#python)
-    - [A. PyTorch (GPU hoặc CPU)](#a-pytorch-gpu-hoặc-cpu)
-    - [B. ONNX (chỉ CPU, không cần PyTorch)](#b-onnx-chỉ-cpu-không-cần-pytorch)
-    - [C. GGUF (runtime C++, nhẹ nhất)](#c-gguf-runtime-c-nhẹ-nhất)
-  - [Giọng có sẵn (không cần ghi âm)](#giọng-có-sẵn-không-cần-ghi-âm)
+    - [A. PyTorch (GPU or CPU)](#a-pytorch-gpu-or-cpu)
+    - [B. ONNX (CPU only, no PyTorch)](#b-onnx-cpu-only-no-pytorch)
+    - [C. GGUF (C++ runtime, the lightest)](#c-gguf-c-runtime-the-lightest)
+  - [Built-in voices (no recording needed)](#built-in-voices-no-recording-needed)
   - [Python: streaming, batch, batch + streaming](#python-streaming-batch-batch--streaming)
-  - [Sửa phát âm (từ điển JSON, áp dụng mọi lần chạy)](#sửa-phát-âm-từ-điển-json-áp-dụng-mọi-lần-chạy)
-  - [Giao diện web và API](#giao-diện-web-và-api)
-  - [Đổi cổng và địa chỉ truy cập](#đổi-cổng-và-địa-chỉ-truy-cập)
-- [Định dạng](#định-dạng)
-- [Tốc độ](#tốc-độ)
-  - [Đọc một câu](#đọc-một-câu)
-  - [Đọc nhiều câu cùng lúc](#đọc-nhiều-câu-cùng-lúc)
-- [Huấn luyện](#huấn-luyện)
-- [Giới hạn](#giới-hạn)
-- [Nguồn tham khảo và ghi công](#nguồn-tham-khảo-và-ghi-công)
-- [Trích dẫn](#trích-dẫn)
-- [Giấy phép](#giấy-phép)
+  - [Fix pronunciation (JSON dictionary, applied on every run)](#fix-pronunciation-json-dictionary-applied-on-every-run)
+  - [Web UI and REST API](#web-ui-and-rest-api)
+  - [Change the port and address](#change-the-port-and-address)
+- [Formats](#formats)
+- [Use cases](#use-cases)
+- [Training datasets](#training-datasets)
+- [Architecture](#architecture)
+- [Train your own](#train-your-own)
+- [FAQ](#faq)
+- [Documentation](#documentation)
+- [Limitations and responsible use](#limitations-and-responsible-use)
+- [References and acknowledgements](#references-and-acknowledgements)
+- [Citation](#citation)
+- [License](#license)
 
-<p align="center"><img src="assets/screenshots/ui-dark-tts-vi.png" alt="Giao diện web DongLao Studio (chế độ tối): tạo giọng nói" width="900"></p>
+<p align="center"><img src="assets/screenshots/ui-dark-tts-en.png" alt="DongLao Studio web UI (dark mode): text to speech" width="900"></p>
 
-<p align="center"><em>Giao diện sử dụng của DongLao-TTS</em></p>
+<p align="center"><em>DongLao-TTS user interface</em></p>
 
-## Cài đặt
+## Model specifications
+
+| Specification | DongLao-TTS |
+|---|---|
+| Task | Text-to-speech, zero-shot voice cloning |
+| Languages | Vietnamese, English (Vietnamese-English code-switching in one sentence) |
+| Student model | 6 layers, 28.6M parameters (language-model backbone); about 40M parameters with the 11.5M-parameter codec decoder that the ONNX and GGUF files also contain |
+| Teacher model | 24 layers, 85.2M parameters (best quality; PyTorch only) |
+| Representation | 64-d continuous latents at 12.5 Hz, causal transformer + flow-matching head, phoneme input ([sea-g2p](https://github.com/pnnbao97/sea-g2p)) |
+| Voice encoder | frozen codec encoder (82M parameters), used only to clone a voice from a recording; the 40 built-in voices need none |
+| Reference audio | about 5 s (a clean 3-10 s recording; up to 5 s are used, ended at a pause) |
+| Audio output | 24 kHz mono |
+| Inference | CPU or GPU (PyTorch); CPU (ONNX Runtime, GGUF) |
+| Backends | PyTorch, ONNX, GGUF (C++ runtime, ggml) |
+| Quantization | GGUF f32 (152 MiB), f16 (77 MiB), q8_0 (60 MiB) |
+| Streaming | supported (PyTorch, ONNX, GGUF) |
+| Batch inference | supported (PyTorch, ONNX) |
+| Offline use | yes, once the weights are downloaded (`donglaotts download`) |
+| Interfaces | Python API, CLI, REST API (+ OpenAI-compatible endpoint), web UI |
+| Python package | [`donglaotts`](https://pypi.org/project/donglaotts/) (no hyphen), Python ≥ 3.10 |
+| Training data | DongLaoAudio-Vi-5000h, DongLaoAudio-Vi-En-2000h, HiFiTTS-2 ([details](#training-datasets)) |
+| License | MIT (code and weights) |
+
+<a id="speed"></a>
+## Performance benchmarks
+
+Measured on an AMD Threadripper 9960X CPU (4 threads) and an NVIDIA RTX 5090 GPU, with `scripts/bench.py`
+(raw results in [docs/bench/](docs/bench/)). These are the project's own measurements; run the script on your hardware to compare.
+
+### How it was measured
+
+- **Statistic:** the **median** over the test sentences (20 by default, `--n`; about 5 s of speech each), after one warm-up synthesis, so the numbers are
+  **warm-start** (loading the model is not included). Batch rows: median of 3 repetitions (`--reps`). Run it on an otherwise idle machine: the numbers move by about ±15 % when the CPU or GPU is shared.
+- **Definitions:** *RTF* = processing time / audio duration (lower is better); *Times faster* = 1 / RTF; *TTFA* = time from the call until the first audio piece
+  (one codec frame, 80 ms of audio) is ready when streaming.
+- **What is timed:** the voice is given as a pre-encoded latent file (`voice.npy`), so **voice encoding is not included**, and neither is the 312 MiB ONNX voice encoder in the RAM
+  figures (cloning a new voice from a recording loads it). PyTorch and ONNX timings start from **text** (the sea-g2p text front end is included); the GGUF timings start from
+  **phonemes** (the front end ran beforehand).
+- **RAM / VRAM:** resident memory of the process that runs the model, and peak GPU memory.
+- **Not recorded in the result files:** operating system and library versions. Report them together with your numbers when you compare.
+
+Reproduce:
 
 ```bash
-# chạy bằng PyTorch (student + teacher); hoặc: uv pip install "donglaotts[torch]"
+python scripts/bench.py --weights weights/v1 --voice voice.npy --texts texts.txt \
+    --pytorch cuda,cpu --onnx --gguf cpp/build-native/dtts_cli --threads 4 --out bench.json
+```
+
+`voice.npy` is a pre-encoded voice `[frames, 64]`, `texts.txt` has one sentence per line.
+
+
+### One sentence
+
+| How you run it | Sentence ready in | Times faster | RTF | TTFA | RAM | VRAM |
+|---|---|---|---|---|---|---|
+| GPU RTX 5090, PyTorch, student | 224 ms | 19.4 | 0.052 | 10 ms | 1.8 GiB | 0.64 GiB |
+| GPU RTX 5090, PyTorch, teacher | 1.13 s | 3.6 | 0.279 | 26 ms | 1.8 GiB | 0.91 GiB |
+| CPU, PyTorch, student | 591 ms | 7.6 | 0.132 | 38 ms | 2.3 GiB | - |
+| CPU, ONNX | 240 ms | 18.2 | 0.055 | 34 ms | 434 MiB | - |
+| CPU, GGUF f32 | 194 ms | 23.1 | 0.043 | 28 ms | 178 MiB | - |
+| CPU, GGUF f16 | 189 ms | 23.2 | 0.043 | 26 ms | 104 MiB | - |
+| CPU, GGUF q8_0 | 161 ms | 27.6 | 0.036 | 19 ms | 87 MiB | - |
+
+### Many sentences at once
+
+Bulk work (a busy server, building datasets, audiobooks). Sentences per second are for 4.4 s sentences.
+
+| How you run it | Sentences per batch | Time for the batch | Sentences per second | Times faster | RAM | VRAM |
+|---|---|---|---|---|---|---|
+| GPU RTX 5090, PyTorch | 8 | 334 ms | 24.0 | 126 | 1.8 GiB | 0.61 GiB |
+| | 32 | 475 ms | 67.4 | 288 | 1.8 GiB | 0.95 GiB |
+| | 128 | 746 ms | 171.5 | 731 | 1.9 GiB | 2.29 GiB |
+| CPU, ONNX, 4 threads | 4 | 588 ms | 6.8 | 31 | 906 MiB | - |
+| | 32 | 3.62 s | 8.8 | 38 | 1.3 GiB | - |
+| CPU, GGUF q8_0, 4 processes in parallel | 4 | 6.9 s for 353 s of audio | about 11.7 | 51 | about 0.35 GiB | - |
+
+**Rule of thumb:** a GPU and many sentences → PyTorch on GPU. One sentence at a time, no GPU, or you want to hear it right away → GGUF or ONNX.
+
+<details>
+<summary>More numbers per batch size</summary>
+
+| PyTorch GPU student, batch | 1 | 4 | 8 | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|---|---|
+| Time / sentence | 186 ms | 66.7 ms | 41.7 ms | 23.4 ms | 14.8 ms | 8.8 ms | 5.8 ms |
+| Peak VRAM | 0.55 GiB | 0.59 GiB | 0.61 GiB | 0.73 GiB | 0.95 GiB | 1.40 GiB | 2.29 GiB |
+
+| ONNX CPU, batch | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|---|---|
+| Time / sentence | 395 ms | 264 ms | 147 ms | 148 ms | 126 ms | 113 ms | 113 ms |
+| RAM | 722 MiB | 793 MiB | 906 MiB | 1.0 GiB | 1.1 GiB | 1.3 GiB | 1.8 GiB |
+
+</details>
+
+## Audio demos
+
+Samples (a reference voice from the training sets and the speech cloned from it, in Vietnamese, English and mixed Vietnamese-English, plus the quality of f16 / q8_0)
+play directly on the Hugging Face model cards: [PyTorch](https://huggingface.co/DongLao/DongLao-TTS-v1) · [ONNX](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) ·
+[GGUF f16](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) · [GGUF q8_0](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf).
+To hear it on your machine: `donglaotts say "Xin chào các bạn, let's test the meeting at nine." --voice preset:hoang-nam --out hello.wav` (see [Quick start](#quick-start)).
+
+## Install
+
+```bash
+# PyTorch inference (student + teacher); or: uv pip install "donglaotts[torch]"
 pip install "donglaotts[torch]"
-# chỉ CPU, KHÔNG cần PyTorch (ONNX runtime, khoảng 220 MB khi cài)
+# CPU only, NO PyTorch (ONNX runtime, about 220 MB installed)
 pip install "donglaotts[onnx]"
-pip install "donglaotts[serve]"   # giao diện web + REST API (đã gồm PyTorch)
-pip install "donglaotts[all]"     # tất cả: torch, onnx, serve, export, công cụ dữ liệu
-uvx --from "donglaotts[serve]" donglaotts serve    # chạy không cần cài (uv)
-uv add "donglaotts[torch]"                          # thêm vào dự án uv
-# bản mới nhất từ git
+pip install "donglaotts[serve]"   # web UI + REST API (includes PyTorch + ONNX Runtime)
+pip install "donglaotts[all]"     # everything: torch, onnx, serve, export, data tools
+uvx --from "donglaotts[serve]" donglaotts serve    # run without installing (uv)
+uv add "donglaotts[torch]"                          # add to a uv project
+# latest from git
 pip install "donglaotts[torch] @ git+https://github.com/DongLaoAI/donglao-tts"
 ```
 
-Python ≥ 3.10. Gói lõi rất nhẹ, chỉ gồm numpy, soundfile và sea-g2p (phoneme, CLI, tải weight, wrapper C++); phần chạy mô hình là extra.
-Cài extra không nâng cấp PyTorch bạn đã có (chỉ cần ≥ 2.5):
+Python ≥ 3.10. The core package is very light: just numpy, soundfile and sea-g2p (phonemes, CLI, weight download, C++ wrapper); the model runtime is an extra.
+Installing an extra never upgrades a PyTorch you already have (it only needs to be ≥ 2.5):
 
-| Extra | Thêm | Dùng cho |
+| Extra | Adds | Use it for |
 |---|---|---|
-| `torch` | PyTorch, safetensors, pydantic, pyyaml | `DongLaoTTS` (GPU hoặc CPU), student và teacher |
-| `onnx` | onnxruntime | `OnnxTTS`, CPU, không cần PyTorch |
-| `serve` | `torch` + FastAPI, uvicorn | `donglaotts serve` |
+| `torch` | PyTorch, safetensors, pydantic, pyyaml | `DongLaoTTS` (GPU or CPU), student and teacher |
+| `onnx` | onnxruntime | `OnnxTTS`, CPU, no PyTorch |
+| `serve` | `torch` + FastAPI, uvicorn, `onnxruntime` | `donglaotts serve` |
 | `export` | `torch` + typer, onnx | `donglaotts export`, `export-onnx` |
-| `data` | `torch` + typer, transformers, torchaudio, scipy, sphn | `donglaotts align / pack / phonemize`, dữ liệu huấn luyện |
-| `dev` | `all` + pytest, ruff | đóng góp mã nguồn |
+| `data` | `torch` + typer, transformers, torchaudio, scipy, sphn | `donglaotts align / pack / phonemize`, training data |
+| `dev` | `all` + pytest, ruff | contributing |
 
-Nên có GPU khi chạy PyTorch; student vẫn chạy được trên CPU. Triển khai chỉ CPU thì dùng bản ONNX hoặc GGUF (xem [Định dạng](#định-dạng)).
+A GPU is recommended for PyTorch; the student also runs on CPU. For CPU-only deployment use the ONNX or GGUF builds (see [Formats](#formats)).
 
-## Bắt đầu nhanh
+## Quick start
 
-Weight được **tự tải từ Hugging Face** ở lần chạy đầu và lưu cache. Mỗi định dạng là một repo riêng, bạn chỉ tải định dạng mình dùng:
+Weights are **downloaded from Hugging Face** on first use and cached. Every format is its own repository, so you only download the one you run:
 
-| Định dạng | Cài | Repo tải về | Dùng khi |
+| Format | Install | Repo downloaded | Use it when |
 |---|---|---|---|
-| PyTorch | `pip install "donglaotts[torch]"` | `DongLao/DongLao-TTS-v1` | có GPU, cần chất lượng cao nhất (student và teacher) |
-| ONNX | `pip install "donglaotts[onnx]"` | `DongLao/DongLao-TTS-v1-onnx` | chỉ có CPU, không muốn cài PyTorch |
-| GGUF | `pip install "donglaotts[onnx]"` + build C++ | `DongLao/DongLao-TTS-v1-f16-gguf` (hoặc `q8_0`, `f32`) | nhẹ nhất, chạy runtime C++ |
+| PyTorch | `pip install "donglaotts[torch]"` | `DongLao/DongLao-TTS-v1` | you have a GPU or want the best quality (student and teacher) |
+| ONNX | `pip install "donglaotts[onnx]"` | `DongLao/DongLao-TTS-v1-onnx` | CPU only, no PyTorch wanted |
+| GGUF | `pip install "donglaotts[onnx]"` + build the C++ runtime | `DongLao/DongLao-TTS-v1-f16-gguf` (or `q8_0`, `f32`) | lightest, C++ runtime |
 
-### Dòng lệnh
+### Command line
 
 ```bash
 donglaotts say "Xin chào các bạn, hôm nay trời đẹp quá. Let's test the meeting at nine." \
     --voice preset:hoang-nam --weights DongLao/DongLao-TTS-v1 --out hello.wav
-# ONNX, không dùng PyTorch
+# ONNX, no PyTorch
 donglaotts say "Xin chào các bạn." --voice preset:hoang-nam \
     --weights DongLao/DongLao-TTS-v1-onnx --out hello.wav
 ```
 
-`--voice` là giọng có sẵn (`preset:<id>`, xem [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)) hoặc file âm thanh sạch dài 3–10 giây của bạn
-(dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ). Thêm `--variant teacher` để có chất lượng tốt nhất (PyTorch, xem bên dưới cách tải teacher).
+`--voice` is a built-in voice (`preset:<id>`, see [Built-in voices](#built-in-voices-no-recording-needed)) or your own clean 3–10 s clip
+(up to 5 s are used, ended at a pause). Add `--variant teacher` for the best quality (PyTorch, see below for downloading the teacher).
 
-Muốn tải trước để chạy offline:
+To download ahead and run offline:
 
 ```bash
-donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # chỉ student
-donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # thêm teacher
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx          # student only
+donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch --variants student,teacher   # add the teacher
 donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --out a.wav                    # PyTorch
 donglaotts say "Xin chào." --voice preset:hoang-nam --weights weights/v1 --backend onnx --out a.wav     # ONNX
 ```
 
-Mặc định chỉ tải student; muốn chạy `--variant teacher` thì phải tải teacher như trên. Bản ONNX chỉ có student. GGUF dùng qua Python (xem bên dưới).
+Only the student is downloaded by default; `--variant teacher` needs the teacher downloaded as above. The ONNX build only has the student. GGUF is used from Python (see below).
 
 ### Python
 
-Mỗi định dạng dưới đây có **hai ví dụ chạy được ngay**, copy nguyên đoạn là chạy:
-- **Giọng có sẵn:** dùng giọng `hoang-nam` (danh sách đầy đủ ở [Giọng có sẵn](#giọng-có-sẵn-không-cần-ghi-âm)).
-- **Giọng của bạn (voice cloning):** nhân bản giọng từ một file ghi âm sạch (wav/flac/ogg) dài 3–10 giây; mô hình dùng tối đa 5 giây, cắt ở chỗ ngắt nghỉ.
+Each format below has **two examples that run as they are**, copy the whole block:
+- **Built-in voice:** uses the voice `hoang-nam` (full list in [Built-in voices](#built-in-voices-no-recording-needed)).
+- **Your own voice (voice cloning):** clones a voice from a clean recording (wav/flac/ogg) of 3–10 s; the model uses at most 5 s, cut at a pause.
 
-Chọn một định dạng. Weight tự tải từ Hugging Face ở lần chạy đầu.
+Pick one format. Weights download themselves from Hugging Face the first time.
 
-#### A. PyTorch (GPU hoặc CPU)
+#### A. PyTorch (GPU or CPU)
 
-*Giọng có sẵn:*
+*Built-in voice:*
 
 ```python
 from donglaotts import DongLaoTTS
 
-# 1. Nạp mô hình. Muốn chất lượng cao nhất, thêm: variant="teacher"
+# 1. Load the model. For the best quality add: variant="teacher"
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
 
-# 2. Chọn giọng có sẵn.
+# 2. Pick a built-in voice.
 voice = DongLaoTTS.load_voice("preset:hoang-nam")
 
-# 3. Tạo giọng nói. Cùng seed thì cho ra cùng kết quả.
+# 3. Generate speech. The same seed gives the same result.
 out = tts.synthesize("Xin chào, đây là DongLao-TTS.", voice, seed=0)
 
-# 4. Lưu file. (out.audio là mảng numpy, out.sample_rate = 24000)
+# 4. Save it. (out.audio is a numpy array, out.sample_rate = 24000)
 out.save("hello.wav")
 ```
 
-*Giọng của bạn (voice cloning):*
+*Your own voice (voice cloning):*
 
 ```python
 from donglaotts import DongLaoTTS
 
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
 
-# 1. Mã hóa giọng từ file ghi âm của bạn.
-voice = tts.encode_voice("giong_cua_toi.wav")
+# 1. Encode the voice from your recording.
+voice = tts.encode_voice("my_voice.wav")
 
-# 2. (Tùy chọn) Lưu lại để lần sau khỏi mã hóa lại.
+# 2. (Optional) Save it so you do not have to encode it again.
 tts.save_voice("me.npy", voice)
-# lần sau: voice = DongLaoTTS.load_voice("me.npy")
+# next time: voice = DongLaoTTS.load_voice("me.npy")
 
-# 3. Đọc bằng giọng của bạn.
+# 3. Read with your voice.
 tts.synthesize("Xin chào, đây là giọng của tôi.", voice, seed=0).save("clone.wav")
 ```
 
-#### B. ONNX (chỉ CPU, không cần PyTorch)
+#### B. ONNX (CPU only, no PyTorch)
 
-*Giọng có sẵn:*
+*Built-in voice:*
 
 ```python
 from donglaotts.onnx import OnnxTTS
 
-# 1. Nạp mô hình. Lần đầu tự tải (464 MiB).
+# 1. Load the model. It downloads itself the first time (464 MiB).
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 
-# 2. Chọn giọng có sẵn.
+# 2. Pick a built-in voice.
 voice = OnnxTTS.load_voice("preset:hoang-nam")
 
-# 3. Tạo giọng nói. Câu dài tự được tách câu. Kết quả: mảng numpy float32, 24 kHz.
+# 3. Generate speech. Long text is split into sentences. The result is a float32 numpy array, 24 kHz.
 wav = tts.synthesize_long("Xin chào, đây là DongLao-TTS.", voice, seed=0)
 
-# 4. Lưu file.
+# 4. Save it.
 tts.save("hello.wav", wav)
 ```
 
-*Giọng của bạn (voice cloning):*
+*Your own voice (voice cloning):*
 
 ```python
 from donglaotts.onnx import OnnxTTS
 
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 
-# 1. Mã hóa giọng từ file ghi âm của bạn.
-voice = tts.encode_voice("giong_cua_toi.wav")
+# 1. Encode the voice from your recording.
+voice = tts.encode_voice("my_voice.wav")
 
-# 2. (Tùy chọn) Lưu lại để lần sau khỏi mã hóa lại.
+# 2. (Optional) Save it so you do not have to encode it again.
 OnnxTTS.save_voice("me.npy", voice)
-# lần sau: voice = OnnxTTS.load_voice("me.npy")
+# next time: voice = OnnxTTS.load_voice("me.npy")
 
-# 3. Đọc bằng giọng của bạn.
+# 3. Read with your voice.
 wav = tts.synthesize_long("Xin chào, đây là giọng của tôi.", voice, seed=0)
 tts.save("clone.wav", wav)
 ```
 
-#### C. GGUF (runtime C++, nhẹ nhất)
+#### C. GGUF (C++ runtime, the lightest)
 
-Build runtime C++ một lần (cần cmake và trình biên dịch C++17). Bản GGUF không có bộ mã hóa giọng riêng, nên voice cloning dùng thêm 3 file encoder nhỏ của repo ONNX (khoảng 312 MiB, không cần PyTorch), nhờ `pip install "donglaotts[onnx]"`:
+Build the C++ runtime once (needs cmake and a C++17 compiler). The GGUF build has no voice encoder of its own, so voice cloning uses the 3 small encoder files of the ONNX repo (about 312 MiB, no PyTorch needed) through `pip install "donglaotts[onnx]"`:
 
 ```bash
 git clone https://github.com/DongLaoAI/donglao-tts
@@ -210,7 +330,7 @@ cd donglao-tts/cpp && tools/build.sh native && cd ../..
 pip install "donglaotts[onnx]"
 ```
 
-*Giọng có sẵn:*
+*Built-in voice:*
 
 ```python
 import sys
@@ -219,10 +339,10 @@ import soundfile as sf
 from donglaotts.hub import snapshot_download
 from donglaotts.voices import load_preset
 
-# 1. Tải model GGUF (77 MiB; bản q8_0 nhỏ hơn: 60 MiB). Lần sau dùng lại từ cache.
+# 1. Download the GGUF model (77 MiB; the smaller q8_0 build is 60 MiB). Later runs use the cache.
 model = snapshot_download("DongLao/DongLao-TTS-v1-f16-gguf")
 
-# 2. Nạp mô hình bằng wrapper C++ trong repo vừa clone.
+# 2. Load it with the C++ wrapper from the repository you just cloned.
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS
 
@@ -232,14 +352,14 @@ tts = CppTTS(
     vocab=f"{model}/phonemes.json",
 )
 
-# 3. Tạo giọng nói bằng giọng có sẵn. Trả về (mảng âm thanh, thông tin).
+# 3. Generate speech with a built-in voice. Returns (audio array, info).
 wav, info = tts.synthesize("Xin chào, đây là DongLao-TTS.", load_preset("hoang-nam"), seed=0)
 
-# 4. Lưu file.
+# 4. Save it.
 sf.write("hello.wav", wav, tts.sample_rate)
 ```
 
-*Giọng của bạn (voice cloning):*
+*Your own voice (voice cloning):*
 
 ```python
 import sys
@@ -249,7 +369,7 @@ import soundfile as sf
 from donglaotts.hub import snapshot_download
 from donglaotts.onnx import VoiceEncoder
 
-# 1. Nạp mô hình GGUF (như ví dụ trên).
+# 1. Load the GGUF model (as in the example above).
 model = snapshot_download("DongLao/DongLao-TTS-v1-f16-gguf")
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS
@@ -260,84 +380,84 @@ tts = CppTTS(
     vocab=f"{model}/phonemes.json",
 )
 
-# 2. Mã hóa giọng từ file ghi âm bằng encoder ONNX (chỉ tải 3 file nhỏ, không cần PyTorch).
+# 2. Encode the voice from your recording with the ONNX encoder (downloads only 3 small files, no PyTorch).
 encoder = VoiceEncoder.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
-voice = encoder.encode("giong_cua_toi.wav")
+voice = encoder.encode("my_voice.wav")
 
-# 3. (Tùy chọn) Lưu lại để lần sau khỏi mã hóa lại: np.save("me.npy", voice), rồi voice = np.load("me.npy")
+# 3. (Optional) Save it so you do not have to encode it again: np.save("me.npy", voice), then voice = np.load("me.npy")
 np.save("me.npy", voice)
 
-# 4. Đọc bằng giọng của bạn.
+# 4. Read with your voice.
 wav, info = tts.synthesize("Xin chào, đây là giọng của tôi.", voice, seed=0)
 sf.write("clone.wav", wav, tts.sample_rate)
 ```
 
-Chi tiết từng định dạng: [Định dạng](#định-dạng) và [docs/vi/FORMATS.md](docs/vi/FORMATS.md).
+Per-format details: [Formats](#formats) and [docs/FORMATS.md](docs/FORMATS.md).
 
-### Giọng có sẵn (không cần ghi âm)
+### Built-in voices (no recording needed)
 
-Có sẵn các giọng tổng hợp đã đặt tên (nữ và nam, nhiều độ tuổi); chọn bằng `preset:<id>`:
+Named synthetic voices (female and male, several ages) are included; pick one with `preset:<id>`:
 
 ```bash
-# liệt kê: id, tên, giới tính, độ tuổi, giọng, vùng miền
+# list: id, name, gender, age, pitch, region
 donglaotts voices
 donglaotts say "Xin chào các bạn." --voice preset:hoang-nam --out hello.wav
 ```
 ```python
-# `tts` là mô hình đã nạp ở mục Python phía trên.
-# Xem danh sách giọng có sẵn:
+# `tts` is the model loaded in the Python section above.
+# List the built-in voices:
 from donglaotts.voices import presets
 print([p["id"] for p in presets()][:5])
 
-# Dùng một giọng có sẵn (OnnxTTS.load_voice cũng nhận "preset:<id>"):
+# Use one (OnnxTTS.load_voice accepts "preset:<id>" too):
 voice = DongLaoTTS.load_voice("preset:hoang-nam")
 tts.synthesize("Xin chào các bạn.", voice, seed=0).save("hello.wav")
 ```
 
 ### Python: streaming, batch, batch + streaming
 
-Ba cách đọc, từ ít đến nhiều câu. Các ví dụ dùng `tts` và `voice` đã tạo ở mục Python phía trên (PyTorch hoặc ONNX).
+Three ways to read, from one sentence to many. The examples use the `tts` and `voice` created in the Python section above (PyTorch or ONNX).
 
-**Streaming: nghe ngay khi âm thanh đầu tiên vừa sinh ra**, không đợi cả câu xong.
+**Streaming: hear the audio as soon as the first piece exists**, without waiting for the whole sentence.
 
 ```python
 pieces = []
 for piece in tts.stream("Nghe ngay khi vừa có âm thanh.", voice, seed=0):
-    # Mỗi piece là một đoạn âm thanh ngắn (mảng float32, 24 kHz).
-    # Đưa nó vào trình phát của bạn ở đây; ví dụ này chỉ gom lại.
+    # Each piece is a short chunk of audio (float32 array, 24 kHz).
+    # Feed it to your player here; this example just collects it.
     pieces.append(piece)
 ```
 
-**Batch: nhiều câu trong một lượt** (cho thông lượng cao nhất, nhất là trên GPU).
+**Batch: many sentences in one go** (highest throughput, especially on a GPU).
 
 ```python
 outs = tts.synthesize_batch(["Câu thứ nhất.", "Câu thứ hai."], voice, seed=0)
 
-# Kết quả là danh sách, đúng thứ tự câu.
+# The result is a list, in the order of the sentences.
 outs[0].save("a.wav")
 outs[1].save("b.wav")
 ```
 
-**Batch + streaming: nhiều câu một lượt, câu nào xong âm thanh nào thì trả ngay.**
+**Batch + streaming: many sentences at once, each one returned as soon as its audio exists.**
 
 ```python
 texts = ["Vâng.", "Hôm nay trời đẹp, chúng ta cùng đi dạo nhé."]
-audio = {i: [] for i in range(len(texts))}   # gom các đoạn theo từng câu
+audio = {i: [] for i in range(len(texts))}   # collect the pieces of each sentence
 
 for i, piece, last in tts.stream_batch(texts, voice, seed=0):
-    # i: đây là câu thứ mấy.  last: True khi câu i đã đọc xong.
+    # i: which sentence this is.  last: True when sentence i has been read completely.
     audio[i].append(piece)
 ```
 
-Câu ngắn xong sớm và được trả ngay, không phải chờ câu dài nhất trong batch. `OnnxTTS` có đủ ba lệnh gọi này
-(`stream`, `synthesize_batch`, `stream_batch`; xem [model card ONNX](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) và [docs/vi/FORMATS.md](docs/vi/FORMATS.md)).
-Độ trễ và thông lượng đã đo: [docs/bench/bench_stream_batch.json](docs/bench/bench_stream_batch.json).
+Short texts finish early and are returned at once; they do not wait for the longest text of the batch. `OnnxTTS` has the same three calls
+(`stream`, `synthesize_batch`, `stream_batch`; see the [ONNX model card](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) and [docs/FORMATS.md](docs/FORMATS.md)).
+Measured latencies and throughput: [docs/bench/bench_stream_batch.json](docs/bench/bench_stream_batch.json).
 
-### Sửa phát âm (từ điển JSON, áp dụng mọi lần chạy)
+### Fix pronunciation (JSON dictionary, applied on every run)
 
-Văn bản được chuyển thành phoneme bằng [sea-g2p](https://github.com/pnnbao97/sea-g2p). Từ nào đọc sai (từ viết tắt, tên riêng, từ nước ngoài), ghi cách đọc đúng vào một file JSON; nó được áp dụng ở **mọi lần chạy** (Python, dòng lệnh, server, giao diện web) mà không phải sửa code.
+Text is turned into phonemes by [sea-g2p](https://github.com/pnnbao97/sea-g2p). When a word is read wrongly (an abbreviation, a name, a foreign word), write the right reading into a JSON file; it is applied on **every run** (Python, command line, server, web UI) without changing any code.
 
-**Bước 1. Tạo `lexicon.json`** trong thư mục đang chạy (hoặc trỏ tới file khác bằng biến môi trường `DONGLAOTTS_LEXICON`, tuỳ chọn `--lexicon` của `say` và `serve`):
+**Step 1. Create `lexicon.json`** in the folder you run from (or point to another file with the `DONGLAOTTS_LEXICON` environment variable, or the `--lexicon` option of `say` and `serve`):
 
 ```json
 {
@@ -347,21 +467,21 @@ Văn bản được chuyển thành phoneme bằng [sea-g2p](https://github.com/
 }
 ```
 
-- Giá trị **không có dấu `/`** là chữ thay thế: `zalo` được đọc như `da lô` (số và từ tiếng Anh trong đó vẫn được chuẩn hóa như bình thường). Đây là cách dễ nhất, thử trước.
-- Giá trị **nằm giữa hai dấu `/`** là phoneme dùng đúng cho từ đó. Dùng khi viết lại chữ vẫn chưa ra âm mong muốn.
-- Khóa là từ hoặc cụm từ, khớp nguyên từ, không phân biệt hoa thường. Sửa file xong là áp dụng ở câu tiếp theo, không cần chạy lại server.
+- A value **without slashes** is replacement text: `zalo` is read like `da lô` (numbers and English words in it are still normalised as usual). This is the easy way, try it first.
+- A value **between two slashes** is the phoneme string used for exactly that word. Use it when respelling does not give the sound you want.
+- A key is a word or phrase, matched as whole words, ignoring case. An edit to the file applies to the next sentence, no restart needed.
 
-**Bước 2. Đọc thử, rồi chỉnh tiếp nếu cần.** `donglaotts phonemes` in cách mô hình sẽ đọc (đã tính từ điển):
+**Step 2. Listen to it, then adjust.** `donglaotts phonemes` prints how the model will read the text (the dictionary included):
 
 ```bash
 donglaotts phonemes "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo."
-# mˈaː5 ˈo t̪ˈe fˈe kˌuə4 ... zˈɑːloʊ.        <- trước khi có từ điển: "OTP" đọc từng chữ cái, "Zalo" đọc kiểu Anh
-# mˈaː5 ˈoʊ tˈiː pˈiː kˌuə4 ... zˈaː lˈo.     <- sau khi có từ điển
+# mˈaː5 ˈo t̪ˈe fˈe kˌuə4 ... zˈɑːloʊ.        <- without the dictionary: "OTP" is spelled letter by letter, "Zalo" is English
+# mˈaː5 ˈoʊ tˈiː pˈiː kˌuə4 ... zˈaː lˈo.     <- with the dictionary
 ```
 
-Muốn biết phoneme của một cách đọc khác để dán vào giữa hai dấu `/`: cho sea-g2p đọc một cách viết khác của chính từ đó, ví dụ `donglaotts phonemes "oh tee pee" --lang en` ra `ˈoʊ tˈiː pˈiː`, `donglaotts phonemes "da lô"` ra `zˈaː lˈo`.
+To get the phonemes of another reading to paste between the slashes, let sea-g2p read another spelling of the same word: `donglaotts phonemes "oh tee pee" --lang en` gives `ˈoʊ tˈiː pˈiː`, `donglaotts phonemes "da lô"` gives `zˈaː lˈo`.
 
-**Bước 3. Dùng trong code.** Mỗi ví dụ dưới đây chạy nguyên khối: tự tạo `lexicon.json`, đọc cùng một câu **không có** và **có** từ điển, lưu hai file `truoc.wav` và `sau.wav` để bạn nghe so sánh (cùng `seed`, nên khác biệt chỉ đến từ từ điển).
+**Step 3. Use it in code.** Each example below runs as it is: it creates `lexicon.json`, reads the same sentence **without** and **with** the dictionary, and saves `before.wav` and `after.wav` so you can compare them by ear (same `seed`, so the difference comes only from the dictionary).
 
 *PyTorch:*
 
@@ -370,23 +490,23 @@ import json
 
 from donglaotts import DongLaoTTS, set_lexicon
 
-TEXT = "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo."
+TEXT = "Your OTP is 123456, please download the Zalo app."
 
-# 1. Tạo từ điển (hoặc tự soạn file lexicon.json bằng trình soạn thảo).
+# 1. Create the dictionary (or write lexicon.json by hand in any editor).
 with open("lexicon.json", "w", encoding="utf-8") as f:
     json.dump({"zalo": "da lô", "OTP": "/ˈoʊ tˈiː pˈiː/"}, f, ensure_ascii=False, indent=2)
 
-# 2. Nạp mô hình và giọng.
+# 2. Load the model and a voice.
 tts = DongLaoTTS.from_pretrained("DongLao/DongLao-TTS-v1")
 voice = DongLaoTTS.load_voice("preset:hoang-nam")
 
-# 3. Đọc khi KHÔNG có từ điển (set_lexicon({}) tắt từ điển).
+# 3. Without the dictionary (set_lexicon({}) turns it off).
 set_lexicon({})
-tts.synthesize(TEXT, voice, seed=0).save("truoc.wav")
+tts.synthesize(TEXT, voice, seed=0).save("before.wav")
 
-# 4. Đọc khi CÓ từ điển. Cùng seed, chỉ khác cách đọc "OTP" và "Zalo".
+# 4. With the dictionary. Same seed: only the reading of "OTP" and "Zalo" changes.
 set_lexicon("lexicon.json")
-tts.synthesize(TEXT, voice, seed=0).save("sau.wav")
+tts.synthesize(TEXT, voice, seed=0).save("after.wav")
 ```
 
 *ONNX:*
@@ -397,26 +517,26 @@ import json
 from donglaotts import set_lexicon
 from donglaotts.onnx import OnnxTTS
 
-TEXT = "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo."
+TEXT = "Your OTP is 123456, please download the Zalo app."
 
-# 1. Tạo từ điển.
+# 1. Create the dictionary.
 with open("lexicon.json", "w", encoding="utf-8") as f:
     json.dump({"zalo": "da lô", "OTP": "/ˈoʊ tˈiː pˈiː/"}, f, ensure_ascii=False, indent=2)
 
-# 2. Nạp mô hình và giọng.
+# 2. Load the model and a voice.
 tts = OnnxTTS.from_pretrained("DongLao/DongLao-TTS-v1-onnx")
 voice = OnnxTTS.load_voice("preset:hoang-nam")
 
-# 3. Không có từ điển.
+# 3. Without the dictionary.
 set_lexicon({})
-tts.save("truoc.wav", tts.synthesize_long(TEXT, voice, seed=0))
+tts.save("before.wav", tts.synthesize_long(TEXT, voice, seed=0))
 
-# 4. Có từ điển.
+# 4. With the dictionary.
 set_lexicon("lexicon.json")
-tts.save("sau.wav", tts.synthesize_long(TEXT, voice, seed=0))
+tts.save("after.wav", tts.synthesize_long(TEXT, voice, seed=0))
 ```
 
-*GGUF* (cần build runtime C++ như mục C ở trên):
+*GGUF* (needs the C++ runtime built as in section C above):
 
 ```python
 import json
@@ -427,13 +547,13 @@ from donglaotts import set_lexicon
 from donglaotts.hub import snapshot_download
 from donglaotts.voices import load_preset
 
-TEXT = "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo."
+TEXT = "Your OTP is 123456, please download the Zalo app."
 
-# 1. Tạo từ điển.
+# 1. Create the dictionary.
 with open("lexicon.json", "w", encoding="utf-8") as f:
     json.dump({"zalo": "da lô", "OTP": "/ˈoʊ tˈiː pˈiː/"}, f, ensure_ascii=False, indent=2)
 
-# 2. Nạp mô hình GGUF và giọng (như ví dụ ở mục C).
+# 2. Load the GGUF model and a voice (as in example C above).
 model = snapshot_download("DongLao/DongLao-TTS-v1-f16-gguf")
 sys.path.insert(0, "donglao-tts/cpp/tools")
 from dtts_py import CppTTS
@@ -445,225 +565,280 @@ tts = CppTTS(
 )
 voice = load_preset("hoang-nam")
 
-# 3. Không có từ điển.
+# 3. Without the dictionary.
 set_lexicon({})
 wav, _ = tts.synthesize(TEXT, voice, seed=0)
-sf.write("truoc.wav", wav, tts.sample_rate)
+sf.write("before.wav", wav, tts.sample_rate)
 
-# 4. Có từ điển.
+# 4. With the dictionary.
 set_lexicon("lexicon.json")
 wav, _ = tts.synthesize(TEXT, voice, seed=0)
-sf.write("sau.wav", wav, tts.sample_rate)
+sf.write("after.wav", wav, tts.sample_rate)
 ```
 
-Nếu bạn không gọi `set_lexicon`, mô hình tự dùng `lexicon.json` trong thư mục đang chạy (hoặc file ở `DONGLAOTTS_LEXICON`). `set_lexicon` chỉ cần khi file nằm chỗ khác hoặc muốn nạp từ `dict` trong code: `set_lexicon({"zalo": "da lô"})`; `set_lexicon(None)` quay về mặc định. Gọi nó **trước** khi tạo giọng nói.
+If you do not call `set_lexicon`, the model uses `lexicon.json` in the folder you run from (or the file in `DONGLAOTTS_LEXICON`). You only need `set_lexicon` when the file lives elsewhere or you want to pass a `dict` from code: `set_lexicon({"zalo": "da lô"})`; `set_lexicon(None)` goes back to the default. Call it **before** generating speech.
 
-**Dòng lệnh và server** dùng cùng file này:
+**Command line and server** use the same file:
 
 ```bash
-donglaotts say "Mã OTP của bạn là 123456, vui lòng tải ứng dụng Zalo." --voice preset:hoang-nam --lexicon lexicon.json --out sau.wav
+donglaotts say "Your OTP is 123456, please download the Zalo app." --voice preset:hoang-nam --lexicon lexicon.json --out after.wav
 donglaotts serve --lexicon lexicon.json
 ```
 
-Từ điển áp dụng cho `say`, `synthesize`, `stream`, ONNX, GGUF, server và `phonemize()`. Công cụ dữ liệu huấn luyện không dùng nó.
-Trong giao diện web: **Cấu hình → Từ điển phát âm** (thêm, xóa, lưu; lưu vào chính file này). REST: `GET` / `PUT /api/lexicon`.
+The dictionary applies to `say`, `synthesize`, `stream`, ONNX, GGUF, the server and `phonemize()`. The training data tools do not use it.
+In the web UI: **Settings → Pronunciation dictionary** (add, delete, save; it writes this same file). REST: `GET` / `PUT /api/lexicon`.
 
-**Cách đọc ký hiệu khi viết phoneme**
-- `ˈ` nhấn chính, `ˌ` nhấn phụ, `ː` âm dài; dấu cách ngăn các âm tiết/từ, dấu câu (`,` `.`) tạo chỗ ngắt nghỉ.
-- Thanh điệu tiếng Việt (ví dụ với "ma"): ngang `mˈaː`, huyền `mˌaː2`, hỏi `mˈaː4`, ngã `mˈaː5`, nặng `mˈaː6`, sắc `mˈaːɜ`. Muốn đổi "mã" thành "má" thì dùng `mˈaːɜ` thay cho `mˈaː5`.
-- Chỉ dùng các ký hiệu có trong kết quả của `phonemize` (bộ 73 ký hiệu). Ký hiệu lạ bị bỏ qua và có cảnh báo trong log.
-- Viết càng ít càng tốt: chỉ phoneme cho đúng từ sai, phần còn lại vẫn do sea-g2p đọc.
+**Reading the symbols when you write phonemes**
+- `ˈ` primary stress, `ˌ` secondary stress, `ː` long vowel; spaces separate syllables/words, punctuation (`,` `.`) makes a pause.
+- Vietnamese tones (with "ma"): level `mˈaː`, grave `mˌaː2`, hook `mˈaː4`, tilde `mˈaː5`, dot `mˈaː6`, acute `mˈaːɜ`. To change "mã" into "má", use `mˈaːɜ` instead of `mˈaː5`.
+- Use only symbols that appear in the output of `phonemize` (a set of 73). An unknown symbol is skipped with a warning in the log.
+- Write as little as possible: phonemes only for the wrong word, sea-g2p still reads the rest.
 
 <details>
-<summary>Nâng cao: đưa thẳng một chuỗi phoneme cho mô hình</summary>
+<summary>Advanced: give the model a whole phoneme string</summary>
 
-Khi muốn kiểm soát cả câu, bọc chuỗi phoneme bằng `Phonemes(...)`: nó được đọc nguyên văn (không từ điển, không chuẩn hóa, không tách câu, không tự thêm dấu chấm); một giá trị là một phát ngôn dài tối đa khoảng 20 s.
+To control a whole sentence, wrap the phoneme string in `Phonemes(...)`: it is read as it is (no dictionary, no normalisation, no sentence splitting, no added full stop); one value is one utterance of up to about 20 s.
 
 ```python
 from donglaotts import Phonemes, phonemize
 
-# 1. Lấy phoneme của câu, rồi sửa tay chuỗi này (ví dụ đổi một từ).
+# 1. Get the phonemes of the sentence, then edit this string by hand (for example change one word).
 ph = str(phonemize("Mã OTP của bạn là 123456."))
 
-# 2. Đưa nguyên chuỗi phoneme vào mô hình, bọc bằng Phonemes(...).
+# 2. Give the whole phoneme string to the model, wrapped in Phonemes(...).
 tts.synthesize(Phonemes(ph), voice, seed=0).save("fixed.wav")
 ```
 
-Dùng được với `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` và `CppTTS.synthesize_phonemes`. Dòng lệnh: `donglaotts say "<phoneme>" --voice preset:hoang-nam --phonemes`. REST: `POST /api/tts` với `phonemes=true` và chuỗi phoneme làm `text`.
+Works with `synthesize`, `stream`, `synthesize_batch`, `stream_batch`, `OnnxTTS` and `CppTTS.synthesize_phonemes`. Command line: `donglaotts say "<phonemes>" --voice preset:hoang-nam --phonemes`. REST: `POST /api/tts` with `phonemes=true` and the phoneme string as `text`.
 </details>
 
-### Giao diện web và API
+### Web UI and REST API
 
-Chạy giao diện web trên máy của bạn (mọi thứ chạy cục bộ, không cần tài khoản):
+Run the local web UI (everything stays on your machine, no account needed):
 
 ```bash
-pip install "donglaotts[serve]"          # 1. cài (giao diện web + REST API)
-donglaotts serve                         # 2. chạy, rồi mở http://127.0.0.1:8000
+pip install "donglaotts[serve]"          # 1. install (web UI + REST API)
+donglaotts serve                         # 2. run, then open http://127.0.0.1:8000
 ```
 
-Không truyền tùy chọn thì server dùng thư mục `weights/v1` nếu có, nếu không sẽ **tự tải weight từ Hugging Face**
-(`DongLao/DongLao-TTS-v1`, lưu cache ở `~/.cache/donglaotts`, đổi bằng biến `DONGLAOTTS_HOME`). Mỗi model trong ô **Mô hình**
-là một repo riêng và chỉ được tải khi bạn dùng lần đầu, nên không bao giờ tải định dạng mà bạn không chạy:
+With no options the server uses `weights/v1` if that folder exists, otherwise it **downloads the weights from Hugging Face**
+(`DongLao/DongLao-TTS-v1`, cached in `~/.cache/donglaotts`, change it with `DONGLAOTTS_HOME`). Each model in the **Model** box
+is its own repository and is fetched only the first time you use it, so you never download a format you do not run:
 
-| Model trong giao diện | Tải về | Cần thêm |
+| Model in the UI | Downloads | Needs |
 |---|---|---|
-| student / teacher (PyTorch) | repo PyTorch (chỉ biến thể đã chọn + codec) | `donglaotts[serve]` (đã gồm PyTorch) |
-| student (ONNX) | `DongLao-TTS-v1-onnx`, 464 MiB | không cần gì thêm, không dùng PyTorch khi chạy |
-| student (GGUF f16 / q8_0 / f32) | `DongLao-TTS-v1-<độ chính xác>-gguf`, 60-152 MiB | runtime C++ đã build một lần (`cd cpp && tools/build.sh native`, xem [cpp/README.md](cpp/README.md)) |
+| student / teacher (PyTorch) | the PyTorch repo (only the chosen variant + codec) | `donglaotts[serve]` (includes PyTorch) |
+| student (ONNX) | `DongLao-TTS-v1-onnx`, 464 MiB | nothing else, no PyTorch at run time |
+| student (GGUF f16 / q8_0 / f32) | `DongLao-TTS-v1-<precision>-gguf`, 60-152 MiB | the C++ runtime (see "GGUF in the web UI" below); f16 is marked **Recommended** |
 
-Clone giọng từ file ghi âm của bạn bằng model GGUF sẽ tải thêm 3 file encoder nhỏ của repo ONNX (khoảng 312 MiB); giọng có sẵn thì không cần gì.
+Cloning a voice from your own recording with a GGUF model also fetches the 3 small encoder files of the ONNX repo (about 312 MiB); built-in voices need nothing.
 
 ```bash
-# chỉ model ONNX (model đầu tiên được nạp khi khởi động)
+# only the ONNX model
 donglaotts serve --variants onnx
-# thư mục cục bộ tạo bởi `donglaotts download`
+# a local folder made by `donglaotts download`
 donglaotts serve --weights weights/v1
-donglaotts serve --port 9000 --device cpu                 # đổi cổng / ép chạy CPU
-donglaotts serve --api-key $KEY --host 0.0.0.0            # mở cho cả mạng: luôn đặt key
+donglaotts serve --port 9000 --device cpu                 # another port / force CPU
+# reachable from the network: always set a key
+donglaotts serve --api-key $KEY --host 0.0.0.0
 ```
 
-Lần chạy đầu tải model đầu tiên nên trang mở chậm hơn một chút (tiến trình hiện ở terminal). Dừng server bằng Ctrl+C.
-Giao diện web (Việt/Anh, sáng/tối) cho phép chọn giọng có sẵn hoặc clone giọng (tải lên, ghi âm), chọn ngôn ngữ, mô hình, tốc độ, cao độ, âm lượng, khoảng nghỉ giữa các câu và đoạn (thanh trượt hoặc nhập số), tạo và nghe kèm dạng sóng, tải về; ngoài ra có lịch sử, quản lý giọng đã lưu, từ điển phát âm và thông tin thiết bị, bộ nhớ đang dùng.
+**The page opens at once, nothing is downloaded at start.** A model is downloaded (if it is not on disk yet) and loaded in the background when you pick it in the **Model** box, or the first time you press Generate; the status line shows "Downloading model…" / "Loading model…" and the download progress is printed in the terminal. Add `--preload` to load the first model before the page opens.
+Stop the server with Ctrl+C. The web UI (Vietnamese/English, light/dark) lets you pick a built-in voice or clone one (upload or record), set language, model, speed, pitch, volume and the pauses between sentences and paragraphs (slider or typed value), generate, play the waveform and download; it also keeps a history, manages saved voices, edits the pronunciation dictionary and shows the device and memory in use.
+
+<a id="gguf-in-the-web-ui"></a>
+**GGUF in the web UI.** The three GGUF models appear in the **Model** box only when the C++ runtime (`libdtts_c.so` + `tools/dtts_py.py`) is found, in this order: `$DONGLAOTTS_CPP`, the `cpp/` folder of a source checkout, then `~/.cache/donglaotts/cpp` (`$DONGLAOTTS_HOME/cpp`). A plain `pip install` has no `cpp/` folder, so use one of:
+
+```bash
+# from a source checkout: installs the package, builds the runtime into ~/.cache/donglaotts/cpp, downloads every model
+sudo apt install -y python3-venv cmake build-essential        # once (run `apt-get update` first on a fresh machine)
+make install-server                                          # = bash scripts/install_server.sh
+donglaotts serve --weights weights/v1
+
+# or build once, install the wheel anywhere
+bash scripts/build_artifacts.sh artifacts     # artifacts/donglaotts-*.whl + artifacts/donglaotts-runtime-x86-avx2-linux-<arch>.tar.gz
+pip install "artifacts/donglaotts-1.0.1-py3-none-any.whl[serve]"
+mkdir -p ~/.cache/donglaotts/cpp && tar -C ~/.cache/donglaotts/cpp -xzf artifacts/donglaotts-runtime-*.tar.gz
+donglaotts serve
+```
+
+The runtime archive is built for `x86-avx2` (any Haswell / Zen 1 or newer CPU); `tools/build.sh native` is tuned to the build machine and may crash with "illegal instruction" on another one. `--variants gguf-f16` without the runtime stops with a message that says so.
+
+**Test an installation like a new machine** (nothing from the source tree is used): `bash scripts/build_artifacts.sh /tmp/dist && bash scripts/test_wheel.sh /tmp/dist` installs the wheel in a fresh virtualenv with an empty model cache, starts the server and generates speech with every model (`scripts/smoke_test_server.sh [URL]` does the last part for a server that is already running). `bash scripts/test_in_docker.sh [ubuntu:22.04 debian:12 ...]` builds once and tests the same files in clean containers.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/screenshots/ui-dark-dictionary-vi.png" alt="Từ điển phát âm: sửa cách đọc từng từ, lưu vào lexicon.json"><br><sub>Từ điển phát âm: sửa cách đọc từng từ, lưu vào lexicon.json</sub></td>
-<td width="50%"><img src="assets/screenshots/ui-dark-history-vi.png" alt="Lịch sử: mọi lần tạo được lưu trên máy chủ, nghe lại hoặc tải về bất cứ lúc nào"><br><sub>Lịch sử: mọi lần tạo được lưu trên máy chủ, nghe lại hoặc tải về bất cứ lúc nào</sub></td>
+<td width="50%"><img src="assets/screenshots/ui-dark-dictionary-en.png" alt="Pronunciation dictionary: fix how single words are read, saved to lexicon.json"><br><sub>Pronunciation dictionary: fix how single words are read, saved to lexicon.json</sub></td>
+<td width="50%"><img src="assets/screenshots/ui-dark-history-en.png" alt="History: every generation is kept on the server; replay or download it any time"><br><sub>History: every generation is kept on the server; replay or download it any time</sub></td>
 </tr>
 </table>
 
-**Server lưu gì trên máy bạn** (mọi thứ nằm trong thư mục bạn chạy `donglaotts serve`, không gửi đi đâu):
-- `voices/`: các giọng bạn đã lưu (kèm cache prompt đã mã hóa, `voices/_latents/`). Đổi bằng `--voices-dir`.
-- `outputs/`: **mọi audio đã tạo** cùng văn bản và cấu hình, để lịch sử còn nguyên sau khi khởi động lại. Giữ tối đa 1000 mục (`--max-outputs`), tắt bằng `--outputs-dir ""`. Văn bản người dùng nhập nằm trong đó, nên đừng để thư mục này công khai.
-- `lexicon.json`: từ điển phát âm (`--lexicon`).
-Chi tiết API: [docs/API.md](docs/API.md) (tài liệu tương tác ở `/docs`).
+**What the server keeps on your machine** (all of it in the folder you run `donglaotts serve` from, nothing is sent anywhere):
+- `voices/`: the voices you saved (plus the cache of their encoded prompts, `voices/_latents/`). Change it with `--voices-dir`.
+- `outputs/`: **every audio generated**, with its text and settings, so the history survives a restart. At most 1000 items (`--max-outputs`); turn it off with `--outputs-dir ""`. The text users type is stored there, so do not leave this folder public.
+- `lexicon.json`: the pronunciation dictionary (`--lexicon`).
+REST endpoints and examples: [docs/API.md](docs/API.md) (interactive docs at `/docs`).
 
-### Đổi cổng và địa chỉ truy cập
+### Change the port and address
 
-Mặc định server chỉ nhận kết nối từ **chính máy chạy nó** (`127.0.0.1`, cổng `8000`). Đổi bằng hai tùy chọn:
+By default the server only accepts connections from **the machine it runs on** (`127.0.0.1`, port `8000`). Change that with two options:
 
-| Tùy chọn | Mặc định | Ý nghĩa |
+| Option | Default | Meaning |
 |---|---|---|
-| `--port` | `8000` | Cổng lắng nghe. Đổi khi cổng đã bị chương trình khác dùng. |
-| `--host` | `127.0.0.1` | Địa chỉ mạng mà server gắn vào: `127.0.0.1` (chỉ máy này), `0.0.0.0` (mọi card mạng, máy khác trong mạng LAN truy cập được), hoặc một IP cụ thể của máy (ví dụ `192.168.1.20`). |
+| `--port` | `8000` | Port to listen on. Change it when another program already uses it. |
+| `--host` | `127.0.0.1` | Network address the server binds to: `127.0.0.1` (this machine only), `0.0.0.0` (every network card, so other machines on the LAN can connect), or one specific IP of this machine (for example `192.168.1.20`). |
 
 ```bash
-donglaotts serve --port 9000                                         # máy này, cổng 9000: http://127.0.0.1:9000
-donglaotts serve --host 0.0.0.0 --port 9000 --api-key "$KEY"         # cả mạng LAN
-donglaotts serve --host 192.168.1.20 --api-key "$KEY"                # chỉ qua IP này
+donglaotts serve --port 9000                                         # this machine, port 9000: http://127.0.0.1:9000
+donglaotts serve --host 0.0.0.0 --port 9000 --api-key "$KEY"         # the whole LAN
+donglaotts serve --host 192.168.1.20 --api-key "$KEY"                # only through this IP
 ```
 
-Máy khác mở `http://<IP-của-máy-chạy-server>:<cổng>` (xem IP bằng `hostname -I` trên Linux, `ipconfig` trên Windows), và gọi API với header `Authorization: Bearer $KEY`. Nhớ mở cổng trên tường lửa nếu cần. Cũng đặt được key bằng biến môi trường `DONGLAOTTS_API_KEY`.
+Other machines open `http://<IP-of-the-server-machine>:<port>` (find the IP with `hostname -I` on Linux, `ipconfig` on Windows) and call the API with the header `Authorization: Bearer $KEY`. Open the port in the firewall if needed. The key can also be set with the `DONGLAOTTS_API_KEY` environment variable.
 
-> **Bảo mật:** `0.0.0.0` hoặc IP mạng khiến bất kỳ ai trong mạng đều dùng được server (tạo giọng, tải/xóa giọng đã lưu, đọc lịch sử trong `outputs/`). Luôn đặt `--api-key`; không có key thì server chỉ in cảnh báo chứ không từ chối chạy. Không đưa server ra Internet trực tiếp: đặt sau reverse proxy có HTTPS.
+> **Security:** `0.0.0.0` or a network IP lets anyone on the network use the server (generate speech, upload or delete saved voices, read the history in `outputs/`). Always set `--api-key`; without one the server only prints a warning and still starts. Do not expose it directly to the Internet: put it behind a reverse proxy with HTTPS.
 
-## Định dạng
+## Formats
 
-Mỗi định dạng và độ chính xác là **một repo Hugging Face riêng**, bạn chỉ tải thứ cần dùng:
+Every format and precision is its **own Hugging Face repository**, so you download only what you need:
 
-| Repo | Nội dung | Dùng cho |
+| Repository | Content | Use |
 |---|---|---|
-| `DongLao/DongLao-TTS-v1` | PyTorch student + teacher (safetensors fp32/bf16), checkpoint huấn luyện, codec, phonemes | GPU/CPU, server, batch, tiếp tục, chưng cất |
-| `DongLao/DongLao-TTS-v1-onnx` | student ONNX (+ encoder, decoder streaming) | CPU với ONNX Runtime, không cần PyTorch |
-| `DongLao/DongLao-TTS-v1-f32-gguf` / `-f16-gguf` / `-q8_0-gguf` | student GGUF, 152 / 77 / 60 MiB | runtime C++ trong [cpp/](cpp/), RTF 0,036-0,043 trên 4 luồng CPU, RAM 87-178 MiB |
+| `DongLao/DongLao-TTS-v1` | PyTorch student + teacher (safetensors fp32/bf16), training checkpoints, codec, phonemes | GPU/CPU, server, batches, resume, distil |
+| `DongLao/DongLao-TTS-v1-onnx` | ONNX student (+ encoder, streaming decoder) | CPU with ONNX Runtime, no PyTorch |
+| `DongLao/DongLao-TTS-v1-f32-gguf` / `-f16-gguf` / `-q8_0-gguf` | GGUF student, 152 / 77 / 60 MiB | C++ runtime in [cpp/](cpp/), real-time factor 0.036-0.043 on 4 CPU threads, 87-178 MiB RAM |
 
 ```bash
 # -> weights/v1/{pytorch,onnx/student,gguf/student}
 donglaotts download DongLao/DongLao-TTS-v1 --formats pytorch,onnx,f16-gguf
 # ONNX
-python -m donglaotts.onnx --model weights/v1/onnx/student --ref giong_cua_toi.wav --text "Xin chào"
+python -m donglaotts.onnx --model weights/v1/onnx/student --ref my_voice.wav --text "Xin chào"
 # GGUF
 cd cpp && tools/build.sh native && build-native/dtts_cli --model ../weights/v1/gguf/student/student-f16.gguf --voice voice.npy --phonemes-file lines.txt
 ```
-Tự xuất từ checkpoint của bạn: `scripts/export_formats.sh weights/v1`; tạo thư mục upload cho từng repo: `python scripts/prepare_hf.py --owner TEN_CUA_BAN`.
-File âm thanh mẫu (giọng tham chiếu từ tập huấn luyện -> giọng clone, tiếng Việt / tiếng Anh / trộn), và mất mát chất lượng f16/q8_0 có trong model card của từng repo; bảng tốc độ, RAM và VRAM ở mục [Tốc độ](#tốc-độ) bên dưới. Chi tiết: [docs/vi/FORMATS.md](docs/vi/FORMATS.md).
+Build them from your own checkpoint: `scripts/export_formats.sh weights/v1`; stage the repositories: `python scripts/prepare_hf.py --owner YOU`.
+Audio samples (reference voice from the training sets -> cloned speech, Vietnamese / English / mixed), and the f16/q8_0 quality loss are in each model card; the speed, RAM and VRAM tables are in [Speed](#speed) below. Details: [docs/FORMATS.md](docs/FORMATS.md).
 
-## Tốc độ
+## Use cases
 
-Đo trên CPU AMD Threadripper 9960X (4 luồng) và GPU NVIDIA RTX 5090.
+- **Voicebots and voice prompts:** low-latency streaming on a CPU, Vietnamese and English terms in the same sentence.
+- **Audiobooks, video narration and e-learning:** long text is split into sentences with punctuation-based pauses; batch mode for bulk work.
+- **Local and on-device assistants:** the GGUF build runs in about 87-178 MiB of RAM with no GPU and no network once downloaded.
+- **Bilingual products:** announcements, apps and games that mix Vietnamese and English.
 
-### Đọc một câu
+Only clone voices you have the right to use, and disclose synthetic audio (see [Limitations and responsible use](#limitations-and-responsible-use)).
 
-| Cách chạy | Tạo xong câu | Nhanh gấp | RTF | TTFA | RAM | VRAM |
-|---|---|---|---|---|---|---|
-| GPU RTX 5090, PyTorch, student | 224 ms | 19,4 | 0,052 | 10 ms | 1,8 GiB | 0,64 GiB |
-| GPU RTX 5090, PyTorch, teacher | 1,13 s | 3,6 | 0,279 | 26 ms | 1,8 GiB | 0,91 GiB |
-| CPU, PyTorch, student | 591 ms | 7,6 | 0,132 | 38 ms | 2,3 GiB | - |
-| CPU, ONNX | 240 ms | 18,2 | 0,055 | 34 ms | 434 MiB | - |
-| CPU, GGUF f32 | 194 ms | 23,1 | 0,043 | 28 ms | 178 MiB | - |
-| CPU, GGUF f16 | 189 ms | 23,2 | 0,043 | 26 ms | 104 MiB | - |
-| CPU, GGUF q8_0 | 161 ms | 27,6 | 0,036 | 19 ms | 87 MiB | - |
+## Training datasets
 
-### Đọc nhiều câu cùng lúc
+The released weights were trained on these three corpora only (see [NOTICE](NOTICE) and the model cards):
 
-Tạo hàng loạt (server bận, làm dữ liệu, đọc sách nói). Số câu mỗi giây tính với câu 4,4 s.
+| Dataset | Language | License |
+|---|---|---|
+| [DongLaoAudio-Vi-5000h](https://huggingface.co/DongLao/DongLaoAudio-Vi-5000h) | Vietnamese | Apache-2.0 |
+| [DongLaoAudio-Vi-En-2000h](https://huggingface.co/DongLao/DongLaoAudio-Vi-En-2000h) | Vietnamese + English | CC BY 4.0 |
+| [HiFiTTS-2](https://huggingface.co/datasets/nvidia/hifitts-2) (NVIDIA, third party; [arXiv 2506.04152](https://arxiv.org/abs/2506.04152)) | English | CC BY 4.0 |
 
-| Cách chạy | Số câu một lượt | Thời gian cả lượt | Câu mỗi giây | Nhanh gấp | RAM | VRAM |
-|---|---|---|---|---|---|---|
-| GPU RTX 5090, PyTorch | 8 | 334 ms | 24,0 | 126 | 1,8 GiB | 0,61 GiB |
-| | 32 | 475 ms | 67,4 | 288 | 1,8 GiB | 0,95 GiB |
-| | 128 | 746 ms | 171,5 | 731 | 1,9 GiB | 2,29 GiB |
-| CPU, ONNX, 4 luồng | 4 | 588 ms | 6,8 | 31 | 906 MiB | - |
-| | 32 | 3,62 s | 8,8 | 38 | 1,3 GiB | - |
-| CPU, GGUF q8_0, 4 tiến trình song song | 4 | 6,9 s cho 353 s âm thanh | khoảng 11,7 | 51 | khoảng 0,35 GiB | - |
+## Architecture
 
-**Nên chọn:** có GPU và nhiều câu → PyTorch GPU. Từng câu một, không có GPU, hoặc cần nghe ngay → GGUF hoặc ONNX.
+```
+reference clip ──codec.encode──► voice latents [T,64] ─┐
+text ──sea-g2p──► phoneme ids ─────────────────────────┼─► causal transformer ─► flow head ─► next latent
+                                                       │     (KV-cached, streaming)  └► EOS head
+latents [N,64] @ 12.5 Hz ──codec.decode──► 24 kHz waveform
+```
 
-<details>
-<summary>Thêm số liệu theo từng batch</summary>
+A causal transformer reads the phonemes and the voice prompt and predicts the next 64-d latent with a flow-matching head; an EOS head ends the sentence; a streaming codec decoder turns latents into 24 kHz audio while the backbone is still generating.
+The `student` (6 layers) is distilled from the `teacher` (24 layers) with classifier-free guidance baked in. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TRAINING.md](docs/TRAINING.md), [docs/FORMATS.md](docs/FORMATS.md).
 
-| PyTorch GPU student, batch | 1 | 4 | 8 | 16 | 32 | 64 | 128 |
-|---|---|---|---|---|---|---|---|
-| Thời gian / câu | 186 ms | 66,7 ms | 41,7 ms | 23,4 ms | 14,8 ms | 8,8 ms | 5,8 ms |
-| VRAM đỉnh | 0,55 GiB | 0,59 GiB | 0,61 GiB | 0,73 GiB | 0,95 GiB | 1,40 GiB | 2,29 GiB |
+## Train your own
 
-| ONNX CPU, batch | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
-|---|---|---|---|---|---|---|---|
-| Thời gian / câu | 395 ms | 264 ms | 147 ms | 148 ms | 126 ms | 113 ms | 113 ms |
-| RAM | 722 MiB | 793 MiB | 906 MiB | 1,0 GiB | 1,1 GiB | 1,3 GiB | 1,8 GiB |
-
-</details>
-
-## Huấn luyện
-
-Cần `pip install "donglaotts[all]"` (hoặc `[data]` cho align / pack / phonemize và `[export]` cho export).
+Needs `pip install "donglaotts[all]"` (or `[data]` for align / pack / phonemize and `[export]` for export).
 
 ```bash
-donglaotts align    data/my.jsonl data/my_aligned.jsonl --model <mô-hình-ctc-cho-ngôn-ngữ-của-bạn>
+donglaotts align    data/my.jsonl data/my_aligned.jsonl --model <ctc-model-for-your-language>
 donglaotts pack     data/my_aligned.jsonl --out data/my
 donglaotts phonemize --train data/my/train_packed.jsonl --out-train data/my/phones_train \
                      --valid data/my/valid_aligned.jsonl --out-valid data/my/phones_valid
-# teacher: 400k bước, tự tiếp tục nếu bị ngắt
+# 400k steps, resumes automatically
 donglaotts train configs/train/teacher.yaml
-# student: chưng cất theo độ sâu, đã gộp CFG
+# depth distillation, CFG baked in
 donglaotts train configs/train/student.yaml
-donglaotts export --teacher runs/teacher/checkpoint_00400000.pt \
-                  --student runs/student/checkpoint_00200000.pt --out weights/mine
+donglaotts export --teacher runs/teacher/checkpoint_00400000.pt --student runs/student/checkpoint_00200000.pt --out weights/mine
 ```
 
-Chi tiết: [docs/DATA.md](docs/DATA.md) (chuẩn bị dữ liệu), [docs/TRAINING.md](docs/TRAINING.md) (teacher → student),
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc). Script tiện ích trong [scripts/](scripts/), ví dụ trong [examples/](examples/).
+Details: [docs/DATA.md](docs/DATA.md), [docs/TRAINING.md](docs/TRAINING.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Helper scripts are in [scripts/](scripts/), runnable examples in [examples/](examples/).
 
-## Giới hạn
+## FAQ
 
-- Giọng mẫu càng sạch càng tốt; mô hình không bền với nhiễu trong giọng mẫu.
-- Văn bản có chữ cái tiếng Việt được chuẩn hóa trước khi đọc (số, ngày, đơn vị đọc thành chữ). Văn bản chỉ có chữ cái tiếng Anh thì đọc đúng như viết: hãy viết số, ngày tháng, từ viết tắt thành chữ (ví dụ `nine a m`, không phải `9 am`). Từ viết tắt đọc sai thì thêm vào [từ điển phát âm](#sửa-phát-âm-từ-điển-json-áp-dụng-mọi-lần-chạy).
-- Mỗi câu tối đa 20 giây; văn bản dài được tự động tách từng câu, giữa các câu có khoảng nghỉ theo dấu câu (mặc định 400 ms sau câu, 700 ms sau xuống dòng; chỉnh được).
-- Nhân bản giọng có thể bị lạm dụng: chỉ dùng giọng bạn có quyền sử dụng và nên ghi rõ đây là âm thanh tổng hợp.
+**What is DongLao-TTS?**
+An open-source Vietnamese-English text-to-speech model with zero-shot voice cloning, built to run fast on a CPU. See [Model specifications](#model-specifications).
 
-## Nguồn tham khảo và ghi công
+**Can it run on a CPU without a GPU?**
+Yes. The ONNX and GGUF builds need no GPU and no PyTorch; the GGUF q8_0 build generates speech 27.6 times faster than real time on 4 CPU threads in our benchmark ([Performance benchmarks](#performance-benchmarks)).
 
-DongLao-TTS xây dựng trên các dự án sau, hãy ghi công khi sử dụng:
+**Does it support Vietnamese-English code-switching?**
+Yes: one sentence can mix both languages ("Xin chào, let's start the meeting at nine"). Text with Vietnamese letters is normalised before it is read; English-only text is read as written ([Limitations](#limitations-and-responsible-use)).
 
-- **Pocket TTS** (Kyutai, MIT): kiến trúc transformer nhân quả + flow head trên latent liên tục, các module streaming và công thức teacher/student (chưng cất theo độ sâu, bake CFG). https://github.com/kyutai-labs/pocket-tts
-- **CuteTTS** (OPPO, Apache-2.0): audio VAE 64 chiều, encoder của nó là encoder đóng băng của codec. https://huggingface.co/OPPOer/CuteTTS (các lớp VAE dẫn xuất từ Descript Audio Codec, MIT).
-- **Lagrangian Self Distillation** (arXiv 2505.18825), **Polar Express** (arXiv 2505.16932, dùng trong optimizer Muon), **SimpleMLPAdaLN** (arXiv 2406.11838), **RoPE** (arXiv 2104.09864).
-- **sea-g2p** (Apache-2.0): front end phiên âm Việt + Anh. **ggml** (MIT): runtime C++ trên CPU.
-- Dữ liệu huấn luyện: [DongLaoAudio-Vi-5000h](https://huggingface.co/datasets/DongLao/DongLaoAudio-Vi-5000h) (Apache-2.0), [DongLaoAudio-Vi-En-2000h](https://huggingface.co/datasets/DongLao/DongLaoAudio-Vi-En-2000h) (CC BY 4.0), [HiFiTTS-2](https://huggingface.co/datasets/nvidia/hifitts-2) (CC BY 4.0, [arXiv 2506.04152](https://arxiv.org/abs/2506.04152)).
+**Can I clone a voice from 5 seconds of audio?**
+Yes. Give a clean recording of 3-10 s (up to 5 s are used) as the reference, or pick a built-in voice ([Quick start](#quick-start)).
 
-Chi tiết giấy phép: [NOTICE](NOTICE).
+**Can it run fully offline?**
+Yes, after the weights are downloaded (`donglaotts download`, [Quick start](#command-line)). The server keeps everything on your machine.
 
-## Trích dẫn
+**How much RAM does it need?**
+About 87-178 MiB for GGUF and about 430 MiB for ONNX when a built-in or pre-encoded voice is used; cloning from a recording with GGUF also loads the ~312 MiB ONNX voice encoder ([Performance benchmarks](#performance-benchmarks)).
+
+**What is the difference between GGUF and ONNX?**
+Both run on a CPU without PyTorch. GGUF uses the small C++ runtime in [cpp/](cpp/) (lowest memory and fastest in our benchmark; f32, f16 and q8_0 precisions); ONNX needs only `pip install "donglaotts[onnx]"` and also supports batching ([Formats](#formats)).
+
+**Does it support real-time streaming?**
+Yes, with PyTorch, ONNX and GGUF; the first audio is ready after one 80 ms frame (TTFA 19-38 ms on a CPU in our benchmark) ([Python: streaming, batch](#python-streaming-batch-batch--streaming)).
+
+**Is there an OpenAI-compatible API?**
+Yes: `POST /v1/audio/speech` on `donglaotts serve`, next to the REST API and the web UI ([Web UI and REST API](#web-ui-and-rest-api), [docs/API.md](docs/API.md)).
+
+**Which datasets were used for training?**
+[DongLaoAudio-Vi-5000h, DongLaoAudio-Vi-En-2000h and HiFiTTS-2](#training-datasets).
+
+**Can I use it commercially?**
+The code and the weights are MIT-licensed, which allows commercial use. Keep the license and [NOTICE](NOTICE), respect the dataset licenses, and use only voices you have the right to use. This is not legal advice.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/API.md](docs/API.md) | REST API, OpenAI-compatible endpoint, curl / Python examples |
+| [docs/FORMATS.md](docs/FORMATS.md) | PyTorch / ONNX / GGUF, CPU optimisation |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | model architecture and source layout |
+| [docs/TRAINING.md](docs/TRAINING.md), [docs/DATA.md](docs/DATA.md) | training and data preparation |
+| [docs/RELEASE.md](docs/RELEASE.md) | releasing to Hugging Face and PyPI |
+| [cpp/README.en.md](cpp/README.en.md) | C++ / GGUF runtime |
+| [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · [SECURITY.md](SECURITY.md) | changes, contributing, reporting vulnerabilities |
+
+## Limitations and responsible use
+
+- The voice prompt is not noise-robust: use a clean, close-mic reference. Quality follows the reference.
+- Text with Vietnamese letters is normalised before it is read (numbers, dates and units are spoken out). Text with only English letters is read as written: spell out numbers, dates and abbreviations (`nine a m`, not `9 am`). A word that is read wrongly goes into the [pronunciation dictionary](#fix-pronunciation-json-dictionary-applied-on-every-run).
+- Each sentence is capped at 20 s (`--max-seconds`); long text is split into sentences automatically, with a pause by punctuation between them (default 400 ms after a sentence, 700 ms after a line break; adjustable).
+- Zero-shot cloning can imitate real people. Use only voices you have the right to use and disclose synthetic audio.
+
+## References and acknowledgements
+
+DongLao-TTS stands on these projects; please cite and credit them when you use this work.
+
+- **Pocket TTS** (Kyutai, MIT): the causal-transformer + flow-head design on continuous latents, the streaming modules and the
+  teacher/student (depth distillation, classifier-free guidance baked in) recipe. https://github.com/kyutai-labs/pocket-tts · https://huggingface.co/kyutai/pocket-tts
+- **CuteTTS** (OPPO, Apache-2.0): the 64-d audio VAE whose encoder is the frozen encoder of our codec. https://huggingface.co/OPPOer/CuteTTS
+  (its VAE layers are derived from the Descript Audio Codec, MIT).
+- **Lagrangian Self Distillation** (arXiv 2505.18825): the one-step flow-head objective. **Polar Express** (arXiv 2505.16932): the orthogonalisation used by our Muon optimiser.
+  **SimpleMLPAdaLN** head (arXiv 2406.11838) and **RoPE** (arXiv 2104.09864).
+- **sea-g2p** (Apache-2.0): Vietnamese + English grapheme-to-phoneme front end. **ggml** (MIT): the C++ CPU runtime.
+- Training data: [DongLaoAudio-Vi-5000h](https://huggingface.co/datasets/DongLao/DongLaoAudio-Vi-5000h) (Apache-2.0), [DongLaoAudio-Vi-En-2000h](https://huggingface.co/datasets/DongLao/DongLaoAudio-Vi-En-2000h) (CC BY 4.0), [HiFiTTS-2](https://huggingface.co/datasets/nvidia/hifitts-2) (CC BY 4.0, [arXiv 2506.04152](https://arxiv.org/abs/2506.04152)) (see the model card and `NOTICE`).
+
+Full license notes: [NOTICE](NOTICE).
+
+## Citation
 
 ```bibtex
 @misc{donglaotts2026,
@@ -674,8 +849,9 @@ Chi tiết giấy phép: [NOTICE](NOTICE).
   note         = {Code: https://github.com/DongLaoAI/donglao-tts}
 }
 ```
-(cũng có trong [CITATION.cff](CITATION.cff))
+(also in [CITATION.cff](CITATION.cff))
 
-## Giấy phép
+## License
 
-Mã nguồn: MIT ([LICENSE](LICENSE), ghi công bên thứ ba trong [NOTICE](NOTICE)). Weights cũng theo giấy phép MIT (xem model card).
+Code: MIT ([LICENSE](LICENSE), third-party credits in [NOTICE](NOTICE)).
+Weights: MIT as well (see the model cards).

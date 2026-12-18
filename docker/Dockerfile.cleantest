@@ -1,0 +1,9 @@
+# TEST environment = a "new machine": bare OS, NO source, NO cmake/compiler. It only gets the built wheel (+ runtime archive) mounted at /dist.
+ARG BASE=ubuntu:22.04
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-pip curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /t
+COPY scripts/test_wheel.sh scripts/smoke_test_server.sh /t/scripts/
+CMD ["bash", "scripts/test_wheel.sh", "/dist"]
