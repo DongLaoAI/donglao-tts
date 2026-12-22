@@ -4,6 +4,8 @@ import hashlib
 import io
 import json
 import math
+import ssl
+import sys
 
 import numpy as np
 import pytest
@@ -77,3 +79,50 @@ def test_snapshot_download_rejects_bad_ids_and_paths(tmp_path, monkeypatch):
     monkeypatch.setattr(_hf, "_open", lambda *a, **k: _Resp(json.dumps(api).encode()))
     with pytest.raises(ValueError, match="unsafe"):
         _hf.snapshot_download("o/n", local_dir=tmp_path / "x")
+
+
+# A self-signed certificate made for this test (CN=donglaotts-test); its key was thrown away.
+_CERT = """-----BEGIN CERTIFICATE-----
+MIIBjDCCATGgAwIBAgIUT5mOMXltJNeT7B/nOkHtxaFgUe8wCgYIKoZIzj0EAwIw
+GjEYMBYGA1UEAwwPZG9uZ2xhb3R0cy10ZXN0MCAXDTI2MTIyMjEwMzk0NVoYDzIx
+MjYxMTI4MTAzOTQ1WjAaMRgwFgYDVQQDDA9kb25nbGFvdHRzLXRlc3QwWTATBgcq
+hkjOPQIBBggqhkjOPQMBBwNCAAQC4TjqcWeY/I1rPFffhtzK7UjUZZ0M2vpzmocP
+wRbJQrJpyUUBplBsK/5PcjuTf0PzrqqFUDO5eFl+LgKxFIf/o1MwUTAdBgNVHQ4E
+FgQUjwFvIT2+qT5l6Eb9bfQtCksmbB4wHwYDVR0jBBgwFoAUjwFvIT2+qT5l6Eb9
+bfQtCksmbB4wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNJADBGAiEApDdj
+MX9K+hLNP37gUzfbbgcVlFOL1WPFKplhQVdgGyACIQDnsv980zPKV8IAQcH/MBuD
+e6eQKjKulwamups31IIvww==
+-----END CERTIFICATE-----
+"""
+
+
+def _windows_store(monkeypatch, certs):
+    """`ssl` as on Windows: the default context puts all certificates of a store together and loads them at once."""
+
+    def default_context(*args, **kwargs):
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=b"".join(certs))
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(ssl, "create_default_context", default_context)
+    store = {"CA": [], "ROOT": [(c, "x509_asn", True) for c in certs] + [(b"pkcs7", "pkcs_7_asn", True)]}
+    monkeypatch.setattr(ssl, "enum_certificates", store.__getitem__, raising=False)
+    _hf._ssl_context.cache_clear()
+
+
+def test_a_damaged_windows_certificate_is_skipped(monkeypatch):
+    good = ssl.PEM_cert_to_DER_cert(_CERT)
+    try:
+        _windows_store(monkeypatch, [good])
+        assert _hf._ssl_context() is None  # a healthy store: Python's default
+        _windows_store(monkeypatch, [good[: len(good) // 2], good])
+        with pytest.raises(ssl.SSLError):
+            ssl.create_default_context()
+        context = _hf._ssl_context()
+        assert good in context.get_ca_certs(binary_form=True)
+        assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+        monkeypatch.setattr(sys, "platform", "linux")
+        _hf._ssl_context.cache_clear()
+        with pytest.raises(ssl.SSLError):
+            _hf._ssl_context()
+    finally:
+        _hf._ssl_context.cache_clear()
