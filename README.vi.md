@@ -825,6 +825,7 @@ Mã nguồn và weights theo giấy phép MIT, cho phép dùng thương mại. H
 | [docs/vi/TRAINING.md](docs/vi/TRAINING.md), [docs/vi/DATA.md](docs/vi/DATA.md) | huấn luyện và chuẩn bị dữ liệu |
 | [docs/vi/RELEASE.md](docs/vi/RELEASE.md) | phát hành lên Hugging Face và PyPI |
 | [cpp/README.md](cpp/README.md) | runtime C++ / GGUF |
+| [rust/README.md](rust/README.md) | runtime Rust / GGUF (một file thực thi, CPU) |
 | [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | thay đổi, đóng góp, báo lỗ hổng bảo mật |
 
 ## Giới hạn và sử dụng có trách nhiệm

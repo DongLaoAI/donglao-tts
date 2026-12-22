@@ -828,6 +828,7 @@ The code and the weights are MIT-licensed, which allows commercial use. Keep the
 | [docs/TRAINING.md](docs/TRAINING.md), [docs/DATA.md](docs/DATA.md) | training and data preparation |
 | [docs/RELEASE.md](docs/RELEASE.md) | releasing to Hugging Face and PyPI |
 | [cpp/README.en.md](cpp/README.en.md) | C++ / GGUF runtime |
+| [rust/README.en.md](rust/README.en.md) | Rust / GGUF runtime (single binary, CPU) |
 | [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · [SECURITY.md](SECURITY.md) | changes, contributing, reporting vulnerabilities |
 
 ## Limitations and responsible use

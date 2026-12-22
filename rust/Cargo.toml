@@ -1,0 +1,36 @@
+[package]
+name = "donglaotts"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+description = "DongLao-TTS student runtime in pure Rust (CPU): GGUF weights, streaming, batched generation"
+repository = "https://github.com/DongLaoAI/donglao-tts"
+
+[[bin]]
+name = "dtts"
+path = "src/main.rs"
+
+[features]
+default = ["text"]
+# Text input. Without it the only input is phonemes and the only dependency is memmap2.
+text = ["dep:sea-g2p-rs"]
+
+[dependencies]
+sea-g2p-rs = { git = "https://github.com/pnnbao97/sea-g2p", tag = "v0.10.0", default-features = false, optional = true }
+memmap2 = "0.9"
+
+[profile.release]
+debug = 1
+lto = "thin"
+codegen-units = 1
+
+[lints.rust]
+unknown_lints = "allow"
+
+[lints.clippy]
+too_many_arguments = "allow" # SIMD kernels take raw pointers and sizes
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+manual_is_multiple_of = "allow"
+excessive_precision = "allow"
