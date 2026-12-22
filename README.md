@@ -695,7 +695,7 @@ donglaotts serve --weights weights/v1
 
 # or build once, install the wheel anywhere
 bash scripts/build_artifacts.sh artifacts     # artifacts/donglaotts-*.whl + artifacts/donglaotts-runtime-x86-avx2-linux-<arch>.tar.gz
-pip install "artifacts/donglaotts-1.0.3-py3-none-any.whl[serve]"
+pip install "artifacts/donglaotts-1.0.4-py3-none-any.whl[serve]"
 mkdir -p ~/.cache/donglaotts/cpp && tar -C ~/.cache/donglaotts/cpp -xzf artifacts/donglaotts-runtime-*.tar.gz
 donglaotts serve
 ```

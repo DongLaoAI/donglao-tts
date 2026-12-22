@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use DongLao-TTS, please cite it as below."
 title: "DongLao-TTS: Zero-shot Vietnamese and English Text-to-Speech with Code-switching"
 type: software
-version: 1.0.3
-date-released: 2026-12-18
+version: 1.0.4
+date-released: 2026-12-22
 authors:
   - given-names: "Y Hop"
     family-names: "Nguyen"

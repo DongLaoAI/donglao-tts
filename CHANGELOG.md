@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4
 - Fix (Windows): downloads failed with `ssl.SSLError: [ASN1: NOT_ENOUGH_DATA]` when the Windows certificate store holds a damaged certificate. Such certificates are now skipped; servers are still verified.
 - New extra `rust`: `pip install "donglaotts[rust]"` adds the Rust CPU runtime `donglaotts-rs` (`from donglaotts_rs import RustTTS`): GGUF weights, streaming, batches and voice cloning without PyTorch, ONNX Runtime or a compiler.
 
