@@ -23,10 +23,11 @@ target/release/dtts --model student-q8_0.gguf --voice voice.npy --phonemes-file 
 - Model: `donglaotts download DongLao/DongLao-TTS-v1 --formats q8_0-gguf` (or `f16-gguf`, `f32-gguf`).
 - `voice.npy`: see [cpp/README.en.md](../cpp/README.en.md); the encoder is **not** ported.
 - `sea_g2p.bin` (63 MB) is inside the Python wheel `sea-g2p==0.10.0`; its path can also be given in `DTTS_G2P_DICT`.
-- Long text is split into sentences with silences in between, like `donglaotts.text.split_chunks`. The pronunciation dictionary
-  (`lexicon.json`) is not supported yet.
+- Long text is split into sentences with silences in between, like `donglaotts.text.split_chunks`. The `dtts` command does not
+  support the pronunciation dictionary (`lexicon.json`) yet.
 
-As a library: see the example in [src/lib.rs](src/lib.rs). `Engine::stream` hands out the audio piece by piece through a callback.
+As a Rust library: see the example in [src/lib.rs](src/lib.rs). `Engine::stream` hands out the audio piece by piece through a callback.
+From Python: the package `donglaotts-rs`, see [python/README.md](python/README.md); it also has `lexicon.json` and the built-in voices.
 
 ## Measurements
 Xeon Silver 4116 (2017, 2.1 GHz, shared virtual machine), 11 Vietnamese sentences, 61.5 s of audio; both runtimes pinned to the same CPU

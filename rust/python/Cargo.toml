@@ -1,0 +1,21 @@
+[package]
+name = "donglaotts-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+description = "Python bindings of the DongLao-TTS Rust runtime"
+repository = "https://github.com/DongLaoAI/donglao-tts"
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+doc = false
+test = false
+
+[dependencies]
+# Text is read by the Python package (`donglaotts`), with its pronunciation dictionary; the bindings take phonemes.
+donglaotts = { path = "..", default-features = false }
+numpy = "0.30.0"
+pyo3 = { version = "0.30.1", features = ["abi3-py310"] }

@@ -1,0 +1,46 @@
+name: release-rust
+# Publishes the Python package donglaotts-rs (rust/python) to PyPI:  git tag rust-v0.1.0 && git push origin rust-v0.1.0
+# Started by hand (Actions > release-rust > Run workflow) it only builds and tests the wheel, which is then an artifact of the run.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["rust-v*"]
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the tag must match the package version
+        if: github.ref_type == 'tag'
+        run: |
+          VERSION=$(python3 -c "import tomllib;print(tomllib.load(open('rust/python/Cargo.toml','rb'))['package']['version'])")
+          test "rust-v$VERSION" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version rust-v$VERSION"; exit 1; }
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: rust/python
+          manylinux: "2014"
+          rust-toolchain: stable
+          args: --release --locked --out dist
+      - uses: astral-sh/setup-uv@v5
+      - name: "test the wheel as users get it: with donglaotts from PyPI and the released q8_0 model"
+        run: |
+          uv venv --python 3.10 && uv pip install rust/python/dist/*.whl pytest
+          MODEL=$(uv run --no-project python -c "from donglaotts.hub import snapshot_download as d; print(d('DongLao/DongLao-TTS-v1-q8_0-gguf', allow_patterns=['*.gguf']))")
+          DTTS_TEST_MODEL="$MODEL/student-q8_0.gguf" uv run --no-project pytest -q rust/python/tests
+      - uses: actions/upload-artifact@v4
+        with: {name: wheel, path: rust/python/dist/*.whl}
+  pypi:
+    needs: wheel
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write              # PyPI Trusted Publishing: no API token is stored anywhere
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: wheel, path: dist}
+      - uses: astral-sh/setup-uv@v5
+      - run: uvx twine check dist/*
+      - run: uv publish
