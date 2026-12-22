@@ -30,6 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --release
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.10 && uv pip install .. ./python pytest ruff
+      - run: uv run --no-project ruff check python --config ../pyproject.toml && uv run --no-project pytest -q python/tests

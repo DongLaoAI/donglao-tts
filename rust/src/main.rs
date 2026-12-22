@@ -131,7 +131,8 @@ fn read_items(args: &Args, engine: &Engine, seed: u64) -> Result<Vec<Vec<Piece>>
         let chunks = donglaotts::split_chunks(text, 180);
         chunks
             .iter()
-            .map(|(chunk, end)| Piece {
+            .zip(seed..)
+            .map(|((chunk, end), seed)| Piece {
                 tokens: engine.tokens(&read(chunk)),
                 seed,
                 pause_ms: end.pause_ms(),

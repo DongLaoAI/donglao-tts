@@ -1,0 +1,35 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "donglaotts-rs"
+dynamic = ["version"]   # from Cargo.toml
+description = "DongLao-TTS on the CPU with the Rust runtime: Vietnamese + English text-to-speech from GGUF weights."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["tts", "text-to-speech", "vietnamese", "speech-synthesis", "gguf", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Vietnamese",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "donglaotts>=1.0.3",   # text front end, built-in voices and downloads; its core needs neither PyTorch nor ONNX Runtime
+    "numpy>=1.26",
+]
+
+[project.urls]
+Homepage = "https://github.com/DongLaoAI/donglao-tts"
+Repository = "https://github.com/DongLaoAI/donglao-tts/tree/main/rust/python"
+
+[tool.maturin]
+module-name = "donglaotts_rs._core"
+strip = true

@@ -23,9 +23,10 @@ target/release/dtts --model student-q8_0.gguf --voice voice.npy --phonemes-file 
 - Model: `donglaotts download DongLao/DongLao-TTS-v1 --formats q8_0-gguf` (hoặc `f16-gguf`, `f32-gguf`).
 - `voice.npy`: xem [cpp/README.md](../cpp/README.md); encoder **chưa** được port.
 - `sea_g2p.bin` (63 MB) nằm trong wheel Python `sea-g2p==0.10.0`; có thể đặt đường dẫn qua `DTTS_G2P_DICT`.
-- Văn bản dài được tách câu và chèn khoảng lặng như `donglaotts.text.split_chunks`. Từ điển phát âm (`lexicon.json`) chưa được hỗ trợ.
+- Văn bản dài được tách câu và chèn khoảng lặng như `donglaotts.text.split_chunks`. Lệnh `dtts` chưa hỗ trợ từ điển phát âm (`lexicon.json`).
 
-Dùng như thư viện: xem ví dụ trong [src/lib.rs](src/lib.rs). `Engine::stream` trả audio từng đoạn qua callback.
+Dùng như thư viện Rust: xem ví dụ trong [src/lib.rs](src/lib.rs). `Engine::stream` trả audio từng đoạn qua callback.
+Dùng từ Python: gói `donglaotts-rs`, xem [python/README.md](python/README.md); gói này hỗ trợ cả `lexicon.json` và các giọng có sẵn.
 
 ## Số đo
 Xeon Silver 4116 (2017, 2,1 GHz, máy ảo dùng chung), 11 câu tiếng Việt, 61,5 giây audio; hai runtime ghim vào cùng các nhân CPU.
