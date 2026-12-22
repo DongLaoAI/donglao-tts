@@ -11,10 +11,12 @@ A token is read from `HF_TOKEN` / `HUGGING_FACE_HUB_TOKEN` (private repos); `HF_
 from __future__ import annotations
 
 import fnmatch
+import functools
 import hashlib
 import json
 import os
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -33,6 +35,29 @@ def _endpoint() -> str:
     return os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
 
 
+@functools.lru_cache(maxsize=1)
+def _ssl_context() -> ssl.SSLContext | None:
+    """None: Python's default. Windows only: one damaged certificate in the system store makes Python refuse the whole store, before any
+    connection (`SSLError: [ASN1: NOT_ENOUGH_DATA]`). Then the certificates are loaded one by one and the damaged ones left out; servers
+    are verified as always."""
+    try:
+        ssl.create_default_context()
+        return None
+    except ssl.SSLError:
+        if sys.platform != "win32":
+            raise
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)  # checks the certificate and the host name
+    for store in ("CA", "ROOT"):
+        for cert, encoding, trust in ssl.enum_certificates(store):
+            if encoding == "x509_asn" and (trust is True or ssl.Purpose.SERVER_AUTH.oid in trust):
+                try:
+                    context.load_verify_locations(cadata=cert)
+                except ssl.SSLError:
+                    continue
+    context.set_default_verify_paths()  # SSL_CERT_FILE and SSL_CERT_DIR, as in the default context
+    return context
+
+
 def _open(url: str, headers: dict[str, str] | None = None, retries: int = 4):
     h = {"User-Agent": "donglaotts"}
     token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
@@ -41,7 +66,7 @@ def _open(url: str, headers: dict[str, str] | None = None, retries: int = 4):
     h.update(headers or {})
     for attempt in range(retries):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60)
+            return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60, context=_ssl_context())
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404) or attempt == retries - 1:
                 raise
