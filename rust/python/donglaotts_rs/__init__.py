@@ -4,6 +4,8 @@
     tts = RustTTS.from_pretrained()                       # downloads the f16 model once (77 MiB)
     tts.synthesize("Xin chào các bạn.", "bich-tinh").save("hello.wav")
     for piece in tts.stream("Xin chào các bạn."): ...     # float32 pieces, 24 kHz, while the text is being spoken
+    me = tts.clone_voice("me.wav")                        # a voice from 3-5 s of clean speech
+    tts.synthesize("Đây là giọng của tôi.", me).save("me_too.wav")
 
 Text, voices and the pronunciation dictionary work as in `donglaotts`.
 """
@@ -18,14 +20,20 @@ from pathlib import Path
 
 import numpy as np
 from donglaotts.hub import repo_id, snapshot_download
+from donglaotts.prompt import trim_prompt
+from donglaotts.resample import resample
 from donglaotts.text import Phonemes, check_pauses, pause_after, phonemize, split_chunks
 from donglaotts.voices import DEFAULT_VOICE, builtin_id, load_builtin
 
-from ._core import Engine
+from ._core import Encoder, Engine
+from ._encoder import encoder_file
 
-__all__ = ["SAMPLE_RATE", "Phonemes", "RustTTS", "Synthesis", "load_voice"]
+__all__ = ["SAMPLE_RATE", "Phonemes", "RustTTS", "Synthesis", "VoiceEncoder", "load_voice", "save_voice"]
 
 SAMPLE_RATE = 24_000
+REPO = "DongLao/DongLao-TTS-v1"
+FRAME = 1920  # samples per frame of a voice
+MAX_VOICE_SECONDS = 5.0  # the model was trained with voice prompts of at most this length
 
 Voice = str | Path | np.ndarray
 
@@ -63,6 +71,55 @@ def load_voice(voice: Voice) -> np.ndarray:
     return voice
 
 
+def save_voice(path: str | Path, voice: np.ndarray) -> None:
+    """Writes a voice as `.npy`, the format of `load_voice` and of every other DongLao-TTS runtime."""
+    with open(path, "wb") as f:  # np.save would add ".npy" to a name without it
+        np.save(f, np.ascontiguousarray(load_voice(voice)))
+
+
+def _threads(threads: int | None) -> int:
+    return max(1, threads if threads is not None else min(4, os.cpu_count() or 1))
+
+
+class VoiceEncoder:
+    """Makes voices from recordings. `RustTTS.clone_voice` is enough for one voice; this class stays loaded (about 200 MB) for many.
+    Clone only voices whose owner has agreed to it."""
+
+    def __init__(self, model: str | Path, threads: int | None = None):
+        if not Path(model).is_file():
+            raise FileNotFoundError(f"no GGUF file at {model}")
+        self._encoder = Encoder(model, _threads(threads))
+
+    @classmethod
+    def from_pretrained(cls, repo: str = REPO, threads: int | None = None) -> VoiceEncoder:
+        """The first call downloads the codec of the release (374 MB) and keeps 164 MB of it."""
+        return cls(encoder_file(repo), threads)
+
+    def encode(self, audio: str | Path | np.ndarray, sample_rate: int | None = None) -> np.ndarray:
+        """[frames, 64] float32 voice of a recording: a file (wav, flac, ogg, mp3), or an array with its `sample_rate`, `[samples]` or
+        `[samples, channels]`. 3-5 s of clean speech work best; noise is cloned too. A longer recording is cut at a pause within
+        its first 5 s."""
+        if isinstance(audio, (str, Path)):
+            import soundfile as sf
+
+            wav, sample_rate = sf.read(str(audio), dtype="float32", always_2d=True)
+        else:
+            if sample_rate is None:
+                raise ValueError("an array needs its sample_rate")
+            wav = np.asarray(audio, np.float32)
+        if wav.ndim == 2:
+            wav = wav.mean(1)
+        if wav.ndim != 1:
+            raise ValueError(f"audio has the shape [samples] or [samples, channels], got {wav.shape}")
+        wav = resample(wav, sample_rate, SAMPLE_RATE)
+        if len(wav) < 4 * FRAME:
+            raise ValueError("the recording is too short: at least 0.3 s of speech are needed, 3-5 s are best")
+        wav = trim_prompt(wav, SAMPLE_RATE, MAX_VOICE_SECONDS, FRAME)
+        if len(wav) < 4 * FRAME:
+            raise ValueError("the recording is too short without the silence at its start")
+        return self._encoder.encode(wav)
+
+
 def _chunks(text: str, max_chars: int) -> list[tuple[str, str]]:
     """(phonemes, boundary) of each sentence; a `Phonemes` value is one utterance."""
     if isinstance(text, Phonemes):
@@ -86,15 +143,21 @@ class RustTTS:
         if not Path(model).is_file():
             raise FileNotFoundError(f"no GGUF file at {model}")
         self.sample_rate = SAMPLE_RATE
-        self._engine = Engine(model, max(1, threads if threads is not None else min(4, os.cpu_count() or 1)))
+        self._threads, self._repo = _threads(threads), REPO
+        self._engine = Engine(model, self._threads)
 
     @classmethod
-    def from_pretrained(
-        cls, repo: str = "DongLao/DongLao-TTS-v1", precision: str = "f16", threads: int | None = None
-    ) -> RustTTS:
+    def from_pretrained(cls, repo: str = REPO, precision: str = "f16", threads: int | None = None) -> RustTTS:
         """Download (once) and load a released model. precision: "f16" (recommended), "q8_0" (smallest) or "f32"."""
         folder = snapshot_download(repo_id(repo, f"{precision}-gguf"), allow_patterns=["*.gguf"])
-        return cls(next(Path(folder).glob("*.gguf")), threads)
+        tts = cls(next(Path(folder).glob("*.gguf")), threads)
+        tts._repo = repo
+        return tts
+
+    def clone_voice(self, audio: str | Path | np.ndarray, sample_rate: int | None = None) -> np.ndarray:
+        """A voice from a recording, for `synthesize` and `stream`; see `VoiceEncoder.encode`. The encoder is loaded for this call only:
+        keep the result, or store it with `save_voice`."""
+        return VoiceEncoder.from_pretrained(self._repo, self._threads).encode(audio, sample_rate)
 
     def synthesize(self, text: str, voice: Voice = DEFAULT_VOICE, **options) -> Synthesis:
         """Text of any length -> speech. The options are those of `synthesize_batch`."""

@@ -65,6 +65,10 @@ impl Voice {
     pub fn frames(&self) -> usize {
         self.0.len() / LATENT
     }
+
+    pub fn latents(&self) -> &[f32] {
+        &self.0
+    }
 }
 
 #[derive(Clone, Debug)]

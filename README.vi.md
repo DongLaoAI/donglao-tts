@@ -176,6 +176,7 @@ nghe trực tiếp trên các model card Hugging Face: [PyTorch](https://hugging
 pip install "donglaotts[torch]"
 # chỉ CPU, KHÔNG cần PyTorch (ONNX runtime, khoảng 220 MB khi cài)
 pip install "donglaotts[onnx]"
+pip install "donglaotts[rust]"    # runtime Rust trên CPU (GGUF), không cần PyTorch
 pip install "donglaotts[serve]"   # giao diện web + REST API (đã gồm PyTorch + ONNX Runtime)
 pip install "donglaotts[all]"     # tất cả: torch, onnx, serve, export, công cụ dữ liệu
 uvx --from "donglaotts[serve]" donglaotts serve    # chạy không cần cài (uv)
@@ -207,6 +208,7 @@ Weight được **tự tải từ Hugging Face** ở lần chạy đầu và lư
 | PyTorch | `pip install "donglaotts[torch]"` | `DongLao/DongLao-TTS-v1` | có GPU, cần chất lượng cao nhất (student và teacher) |
 | ONNX | `pip install "donglaotts[onnx]"` | `DongLao/DongLao-TTS-v1-onnx` | chỉ có CPU, không muốn cài PyTorch |
 | GGUF | `pip install "donglaotts[onnx]"` + build C++ | `DongLao/DongLao-TTS-v1-f16-gguf` (hoặc `q8_0`, `f32`) | nhẹ nhất, chạy runtime C++ |
+| GGUF (Rust) | `pip install "donglaotts[rust]"` | `DongLao/DongLao-TTS-v1-f16-gguf` (hoặc `q8_0`, `f32`) | chỉ có CPU, không cần PyTorch, không phải biên dịch |
 
 ### Dòng lệnh
 
@@ -387,6 +389,28 @@ np.save("me.npy", voice)
 # 4. Đọc bằng giọng của bạn.
 wav, info = tts.synthesize("Xin chào, đây là giọng của tôi.", voice, seed=0)
 sf.write("clone.wav", wav, tts.sample_rate)
+```
+
+#### D. GGUF (runtime Rust, không phải biên dịch)
+
+Cùng các file GGUF, chạy từ wheel có sẵn, có voice cloning và streaming. Chi tiết: [rust/python/README.md](rust/python/README.md).
+
+```bash
+pip install "donglaotts[rust]"      # giống như: pip install donglaotts-rs
+```
+
+```python
+from donglaotts_rs import RustTTS, save_voice
+
+tts = RustTTS.from_pretrained()     # model f16 (77 MiB), chỉ tải một lần
+
+# Giọng có sẵn
+tts.synthesize("Xin chào, đây là DongLao-TTS.", "bich-tinh", seed=0).save("hello.wav")
+
+# Giọng của bạn: lần đầu tải codec (374 MB)
+voice = tts.clone_voice("giong_cua_toi.wav")
+save_voice("me.npy", voice)         # lần sau: truyền "me.npy" làm giọng
+tts.synthesize("Xin chào, đây là giọng của tôi.", voice, seed=0).save("clone.wav")
 ```
 
 Chi tiết từng định dạng: [Định dạng](#định-dạng) và [docs/vi/FORMATS.md](docs/vi/FORMATS.md).

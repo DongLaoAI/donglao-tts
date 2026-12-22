@@ -25,12 +25,17 @@ jobs:
           .venv/bin/python -c "from donglaotts.onnx import OnnxTTS; from donglaotts import Phonemes, phonemize; print(phonemize('Xin chào'))"
           .venv/bin/donglaotts --help
   rust:
-    runs-on: ubuntu-latest
-    defaults: {run: {working-directory: rust}}
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {working-directory: rust, shell: bash}}
+    env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - run: cargo fmt --all --check
+        if: runner.os == 'Linux'
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --release
       - uses: astral-sh/setup-uv@v5

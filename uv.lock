@@ -498,6 +498,9 @@ onnx = [
     { name = "onnxruntime", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
+rust = [
+    { name = "donglaotts-rs" },
+]
 serve = [
     { name = "fastapi", version = "0.162.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "fastapi", version = "0.168.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -533,6 +536,7 @@ requires-dist = [
     { name = "donglaotts", extras = ["torch"], marker = "extra == 'export'" },
     { name = "donglaotts", extras = ["torch"], marker = "extra == 'serve'" },
     { name = "donglaotts", extras = ["torch", "onnx", "serve", "export", "data"], marker = "extra == 'all'" },
+    { name = "donglaotts-rs", marker = "extra == 'rust'", specifier = ">=0.1.0" },
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.110" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "numpy", specifier = ">=1.26" },
@@ -558,10 +562,24 @@ requires-dist = [
     { name = "typer", marker = "extra == 'export'", specifier = ">=0.12" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["torch", "onnx", "serve", "export", "data", "all", "dev"]
+provides-extras = ["torch", "onnx", "rust", "serve", "export", "data", "all", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "donglaotts", extras = ["dev"] }]
+
+[[package]]
+name = "donglaotts-rs"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "donglaotts" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/12/c4ea86087c8d00995dbc986b01946629fad94450ba5871a2f04c3c8c1fef/donglaotts_rs-0.1.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:cfda9b7b5ab04e12040e30859b6ab07ad685061e16aab5d3d072e6b985de4ae5", size = 405504, upload-time = "2026-12-22T08:53:27.559Z" },
+]
 
 [[package]]
 name = "exceptiongroup"

@@ -1,6 +1,6 @@
 //! `donglaotts_rs._core`: phonemes and a voice in, numpy audio out. The Python side of the package adds text, voices and downloads.
-use donglaotts::{Engine as Runtime, Error, Params, Request, Stats, Voice};
-use numpy::{IntoPyArray, PyArray1, PyReadonlyArray2};
+use donglaotts::{Encoder as RuntimeEncoder, Engine as Runtime, Error, Params, Request, Stats, Voice};
+use numpy::{IntoPyArray, PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
@@ -113,6 +113,25 @@ impl Engine {
     }
 }
 
+/// Recordings in, voices out.
+#[pyclass(frozen)]
+struct Encoder(RuntimeEncoder);
+
+#[pymethods]
+impl Encoder {
+    #[new]
+    fn new(py: Python, path: std::path::PathBuf, threads: usize) -> PyResult<Encoder> {
+        Ok(Encoder(py.detach(|| RuntimeEncoder::open(&path, threads)).map_err(invalid)?))
+    }
+
+    /// Mono audio at 24 kHz -> `[frames, 64]`.
+    fn encode<'py>(&self, py: Python<'py>, audio: PyReadonlyArray1<f32>) -> PyResult<Bound<'py, PyArray2<f32>>> {
+        let audio: Vec<f32> = audio.as_array().iter().copied().collect();
+        let voice = py.detach(|| self.0.encode(&audio)).map_err(invalid)?;
+        voice.latents().to_vec().into_pyarray(py).reshape([voice.frames(), 64])
+    }
+}
+
 #[pyclass(name = "Stats", frozen, get_all)]
 #[derive(Clone)]
 struct PyStats {
@@ -189,6 +208,7 @@ impl Stream {
 #[pymodule]
 fn _core(m: &Bound<PyModule>) -> PyResult<()> {
     m.add_class::<Engine>()?;
+    m.add_class::<Encoder>()?;
     m.add_class::<Stream>()?;
     m.add_class::<PyStats>()
 }
