@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New extra `rust`: `pip install "donglaotts[rust]"` adds the Rust CPU runtime `donglaotts-rs` (`from donglaotts_rs import RustTTS`): GGUF weights, streaming, batches and voice cloning without PyTorch, ONNX Runtime or a compiler.
+
 ## 1.0.3
 - **New built-in voice library: 655 voices** (611 Vietnamese: female and male, Northern / Central / Southern accents; 44 English) replace the 40 old ones. Pass just the voice **id**: `DongLaoTTS.load_voice("bich-tinh")`, `OnnxTTS.load_voice(...)`, `donglaotts say --voice bich-tinh`, `voice=bich-tinh` in `/api/tts` and `/v1/audio/speech`. No `preset:` prefix and no file (the old `preset:<id>` form still works; a file with that name wins over a built-in id, and the server refuses to save a voice under the id of a built-in one). Old voice ids (`hoang-nam`, `nhu-ai`, ...) no longer exist.
 - Library files: `src/donglaotts/voices/voices.npz` (latents, 8 MB), `voices.json` (id, name, gender, lang, region, desc) and `audio/<id>.mp3` (a ~20 KB preview of each voice, MP3 so that the package stays small: 22 MB for all of it). `scripts/build_voices.py` rebuilds them from a folder of clips; `make_presets.py` / `refresh_presets.py` are removed.
