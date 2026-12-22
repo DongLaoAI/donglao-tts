@@ -11,6 +11,7 @@
 //! # Ok(()) }
 //! ```
 mod decoder;
+mod encoder;
 mod engine;
 mod gguf;
 mod lm;
@@ -21,6 +22,7 @@ mod reference;
 mod simd;
 mod text;
 
+pub use encoder::Encoder;
 pub use engine::{Engine, Params, Request, Stats, Voice, SAMPLE_RATE};
 #[cfg(feature = "text")]
 pub use text::Frontend;

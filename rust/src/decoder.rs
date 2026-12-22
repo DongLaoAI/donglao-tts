@@ -11,16 +11,16 @@ use crate::Result;
 
 const RATES: [usize; 4] = [16, 8, 5, 3];
 const CHANNELS: [usize; 5] = [768, 384, 192, 96, 48];
-const DILATIONS: [usize; 3] = [1, 3, 9];
+pub(crate) const DILATIONS: [usize; 3] = [1, 3, 9];
 pub const FRAME: usize = 1920;
 
 /// x + sin²(αx) / α
-struct Snake {
+pub(crate) struct Snake {
     alpha: Vec<f32>,
     inv: Vec<f32>,
 }
 impl Snake {
-    fn load(g: &Gguf, name: &str, c: usize) -> Result<Snake> {
+    pub fn load(g: &Gguf, name: &str, c: usize) -> Result<Snake> {
         let alpha = g.values(name, c)?;
         Ok(Snake {
             inv: alpha.iter().map(|a| 1.0 / (a + 1e-9)).collect(),
@@ -47,11 +47,21 @@ impl Depthwise {
     }
 }
 
-struct Residual {
+pub(crate) struct Residual {
     snake1: Snake,
     conv: Depthwise,
     snake2: Snake,
     mix: Matrix,
+}
+impl Residual {
+    pub fn load(g: &Gguf, name: &str, c: usize, dilation: usize) -> Result<Residual> {
+        Ok(Residual {
+            snake1: Snake::load(g, &format!("{name}.0.alpha"), c)?,
+            conv: Depthwise::load(g, &format!("{name}.1"), c, dilation)?,
+            snake2: Snake::load(g, &format!("{name}.2.alpha"), c)?,
+            mix: Matrix::load(g, &format!("{name}.3.weight"), Some(&format!("{name}.3.bias")), (c, c), true)?,
+        })
+    }
 }
 
 struct Stage {
@@ -91,13 +101,7 @@ impl Decoder {
             let m = format!("dec.model.{}.block", i + 2);
             let mut residuals = Vec::new();
             for (j, &dilation) in DILATIONS.iter().enumerate() {
-                let r = format!("{m}.{}.block", j + 2);
-                residuals.push(Residual {
-                    snake1: Snake::load(g, &format!("{r}.0.alpha"), c)?,
-                    conv: Depthwise::load(g, &format!("{r}.1"), c, dilation)?,
-                    snake2: Snake::load(g, &format!("{r}.2.alpha"), c)?,
-                    mix: Matrix::load(g, &format!("{r}.3.weight"), Some(&format!("{r}.3.bias")), (c, c), true)?,
-                });
+                residuals.push(Residual::load(g, &format!("{m}.{}.block", j + 2), c, dilation)?);
             }
             stages.push(Stage {
                 snake: Snake::load(g, &format!("{m}.0.alpha"), cin)?,
@@ -182,21 +186,13 @@ impl Decoder {
     }
 
     fn residuals(&self, i: usize, x: &mut [f32], state: &mut DecoderState, pool: &Pool) {
-        let mut h = vec![0.0; x.len()];
-        let mut mixed = vec![0.0; x.len()];
-        for (j, r) in self.stages[i].residuals.iter().enumerate() {
-            convolve(
-                x,
-                &mut h,
-                &r.conv,
-                Some((&r.snake1, &r.snake2)),
-                &mut state.residuals[i * 3 + j],
-                &mut state.line,
-                pool,
-            );
-            r.mix.apply(&h, &mut mixed, pool);
-            x.iter_mut().zip(&mixed).for_each(|(x, m)| *x += m);
-        }
+        residuals(
+            &self.stages[i].residuals,
+            x,
+            &mut state.residuals[i * 3..][..3],
+            &mut state.line,
+            pool,
+        );
     }
 
     fn output(&self, x: &mut [f32], state: &mut DecoderState, audio: &mut Vec<f32>, pool: &Pool) {
@@ -217,8 +213,19 @@ impl Decoder {
     }
 }
 
+/// `x += mix(snake2(conv(snake1(x))))` for each unit; `histories` holds what each convolution remembers.
+pub(crate) fn residuals(units: &[Residual], x: &mut [f32], histories: &mut [Vec<f32>], line: &mut Vec<f32>, pool: &Pool) {
+    let mut h = vec![0.0; x.len()];
+    let mut mixed = vec![0.0; x.len()];
+    for (r, history) in units.iter().zip(histories) {
+        convolve(x, &mut h, &r.conv, Some((&r.snake1, &r.snake2)), history, line, pool);
+        r.mix.apply(&h, &mut mixed, pool);
+        x.iter_mut().zip(&mixed).for_each(|(x, m)| *x += m);
+    }
+}
+
 /// Runs `f` on groups of whole rows of `x`, in parallel when there is enough of it.
-fn rows(x: &mut [f32], c: usize, pool: &Pool, f: &(dyn Fn(&mut [f32]) + Sync)) {
+pub(crate) fn rows(x: &mut [f32], c: usize, pool: &Pool, f: &(dyn Fn(&mut [f32]) + Sync)) {
     if x.len() < 16_384 {
         return f(x);
     }
@@ -290,7 +297,7 @@ unsafe fn snake_body<S: Simd>(x: *mut f32, n: usize, a: *const f32, inv: *const 
 }
 dispatch!(unsafe fn snake_raw(x: *mut f32, n: usize, a: *const f32, inv: *const f32, c: usize) = snake_body);
 
-fn snake(x: &mut [f32], s: &Snake) {
+pub(crate) fn snake(x: &mut [f32], s: &Snake) {
     let c = s.alpha.len();
     assert!(c % 16 == 0 && x.len() % c == 0);
     // SAFETY: whole rows of `c` channels, a multiple of the vector size.

@@ -1,6 +1,6 @@
 name: release-rust
-# Publishes the Python package donglaotts-rs (rust/python) to PyPI:  git tag rust-v0.1.0 && git push origin rust-v0.1.0
-# Started by hand (Actions > release-rust > Run workflow) it only builds and tests the wheel, which is then an artifact of the run.
+# Publishes the Python package donglaotts-rs (rust/python) to PyPI:  git tag rust-v0.2.0 && git push origin rust-v0.2.0
+# Started by hand (Actions > release-rust > Run workflow) it only builds and tests the packages, which are then artifacts of the run.
 on:
   workflow_dispatch:
   push:
@@ -9,30 +9,57 @@ permissions:
   contents: read
 jobs:
   wheel:
-    runs-on: ubuntu-latest
+    name: wheel (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux-x86_64, os: ubuntu-latest}
+          - {name: linux-aarch64, os: ubuntu-24.04-arm}
+          - {name: windows-x86_64, os: windows-latest}
+          - {name: macos-arm64, os: macos-latest}
+          - {name: macos-x86_64, os: macos-15-intel}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
       - name: the tag must match the package version
         if: github.ref_type == 'tag'
         run: |
-          VERSION=$(python3 -c "import tomllib;print(tomllib.load(open('rust/python/Cargo.toml','rb'))['package']['version'])")
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/python/Cargo.toml | head -1)
           test "rust-v$VERSION" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version rust-v$VERSION"; exit 1; }
       - uses: PyO3/maturin-action@v1
         with:
           working-directory: rust/python
-          manylinux: "2014"
+          manylinux: "2014"        # used on Linux only
           rust-toolchain: stable
           args: --release --locked --out dist
-      - uses: astral-sh/setup-uv@v5
-      - name: "test the wheel as users get it: with donglaotts from PyPI and the released q8_0 model"
+      - name: "test the wheel as users get it: with donglaotts from PyPI, the released q8_0 model and the released encoder"
         run: |
           uv venv --python 3.10 && uv pip install rust/python/dist/*.whl pytest
           MODEL=$(uv run --no-project python -c "from donglaotts.hub import snapshot_download as d; print(d('DongLao/DongLao-TTS-v1-q8_0-gguf', allow_patterns=['*.gguf']))")
-          DTTS_TEST_MODEL="$MODEL/student-q8_0.gguf" uv run --no-project pytest -q rust/python/tests
+          DTTS_TEST_MODEL="$MODEL/student-q8_0.gguf" DTTS_TEST_ENCODER=1 uv run --no-project pytest -q rust/python/tests
+      - name: speed on this machine (information only)
+        run: uv run --no-project python rust/python/tests/speed.py
       - uses: actions/upload-artifact@v4
-        with: {name: wheel, path: rust/python/dist/*.whl}
+        with: {name: "dist-${{ matrix.name }}", path: rust/python/dist/*.whl}
+  sdist:                           # for machines without a wheel: pip then compiles it, which needs Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with: {working-directory: rust/python, command: sdist, args: --out dist}
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          uv venv --python 3.10 && uv pip install rust/python/dist/*.tar.gz pytest
+          uv run --no-project pytest -q rust/python/tests
+      - uses: actions/upload-artifact@v4
+        with: {name: dist-sdist, path: rust/python/dist/*.tar.gz}
   pypi:
-    needs: wheel
+    needs: [wheel, sdist]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     environment: pypi
@@ -40,7 +67,7 @@ jobs:
       id-token: write              # PyPI Trusted Publishing: no API token is stored anywhere
     steps:
       - uses: actions/download-artifact@v4
-        with: {name: wheel, path: dist}
+        with: {pattern: dist-*, path: dist, merge-multiple: true}
       - uses: astral-sh/setup-uv@v5
       - run: uvx twine check dist/*
       - run: uv publish
