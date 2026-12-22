@@ -24,3 +24,12 @@ jobs:
           .venv/bin/python -c "import importlib.util as u; assert u.find_spec('torch') is None, 'torch must not be installed by the onnx extra'"
           .venv/bin/python -c "from donglaotts.onnx import OnnxTTS; from donglaotts import Phonemes, phonemize; print(phonemize('Xin chào'))"
           .venv/bin/donglaotts --help
+  rust:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: rust}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --release
