@@ -23,7 +23,7 @@ static double nowms() { return std::chrono::duration<double, std::milli>(std::ch
 #endif
 
 struct LayerW { ggml_tensor *an_w, *an_b, *qkv, *out, *fn_w, *fn_b, *up, *down; };
-struct HeadW { ggml_tensor *ln_w, *ln_b, *m0_w, *m0_b, *m1_w, *m1_b, *ada_w, *ada_b; };
+struct HeadW { ggml_tensor *ln_w, *ln_b, *m0_w, *m0_b, *m1_w, *m1_b, *ada_w, *ada_b, *spk_w; };
 
 struct LM::Impl {
     const Weights& w;
@@ -33,6 +33,8 @@ struct LM::Impl {
     ggml_tensor *in_proj, *audio_cond, *bos_before_voice, *voice_proj, *tok_embd, *out_norm_w, *out_norm_b, *eos_w, *eos_b;
     ggml_tensor *h_cond_w, *h_cond_b, *h_tcond, *h_in_w, *h_in_b, *h_fada_w, *h_fada_b, *h_flin_w, *h_flin_b;
     const HParams& hp;
+    ggml_tensor *speaker_proj = nullptr, *h_fspk_w = nullptr;  // v2 only
+    std::vector<float> spk;                                      // speaker embedding of the current utterance (v2)
     ggml_backend_t backend = nullptr;
     ggml_threadpool_t pool = nullptr;
     ggml_gallocr_t galloc = nullptr;       // one-frame steps (same graph every time)
@@ -54,13 +56,18 @@ struct LM::Impl {
         for (int b = 0; b < hp.head_blocks; b++) {
             const std::string p = "head.blk." + std::to_string(b) + ".";
             heads.push_back({w.get(p + "ln.weight"), w.get(p + "ln.bias"), w.get(p + "mlp0.weight"), w.get(p + "mlp0.bias"), w.get(p + "mlp1.weight"), w.get(p + "mlp1.bias"),
-                             w.get(p + "ada.weight"), w.get(p + "ada.bias")});
+                             w.get(p + "ada.weight"), w.get(p + "ada.bias"), hp.speaker_dim ? w.get(p + "spk.weight") : nullptr});
         }
         in_proj = w.get("in_proj.weight"); audio_cond = w.get("audio_cond"); bos_before_voice = w.get("bos_before_voice"); voice_proj = w.get("voice_proj.weight");
         tok_embd = w.get("tok_embd.weight"); out_norm_w = w.get("out_norm.weight"); out_norm_b = w.get("out_norm.bias"); eos_w = w.get("eos.weight"); eos_b = w.get("eos.bias");
         h_cond_w = w.get("head.cond_embed.weight"); h_cond_b = w.get("head.cond_embed.bias"); h_tcond = w.get("head.tcond");
         h_in_w = w.get("head.in_proj.weight"); h_in_b = w.get("head.in_proj.bias");
         h_fada_w = w.get("head.final.ada.weight"); h_fada_b = w.get("head.final.ada.bias"); h_flin_w = w.get("head.final.linear.weight"); h_flin_b = w.get("head.final.linear.bias");
+        if (hp.speaker_dim) {
+            speaker_proj = w.get("speaker_proj.weight");
+            h_fspk_w = w.get("head.final.spk.weight");
+            spk.resize(hp.speaker_dim);
+        }
         ggml_cpu_init();
         backend = ggml_backend_cpu_init();
         set_threads(n_threads);
@@ -114,7 +121,8 @@ struct LM::Impl {
     void run(int pos0, const int32_t* tokens, int nt, const float* voice, int nv, const float* latent, const float* noise, float* latent_out, float* eos_out) {
         const int d = hp.d_model, H = hp.n_heads, D = hp.head_dim, L = hp.n_layers, ld = hp.latent_dim;
         const bool prefill = nt > 0 || nv > 0;
-        const int n_prefix = prefill ? 1 + nv + nt : 0;
+        const int n_spk = hp.speaker_dim ? 1 : 0;  // v2: one speaker token between bos and the prompt
+        const int n_prefix = prefill ? 1 + n_spk + nv + nt : 0;
         const int T = n_prefix + 1;  // + the latent token
         const int n_kv = pos0 + T;
         if (n_kv > n_ctx) throw std::runtime_error("context window exceeded");
@@ -128,13 +136,15 @@ struct LM::Impl {
         ggml_tensor* t_latent = ggml_new_tensor_2d(c, GGML_TYPE_F32, ld, 1); ggml_set_input(t_latent);
         ggml_tensor* t_noise = ggml_new_tensor_2d(c, GGML_TYPE_F32, ld, 1); ggml_set_input(t_noise);
         ggml_tensor* t_pos = ggml_new_tensor_1d(c, GGML_TYPE_I32, T); ggml_set_input(t_pos);
-        ggml_tensor *t_tok = nullptr, *t_voice = nullptr, *t_mask = nullptr;
+        ggml_tensor *t_tok = nullptr, *t_voice = nullptr, *t_mask = nullptr, *t_spk = nullptr;
+        if (hp.speaker_dim) { t_spk = ggml_new_tensor_2d(c, GGML_TYPE_F32, hp.speaker_dim, 1); ggml_set_input(t_spk); }
 
         ggml_tensor* x = linear(c, in_proj, nullptr, t_latent);
         x = ggml_add(c, x, audio_cond);  // [d, 1]
         if (prefill) {
             ggml_tensor* bos = ggml_reshape_2d(c, bos_before_voice, d, 1);
             ggml_tensor* pre = bos;
+            if (t_spk) pre = ggml_concat(c, pre, ggml_mul_mat(c, speaker_proj, t_spk), 1);
             if (nv > 0) {
                 t_voice = ggml_new_tensor_2d(c, GGML_TYPE_F32, ld, nv); ggml_set_input(t_voice);
                 pre = ggml_concat(c, pre, ggml_mul_mat(c, voice_proj, t_voice), 1);
@@ -188,6 +198,7 @@ struct LM::Impl {
         for (int b = 0; b < hp.head_blocks; b++) {
             const HeadW& HW = heads[b];
             ggml_tensor* mod = linear(c, HW.ada_w, HW.ada_b, y);  // [3d, 1]
+            if (t_spk) mod = ggml_add(c, mod, ggml_mul_mat(c, HW.spk_w, t_spk));
             ggml_tensor* shift = ggml_view_1d(c, mod, d, 0);
             ggml_tensor* scale = ggml_view_1d(c, mod, d, d * fs);
             ggml_tensor* gate = ggml_view_1d(c, mod, d, 2 * d * fs);
@@ -199,6 +210,7 @@ struct LM::Impl {
             hh = ggml_add(c, hh, ggml_mul(c, gate, n));
         }
         ggml_tensor* mod = linear(c, h_fada_w, h_fada_b, y);  // [2d, 1]
+        if (t_spk) mod = ggml_add(c, mod, ggml_mul_mat(c, h_fspk_w, t_spk));
         ggml_tensor* shift = ggml_view_1d(c, mod, d, 0);
         ggml_tensor* scale = ggml_view_1d(c, mod, d, d * fs);
         ggml_tensor* n = layer_norm(c, hh, nullptr, nullptr, 1e-6f);
@@ -221,6 +233,7 @@ struct LM::Impl {
         for (int i = 0; i < T; i++) pos[i] = pos0 + i;
         ggml_backend_tensor_set(t_pos, pos.data(), 0, T * sizeof(int32_t));
         if (t_tok) ggml_backend_tensor_set(t_tok, tokens, 0, nt * sizeof(int32_t));
+        if (t_spk) ggml_backend_tensor_set(t_spk, spk.data(), 0, spk.size() * sizeof(float));
         if (t_voice) ggml_backend_tensor_set(t_voice, voice, 0, (size_t)nv * ld * sizeof(float));
         if (t_mask) {
             std::vector<ggml_fp16_t> m((size_t)n_kv * GGML_PAD(T, MASK_PAD), ggml_fp32_to_fp16(-INFINITY));
@@ -242,8 +255,16 @@ LM::~LM() = default;
 void LM::set_threads(int n) { p_->set_threads(n); }
 void LM::prefill(const int32_t* tokens, int nt, const float* voice, int nv, const float* latent, const float* noise, float* latent_out, float* eos_out) {
     if (nt <= 0 && nv <= 0) throw std::runtime_error("prefill needs tokens or a voice");
+    const HParams& hp = p_->hp;
+    const int tokens_voice = hp.voice_tokens(nv);
+    if (hp.speaker_dim) {  // v2: split the voice into speaker embedding and prompt latents
+        hp.check_voice(voice, nv);
+        p_->spk.assign(voice, voice + hp.speaker_dim);
+        voice += hp.speaker_dim;
+        nv -= hp.speaker_rows();
+    }
     p_->run(0, tokens, nt, voice, nv, latent, noise, latent_out, eos_out);
-    pos_ = 1 + nv + nt + 1;
+    pos_ = 1 + tokens_voice + nt + 1;
 }
 void LM::step(const float* latent, const float* noise, float* latent_out, float* eos_out) {
     if (pos_ == 0) throw std::runtime_error("step before prefill");

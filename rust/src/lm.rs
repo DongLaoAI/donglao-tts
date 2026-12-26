@@ -46,7 +46,17 @@ struct HeadBlock {
     ada: Matrix,
 }
 
+/// DongLao-TTS v2: a speaker embedding adds one prompt token and a term to every modulation of the flow head.
+struct Speaker {
+    /// Values of the embedding; a voice starts with `dim / LATENT` rows that hold it.
+    dim: usize,
+    token: Matrix,
+    blocks: Vec<Matrix>,
+    last: Matrix,
+}
+
 pub struct Lm {
+    speaker: Option<Speaker>,
     pub d: usize,
     heads: usize,
     head_dim: usize,
@@ -78,6 +88,8 @@ pub struct Cache {
     v: Vec<f32>,
     capacity: usize,
     pub len: usize,
+    /// The speaker terms of the flow head (v2), computed once by `Lm::prompt`: `[blocks * 3 d + 2 d]`, empty for v1.
+    modulation: Vec<f32>,
 }
 
 /// Rows of the input that belong to one utterance. Its cache must have room for them.
@@ -133,7 +145,25 @@ impl Lm {
             }
         }
         let (vocab, _, _, _) = g.matrix("tok_embd.weight")?;
+        let speaker = match g.meta.contains_key("donglaotts.speaker_dim") {
+            false => None,
+            true => {
+                let dim = u("speaker_dim")?;
+                if dim == 0 || dim % LATENT != 0 {
+                    return Err(Error::new("unsupported speaker embedding size"));
+                }
+                Some(Speaker {
+                    dim,
+                    token: m("speaker_proj", d, dim)?,
+                    blocks: (0..u("head_blocks")?)
+                        .map(|i| m(&format!("head.blk.{i}.spk"), 3 * d, dim))
+                        .collect::<Result<_>>()?,
+                    last: m("head.final.spk", 2 * d, dim)?,
+                })
+            }
+        };
         Ok(Lm {
+            speaker,
             layers,
             blocks,
             embeddings: g.values("tok_embd.weight", vocab * d)?,
@@ -167,15 +197,48 @@ impl Lm {
             v: vec![0.0; n],
             capacity,
             len: 0,
+            modulation: Vec::new(),
         }
     }
 
-    /// Input rows of a new utterance: `[bos | voice | phonemes | bos latent]`.
-    pub fn prompt(&self, tokens: &[u32], voice: &[f32], pool: &Pool) -> Vec<f32> {
+    /// Rows at the start of a voice that hold the speaker embedding (0 for v1).
+    pub fn speaker_rows(&self) -> usize {
+        self.speaker.as_ref().map_or(0, |s| s.dim / LATENT)
+    }
+
+    /// Fails unless `voice` fits the model: a v2 voice starts with a speaker embedding of unit length.
+    pub fn check_voice(&self, voice: &[f32]) -> Result<()> {
+        let Some(s) = &self.speaker else { return Ok(()) };
+        let norm = voice.get(..s.dim).map_or(0.0, |e| e.iter().map(|v| v * v).sum::<f32>().sqrt());
+        if voice.len() <= s.dim || (norm - 1.0).abs() > 0.02 {
+            return Err(Error::new(
+                "not a DongLao-TTS v2 voice: it must start with the unit-norm speaker embedding (a v1 voice?)",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Input rows of a new utterance: `[bos | speaker (v2) | voice | phonemes | bos latent]`. The speaker embedding of a v2
+    /// voice (see `check_voice`) is also turned into the flow-head terms kept in `cache`.
+    pub fn prompt(&self, cache: &mut Cache, tokens: &[u32], voice: &[f32], pool: &Pool) -> Vec<f32> {
         let mut x = self.bos.clone();
+        let mut voice = voice;
+        if let Some(s) = &self.speaker {
+            let (embedding, latents) = voice.split_at(s.dim);
+            voice = latents;
+            x.resize(2 * self.d, 0.0);
+            s.token.apply(embedding, &mut x[self.d..], pool);
+            cache.modulation = vec![0.0; (s.blocks.len() * 3 + 2) * self.d];
+            let mut at = 0;
+            for matrix in s.blocks.iter().chain([&s.last]) {
+                matrix.apply(embedding, &mut cache.modulation[at..at + matrix.rows], pool);
+                at += matrix.rows;
+            }
+        }
         if !voice.is_empty() {
-            x.resize(self.d + voice.len() / LATENT * self.d, 0.0);
-            self.voice_proj.apply(voice, &mut x[self.d..], pool);
+            let at = x.len();
+            x.resize(at + voice.len() / LATENT * self.d, 0.0);
+            self.voice_proj.apply(voice, &mut x[at..], pool);
         }
         for &t in tokens {
             x.extend_from_slice(&self.embeddings[t as usize * self.d..][..self.d]);
@@ -291,8 +354,18 @@ impl Lm {
                 .zip(scale)
                 .for_each(|((u, shift), scale)| *u += *u * scale + shift);
         };
-        for b in &self.blocks {
+        // v2: the speaker terms of row i start at `offset` of its cache
+        let speaker = |mods: &mut [f32], offset: usize| {
+            for (row, s) in mods.chunks_exact_mut(mods.len() / n).zip(segments) {
+                if !s.cache.modulation.is_empty() {
+                    let width = row.len();
+                    add(row, &s.cache.modulation[offset..][..width]);
+                }
+            }
+        };
+        for (i, b) in self.blocks.iter().enumerate() {
             b.ada.apply(&y, &mut mods, pool);
+            speaker(&mut mods, i * 3 * d);
             b.norm.apply(&h, &mut u, 1e-6);
             u.chunks_exact_mut(d)
                 .zip(mods.chunks_exact(3 * d))
@@ -306,6 +379,7 @@ impl Lm {
         }
         let mods = &mut mods[..n * 2 * d];
         self.final_ada.apply(&y, mods, pool);
+        speaker(mods, self.blocks.len() * 3 * d);
         for ((h, u), m) in h.chunks_exact(d).zip(u.chunks_exact_mut(d)).zip(mods.chunks_exact(2 * d)) {
             layer_norm(h, u, None, 1e-6);
             modulate(u, m);

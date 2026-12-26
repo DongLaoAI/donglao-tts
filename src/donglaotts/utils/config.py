@@ -17,6 +17,7 @@ class FlowConfig(StrictModel):
 
     dim: int
     depth: int
+    speaker_dim: int = 0  # > 0: DongLao-TTS v2, a speaker embedding conditions the head (AdaLN) and the backbone prefix
 
 
 class FlowLMTransformerConfig(StrictModel):
@@ -89,6 +90,8 @@ def load_config(yaml_path: str | Path, assets_dir: str | Path | None = None, ove
     """Read a model config. `overrides` are dotted-path edits ({"flow_lm.transformer.num_layers": 12});
     `assets_dir` is where relative `codec.path` / `lookup_table.tokenizer_path` live (e.g. `weights/v1`)."""
     path = Path(yaml_path)
+    if not path.exists() and path.parts[:1] == ("v2",):  # built-in v2 configs: v2/teacher.yaml, v2/student.yaml
+        path = CONFIGS_DIR.parent.parent / "donglaottsv2" / "config" / Path(*path.parts[1:])
     if not path.exists() and (CONFIGS_DIR / path).exists():
         path = CONFIGS_DIR / path
     if not path.exists():

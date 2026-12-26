@@ -10,6 +10,7 @@ import logging
 from collections.abc import Callable
 
 import torch
+import torch.nn.functional as F
 from torch import nn
 from typing_extensions import Self
 
@@ -94,6 +95,15 @@ class FlowLMModel(nn.Module):
             return None
         return self.condition_provider(batch, duration_delta)
 
+    def voice_prefix(self, voice: torch.Tensor) -> torch.Tensor:
+        """Backbone prefix [N, dim] of one voice prompt (after bos_before_voice, before the phonemes)."""
+        weight = self.voice_proj_weight
+        return F.linear(voice.to(weight.device, weight.dtype), weight)
+
+    def head_net(self, voices: list[torch.Tensor]) -> FlowNet:
+        """The sampler head for a batch with these voices (v2 binds the speaker embeddings here)."""
+        return self.flow_net
+
     def embed_audio(self, sequence: torch.Tensor, **conditions) -> torch.Tensor:
         """input_linear of the (BOS-resolved) latents [B, S, ldim] plus the global conditions."""
         x = self.input_linear(sequence)
@@ -103,15 +113,16 @@ class FlowLMModel(nn.Module):
     @classmethod
     def from_pydantic_config(cls, config: FlowLMConfig, latent_dim: int) -> Self:
         d_model = config.transformer.d_model
-        flow_mlp = SimpleMLPAdaLN(
-            latent_dim,
-            config.flow.dim,
-            latent_dim,
-            config.z_dim or d_model,
-            config.flow.depth,
-            num_time_conds=2,
-            time_norm=config.time_norm,
-        )
+        head_args = (latent_dim, config.flow.dim, latent_dim, config.z_dim or d_model, config.flow.depth)
+        head_kwargs = {"num_time_conds": 2, "time_norm": config.time_norm}
+        speaker = {}
+        if config.flow.speaker_dim:  # DongLao-TTS v2: a speaker embedding conditions the head and the prefix
+            from donglaottsv2.model import SpeakerMLPAdaLN
+
+            flow_mlp = SpeakerMLPAdaLN(*head_args, speaker_dim=config.flow.speaker_dim, **head_kwargs)
+            speaker = {"speaker_dim": config.flow.speaker_dim}
+        else:
+            flow_mlp = SimpleMLPAdaLN(*head_args, **head_kwargs)
         conditioner = LUTConditioner(
             n_bins=config.lookup_table.n_bins,
             tokenizer_path=str(config.lookup_table.tokenizer_path),
@@ -130,4 +141,5 @@ class FlowLMModel(nn.Module):
             insert_bos_before_voice=config.insert_bos_before_voice,
             z_dim=config.z_dim,
             condition_provider=provider,
+            **speaker,
         )

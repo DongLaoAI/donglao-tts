@@ -22,10 +22,14 @@ def build_sequences_with_conditions(
     fl: FlowLMModel,
     num_voice_prompt_frames: torch.Tensor | None = None,
     force_null: bool = False,
+    speaker: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Assemble per-sample [beginning_of_prefix, voice_conditioning,
     text_conditioning, beginning_of_sequence, target_audio] rows,
     right-padded to equal length.
+
+    v2 (a model with `lm_speaker_proj`): one speaker token sits between the BOS and the voice latents and is kept or
+    dropped together with them.
 
     Fully tensorized (no per-row python ints): scatter-placement from
     tensor offsets, so the whole forward stays traceable and returns
@@ -72,27 +76,37 @@ def build_sequences_with_conditions(
     text_emb = fl.conditioner(text_pad_cpu.to(device)).to(dtype)
     t_len_cpu = text_lens_cpu * keep_text_cpu
 
-    prefix_lengths_cpu = 1 + v_len_cpu + t_len_cpu
+    proj = getattr(fl, "lm_speaker_proj", None)
+    if proj is not None and speaker is None:
+        raise ValueError("this model has a speaker token: the batch has no speaker embeddings (data.speaker_emb)")
+    s_len_cpu = keep_voice_cpu.long() if proj is not None else torch.zeros(B, dtype=torch.long)
+
+    prefix_lengths_cpu = 1 + s_len_cpu + v_len_cpu + t_len_cpu
     max_len = int((prefix_lengths_cpu + T_audio).max())
-    v_len, t_len = v_len_cpu.to(device), t_len_cpu.to(device)
+    v_len, t_len, s_len = v_len_cpu.to(device), t_len_cpu.to(device), s_len_cpu.to(device)
     prefix_lengths = prefix_lengths_cpu.to(device)
     x = torch.zeros(B, max_len, audio_emb.shape[-1], device=device, dtype=dtype)
 
     # bos_before_voice at position 0 of every row.
     x[:, 0] = fl.bos_before_voice[0].to(dtype)
     rows = torch.arange(B, device=device)
-    # voice: positions 1 .. 1+v_len
-    vpos = 1 + torch.arange(Tv, device=device)
+    # voice: positions 1+s_len .. 1+s_len+v_len
+    vpos = 1 + s_len[:, None] + torch.arange(Tv, device=device)[None, :]
     vmask = torch.arange(Tv, device=device)[None, :] < v_len[:, None]
-    x[rows[:, None].expand(-1, Tv)[vmask], vpos[None, :].expand(B, -1)[vmask]] = voice_emb.to(dtype)[vmask]
-    # text: positions 1+v_len .. 1+v_len+t_len
-    tpos = 1 + v_len[:, None] + torch.arange(Lmax, device=device)[None, :]
+    x[rows[:, None].expand(-1, Tv)[vmask], vpos[vmask]] = voice_emb.to(dtype)[vmask]
+    # text: positions 1+s_len+v_len .. +t_len
+    tpos = 1 + s_len[:, None] + v_len[:, None] + torch.arange(Lmax, device=device)[None, :]
     tmask = torch.arange(Lmax, device=device)[None, :] < t_len[:, None]
     x[rows[:, None].expand(-1, Lmax)[tmask], tpos[tmask]] = text_emb[tmask]
     # Zero-weighted use of the text embeddings: keeps the text LUT in the
     # autograd graph when every row of a rank's batch drops text (possible
     # under CFG dropout), which find_unused_parameters=False requires.
     x[:, 0] = x[:, 0] + 0.0 * text_emb.sum()
+    if proj is not None:
+        spk_emb = proj(speaker.to(device, proj.weight.dtype)).to(dtype)  # [B, dim]
+        kept = keep_voice_cpu.to(device)
+        x[rows[kept], 1] = spk_emb[kept]
+        x[:, 0] = x[:, 0] + 0.0 * spk_emb.sum()  # keeps the projection in the graph when every row dropped it
     # audio: positions prefix .. prefix+T_audio (always full)
     apos = prefix_lengths[:, None] + torch.arange(T_audio, device=device)[None, :]
     x[rows[:, None].expand(-1, T_audio).reshape(-1), apos.reshape(-1)] = audio_emb.reshape(-1, audio_emb.shape[-1])

@@ -24,7 +24,7 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
 dependencies = [
-    "donglaotts>=1.0.3",   # text front end, built-in voices and downloads; its core needs neither PyTorch nor ONNX Runtime
+    "donglaotts>=1.1.0",   # text front end, built-in voices and downloads; its core needs neither PyTorch nor ONNX Runtime
     "numpy>=1.26",
 ]
 

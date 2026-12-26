@@ -114,7 +114,8 @@ def test_voice_encoder_alone_matches_onnx_tts_and_needs_only_three_files(tmp_pat
     only = tmp_path / "enc_only"
     only.mkdir()
     for f in FILES:
-        shutil.copy(ONNX / f, only / f)
+        if (ONNX / f).exists():  # speaker.* is only in a v2 export
+            shutil.copy(ONNX / f, only / f)
     t = np.arange(24000 * 4) / 24000
     clip = (0.3 * np.sin(2 * np.pi * 180 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
 

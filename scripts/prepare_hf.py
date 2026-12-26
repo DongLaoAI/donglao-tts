@@ -2,6 +2,7 @@
 """Stage the release for Hugging Face: one upload folder per repository, each with a Vietnamese README.md (the default card) and an English README.en.md.
 
     python scripts/prepare_hf.py --owner MY_HF_NAME [--weights weights/v1] [--out hf_release]
+    python scripts/prepare_hf.py --owner MY_HF_NAME --weights weights/v2       # DongLao-TTS-v2
 
 Creates (files are hard-linked from --weights, so no extra disk space; copied when that is not possible):
     hf_release/DongLao-TTS-v1               PyTorch student + teacher (safetensors), codec, phonemes
@@ -172,15 +173,25 @@ def write_cards(dst: Path, tpl: str, values: dict[str, str]) -> None:
         (dst / name).write_text(render(f"{tpl}.{lang}.md", lang, values), encoding="utf-8")
 
 
+def size_of(path: Path) -> str:
+    """Download size of a staged repository (cards and logos not counted), as written on the v2 cards."""
+    files = [f for f in path.rglob("*") if f.is_file() and f.suffix != ".md" and "assets" not in f.parts]
+    mib = sum(f.stat().st_size for f in files) / 2**20
+    return f"{mib / 1024:.1f} GiB" if mib >= 1024 else f"{mib:.0f} MiB"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--owner", required=True, help="Hugging Face user or organisation")
     ap.add_argument("--github-owner", default=None, help="GitHub owner of the code repository (default: --owner)")
     ap.add_argument("--weights", default=str(ROOT / "weights" / "v1"))
     ap.add_argument("--out", default=str(ROOT / "hf_release"))
-    ap.add_argument("--name", default="DongLao-TTS-v1")
+    ap.add_argument("--name", default=None, help="repository name (default: DongLao-TTS-v1 or -v2, from the weights)")
     a = ap.parse_args()
     w, out = Path(a.weights), Path(a.out)
+    v2 = (w / "pytorch" / "speaker_encoder").is_dir()
+    a.name = a.name or ("DongLao-TTS-v2" if v2 else "DongLao-TTS-v1")
+    cards: list[tuple[Path, str, dict[str, str]]] = []  # written once every file is staged (v2 cards state the sizes)
     base = f"{a.owner}/{a.name}"
     common = dict(OWNER=a.github_owner or a.owner, BASE=base)
     pt = w / "pytorch"
@@ -194,16 +205,20 @@ def main() -> None:
         link(f, d / "codec" / f.name)
     link(pt / "phonemes.json", d / "phonemes.json")
     link(w / "release.json", d / "release.json")
-    for f in (HF / "samples").rglob("*"):
-        if f.is_file():
-            link(f, d / "samples" / f.relative_to(HF / "samples"))
-    write_cards(d, "DongLao-TTS-v1", common)
+    if v2:
+        for f in (pt / "speaker_encoder").iterdir():
+            link(f, d / "speaker_encoder" / f.name)
+    else:  # the audio samples were made with v1
+        for f in (HF / "samples").rglob("*"):
+            if f.is_file():
+                link(f, d / "samples" / f.relative_to(HF / "samples"))
+    cards.append((d, "DongLao-TTS-v2" if v2 else "DongLao-TTS-v1", common))
     jobs.append((a.name, str(d)))
 
     d = out / f"{a.name}-onnx"
     for f in (w / "onnx" / "student").iterdir():
         link(f, d / f.name)
-    write_cards(d, "onnx", common)
+    cards.append((d, "onnx-v2" if v2 else "onnx", common))
     jobs.append((d.name, str(d)))
 
     for prec, p in PRECISIONS.items():
@@ -220,8 +235,17 @@ def main() -> None:
             PRECISION_NOTE_EN=p["NOTE_EN"],
             PRECISION_NOTE_VI=p["NOTE_VI"],
         )
-        write_cards(d, "gguf", vals)
+        if v2:
+            vals = dict(common, PRECISION=prec, SIZE=size_of(d))
+        cards.append((d, "gguf-v2" if v2 else "gguf", vals))
         jobs.append((d.name, str(d)))
+
+    sizes = {}
+    if v2:
+        keys = dict(SIZE_PT="", SIZE_ONNX="-onnx", SIZE_F32="-f32-gguf", SIZE_F16="-f16-gguf", SIZE_Q8="-q8_0-gguf")
+        sizes = {k: size_of(out / f"{a.name}{suffix}") for k, suffix in keys.items()}
+    for d, template, values in cards:
+        write_cards(d, template, {**values, **sizes})
 
     sh = [
         "#!/usr/bin/env bash",

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -18,9 +19,20 @@ namespace dtts {
 struct HParams {
     int sample_rate = 24000, frame_size = 1920, latent_dim = 64, d_model = 512, n_layers = 6, n_heads = 8, head_dim = 64, ffn_dim = 2048;
     int head_blocks = 6, max_voice_prompt_frames = 62, eos_countdown = 4;
+    int speaker_dim = 0;  // > 0: DongLao-TTS v2, the first speaker_rows() rows of a voice are the speaker embedding
     float frame_rate = 12.5f, temp = 0.7f, eos_threshold = -2.0f, max_sec = 20.f, fade_in_ms = 20.f, fade_out_ms = 40.f, rope_max_period = 10000.f;
     std::vector<std::string> vocab;
     std::vector<int> decoder_states;  // (channels, length) pairs
+    int speaker_rows() const { return speaker_dim / latent_dim; }
+    // backbone positions a voice of nv rows takes (v2: the speaker rows become one token)
+    int voice_tokens(int nv) const { return speaker_dim ? nv - speaker_rows() + 1 : nv; }
+    // throws unless `voice` fits the model (v2: speaker embedding of unit norm in front of the prompt latents)
+    void check_voice(const float* voice, int nv) const {
+        if (!speaker_dim) return;
+        double sq = 0;
+        if (voice && nv > speaker_rows()) for (int i = 0; i < speaker_dim; i++) sq += (double)voice[i] * voice[i];
+        if (!(std::abs(std::sqrt(sq) - 1.0) <= 0.02)) throw std::invalid_argument("not a DongLao-TTS v2 voice: it must start with the unit-norm speaker embedding (a v1 voice?)");
+    }
 };
 
 // A GGUF file: weights stay in the memory-mapped file (no copy); tensors are looked up by name.

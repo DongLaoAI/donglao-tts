@@ -64,6 +64,7 @@ class SubprocessDataLoader:
         shuffle_block_units: int = 0,
         warm_window: bool = False,
         phones: str | None = None,
+        speaker_emb: str | None = None,
     ):
         ctx = torch_mp.get_context("spawn")
         self._queue = ctx.Queue(maxsize=depth)
@@ -85,6 +86,7 @@ class SubprocessDataLoader:
                 "prompt_trim_max_sec": prompt_trim_max_sec,
                 "final_punct_dropout": final_punct_dropout,
                 "phones": phones,
+                "speaker_emb": speaker_emb,
                 "shuffle_block_units": shuffle_block_units,
                 "warm_window": warm_window,
                 "block_seed": seed,  # same in every loader process: they all follow the same window of pack files

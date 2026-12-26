@@ -131,6 +131,7 @@ class OnnxEngine:
 
         self.tts = OnnxTTS(str(onnx_dir(release)))
         self.sample_rate = self.tts.sample_rate
+        self.speaker_voice = self.tts.speaker_voice
         self._lock = threading.Lock()
 
     def encode_voice(self, wav, sample_rate=None) -> np.ndarray:
@@ -157,7 +158,7 @@ class OnnxEngine:
                 temp=temperature,
                 eos_threshold=eos_threshold,
                 max_sec=max_seconds,
-                seed=seed or 0,
+                seed=seed,
                 pauses=pauses,
             )
         return _result(wav, self.sample_rate, 1)
@@ -188,6 +189,8 @@ class GgufEngine:
         self.tts = CppTTS(str(model), lib=str(files[1]), vocab=str(vocab) if vocab else None)
         self.sample_rate = self.tts.sample_rate
         self._enc_dir = onnx_dir(release)
+        self.speaker_voice = getattr(self.tts, "speaker_dim", 0) > 0
+        self.default_seed = 42 if self.speaker_voice else 0
         self._enc = None
         self._lock = threading.Lock()
 
@@ -237,7 +240,7 @@ class GgufEngine:
                         )
                     )
                 run = self.tts.synthesize_phonemes if isinstance(text, Phonemes) else self.tts.synthesize
-                wav, _ = run(s, voice, seed=(seed or 0) + i, **kw)
+                wav, _ = run(s, voice, seed=(self.default_seed if seed is None else seed) + i, **kw)
                 parts.append(wav)
         return _result(np.concatenate(parts) if parts else np.zeros(0, np.float32), self.sample_rate, len(sentences))
 

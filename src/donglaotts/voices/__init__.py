@@ -64,10 +64,17 @@ def _check(voice_id: str) -> str:
     return voice_id
 
 
-def load_builtin(voice_id: str) -> np.ndarray:
-    """Voice prompt latents [frames, 64] float32 of a built-in voice (the same format as `save_voice` / `load_voice`)."""
+def load_builtin(voice_id: str, speaker: bool = False) -> np.ndarray:
+    """Voice prompt latents [frames, 64] float32 of a built-in voice (the same format as `save_voice` / `load_voice`).
+    speaker=True: the DongLao-TTS v2 voice [4 + frames, 64], with the speaker embedding in front (`donglaottsv2.voice`)."""
     with np.load(DIR / "voices.npz") as z:
-        return z[_check(voice_id)].astype(np.float32)
+        latents = z[_check(voice_id)].astype(np.float32)
+    if not speaker:
+        return latents
+    from donglaottsv2.voice import pack_voice
+
+    with np.load(DIR / "speakers.npz") as z:
+        return pack_voice(z[voice_id], latents)
 
 
 def audio_path(voice_id: str) -> Path:

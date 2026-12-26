@@ -24,7 +24,7 @@ import soundfile as sf
 from donglaotts.prompt import trim_prompt
 from donglaotts.resample import resample
 
-FILES = ["config.json", "encoder.onnx", "encoder.weights"]
+FILES = ["config.json", "encoder.onnx", "encoder.weights", "speaker.onnx", "speaker.weights"]  # speaker: v2
 
 
 def prepare_reference(
@@ -50,6 +50,7 @@ class VoiceEncoder:
         cfg = json.loads((self.dir / "config.json").read_text())
         self.sample_rate, self.frame_size = cfg["sample_rate"], cfg["frame_size"]
         self.max_sec = float(cfg["max_voice_prompt_sec"])
+        self.speaker_voice = bool(cfg.get("speaker_dim"))  # v2: the voice starts with the speaker embedding
         self.threads = threads
         self._session: ort.InferenceSession | None = None
 
@@ -74,7 +75,14 @@ class VoiceEncoder:
             so.log_severity_level = 3
             self._session = ort.InferenceSession(str(self.dir / "encoder.onnx"), so, providers=["CPUExecutionProvider"])
         out = self._session.run(None, {"wave": w[None, None]})[0].astype(np.float32)
-        return np.ascontiguousarray(out.reshape(-1, out.shape[-1]))
+        out = out.reshape(-1, out.shape[-1])
+        if self.speaker_voice:
+            from donglaottsv2.onnx_speaker import embed_reference
+            from donglaottsv2.voice import pack_voice
+
+            session = ort.InferenceSession(str(self.dir / "speaker.onnx"), providers=["CPUExecutionProvider"])
+            out = pack_voice(embed_reference(session, audio, sample_rate, self.sample_rate), out)
+        return np.ascontiguousarray(out)
 
     def release(self) -> None:
         """Free the encoder (about 300 MB) when it is no longer needed."""

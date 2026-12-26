@@ -47,6 +47,16 @@ class PrefixEmbed(nn.Module):
         return torch.cat([self.fl.bos_before_voice, v, t], dim=1)
 
 
+def flow_head(fl, z: torch.Tensor, noise: torch.Tensor, tcond: torch.Tensor) -> torch.Tensor:
+    """1-step LSD flow head with its constant time condition -> the next latent (x_0 + v(0, 1, x_0))."""
+    head = fl.flow_net
+    y_act = F.silu(head.cond_embed(z) + tcond)
+    h = head.input_proj(noise)
+    for block in head.res_blocks:
+        h = block(h, y_act)
+    return noise + head.final_layer(h, y_act)
+
+
 def scaled_qkv(fl) -> nn.ParameterList:
     """in_proj weights with the attention scale 1/sqrt(head_dim) folded into the q rows (rope is linear, so scaling before it is exact).
     Both step graphs use this one set, so their weights are byte-identical and can share one weights file."""
@@ -124,13 +134,10 @@ class LMStep(nn.Module):
             x = x + layer.linear2(F.gelu(layer.linear1(layer.norm2(x)), approximate=layer.gelu_approx))
         z = fl.out_norm(x[:, -1])  # [1, d]
         eos = fl.out_eos(z)[:, 0]  # [1]
-        head = fl.flow_net
-        y_act = F.silu(head.cond_embed(z) + self.tcond)
-        h = head.input_proj(noise)
-        for block in head.res_blocks:
-            h = block(h, y_act)
-        out = head.final_layer(h, y_act)
-        return (noise + out, eos, *present)  # lsd_decode, 1 step: x_0 + v(0, 1, x_0)
+        return (self.head(z, noise), eos, *present)
+
+    def head(self, z: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
+        return flow_head(self.fl, z, noise, self.tcond)
 
 
 class LMStepFast(nn.Module):
@@ -172,12 +179,9 @@ class LMStepFast(nn.Module):
             x = x + layer.linear2(F.gelu(layer.linear1(layer.norm2(x)), approximate=layer.gelu_approx))
         z = fl.out_norm(x)
         eos = fl.out_eos(z)[:, 0]
-        head = fl.flow_net
-        y_act = F.silu(head.cond_embed(z) + self.tcond)
-        h = head.input_proj(noise)
-        for block in head.res_blocks:
-            h = block(h, y_act)
-        return (noise + head.final_layer(h, y_act), eos, *present)
+        return (self.head(z, noise), eos, *present)
+
+    head = LMStep.head
 
 
 class LMStepBatch(nn.Module):
@@ -218,12 +222,9 @@ class LMStepBatch(nn.Module):
             x = x + layer.linear2(F.gelu(layer.linear1(layer.norm2(x)), approximate=layer.gelu_approx))
         z = fl.out_norm(x[:, -1])
         eos = fl.out_eos(z)[:, 0]
-        head = fl.flow_net
-        y_act = F.silu(head.cond_embed(z) + self.tcond)
-        h = head.input_proj(noise)
-        for block in head.res_blocks:
-            h = block(h, y_act)
-        return (noise + head.final_layer(h, y_act), eos, *present)
+        return (self.head(z, noise), eos, *present)
+
+    head = LMStep.head
 
 
 def fp16_storage(path: Path, min_bytes: int = 1024) -> None:
@@ -359,9 +360,8 @@ def _batch_example(lm_m, fl, cos_t, sin_t, pre_rows):
     return prefix, cos, sin, bias, tps
 
 
-def export_lm_batch(fl, qkv, lm_m, out: Path, cos_t, sin_t, ldim: int) -> LMStepBatch:
+def export_lm_batch(fl, bm, lm_m, out: Path, cos_t, sin_t, ldim: int, extra: dict) -> None:
     """lm_batch.onnx: prefill and steps for B rows in one graph (rows of different prompt length are left-padded and masked)."""
-    bm = LMStepBatch(fl, qkv).eval()
     nl, H, D, d = bm.n_layers, bm.heads, bm.hd, fl.dim
     pnames = [f"past_{kv}_{i}" for i in range(nl) for kv in "kv"]
     qnames = [f"present_{kv}_{i}" for i in range(nl) for kv in "kv"]
@@ -371,6 +371,7 @@ def export_lm_batch(fl, qkv, lm_m, out: Path, cos_t, sin_t, ldim: int) -> LMStep
         prefix,
         torch.randn(2, ldim),
         torch.randn(2, ldim),
+        *[v.repeat(2, 1) for v in extra.values()],
         cos,
         sin,
         bias,
@@ -387,17 +388,17 @@ def export_lm_batch(fl, qkv, lm_m, out: Path, cos_t, sin_t, ldim: int) -> LMStep
         "eos_logit": {0: "b"},
         **{n: {0: "b", 2: "past"} for n in pnames},
         **{n: {0: "b", 2: "total"} for n in qnames},
+        **{n: {0: "b"} for n in extra},
     }
     with torch.no_grad():
         _export(
             bm,
             ex,
             out / "lm_batch.onnx",
-            ["prefix", "latent", "noise", "cos", "sin", "bias", *pnames],
+            ["prefix", "latent", "noise", *extra, "cos", "sin", "bias", *pnames],
             ["next_latent", "eos_logit", *qnames],
             dyn,
         )
-    return bm
 
 
 def main(
@@ -423,7 +424,14 @@ def main(
     print(f"{variant} | {sum(p.numel() for p in fl.parameters()) / 1e6:.1f}M params | export -> {out}")
 
     qkv = scaled_qkv(fl)
-    prefix_m, lm_m, fast_m = PrefixEmbed(fl).eval(), LMStep(fl, qkv).eval(), LMStepFast(fl, qkv).eval()
+    classes = (PrefixEmbed, LMStep, LMStepFast, LMStepBatch)
+    speaker_dim = cfg_model.flow_lm.flow.speaker_dim
+    if speaker_dim:  # DongLao-TTS v2: the same graphs plus an "spk" input, and speaker.onnx
+        from donglaottsv2 import onnx_export as v2
+
+        classes = (v2.PrefixEmbed, v2.LMStep, v2.LMStepFast, v2.LMStepBatch)
+    prefix_m = classes[0](fl).eval()
+    lm_m, fast_m, batch_m = (c(fl, qkv).eval() for c in classes[1:])
     enc_m, dec_m = (
         Encoder(codec).eval(),
         Decoder(codec, fl.emb_mean, fl.emb_std).eval(),
@@ -434,6 +442,12 @@ def main(
 
     tokens = torch.randint(1, 60, (1, 40))
     voice = torch.randn(1, 62, ldim) * 0.5
+    extra: dict[str, torch.Tensor] = {}  # further inputs of the LM graphs
+    if speaker_dim:
+        voice = v2.example_voice(voice)
+        extra = {"spk": v2.speaker_of(voice)}
+    xv = tuple(extra.values())
+    xf = {k: v.numpy() for k, v in extra.items()}
     wav = torch.randn(1, 1, 1920 * 20) * 0.05
     lat = torch.randn(1, 25, ldim)
     past0 = [torch.zeros(1, H, 0, D) for _ in range(2 * nl)]
@@ -447,7 +461,7 @@ def main(
 
     with torch.no_grad():
         pre = prefix_m(tokens, voice)
-        o0 = lm_m(pre, torch.randn(1, ldim), torch.randn(1, ldim), *past0)
+        o0 = lm_m(pre, torch.randn(1, ldim), torch.randn(1, ldim), *xv, *past0)
         pos0 = pre.shape[1] + 1
         fdyn = {**{n: {2: "past"} for n in pnames}, **{n: {2: "total"} for n in qnames}}
         _export(
@@ -460,9 +474,9 @@ def main(
         )
         _export(
             lm_m,
-            (pre, torch.randn(1, ldim), torch.randn(1, ldim), *past0),
+            (pre, torch.randn(1, ldim), torch.randn(1, ldim), *xv, *past0),
             out / "lm_step.onnx",
-            ["prefix", "latent", "noise", *pnames],
+            ["prefix", "latent", "noise", *extra, *pnames],
             ["next_latent", "eos_logit", *qnames],
             {"prefix": {1: "tp"}, **fdyn},
         )
@@ -471,16 +485,17 @@ def main(
             (
                 torch.randn(1, ldim),
                 torch.randn(1, ldim),
+                *xv,
                 cos_t[pos0].view(1, 1, 1, -1),
                 sin_t[pos0].view(1, 1, 1, -1),
                 *o0[2:],
             ),
             out / "lm_step_fast.onnx",
-            ["latent", "noise", "cos", "sin", *pnames],
+            ["latent", "noise", *extra, "cos", "sin", *pnames],
             ["next_latent", "eos_logit", *qnames],
             fdyn,
         )
-        export_lm_batch(fl, qkv, lm_m, out, cos_t, sin_t, ldim)
+        export_lm_batch(fl, batch_m, lm_m, out, cos_t, sin_t, ldim, extra)
         _export(
             enc_m,
             (wav,),
@@ -545,9 +560,9 @@ def main(
         px = pre
         worst_lat = worst_eos = worst_kv = 0.0
         for s_ in range(13):
-            ref = lm_m(px, x, noises[s_], *t_past)
+            ref = lm_m(px, x, noises[s_], *xv, *t_past)
             outs = sess["lm_step"].run(
-                None, {"prefix": px.numpy(), "latent": x.numpy(), "noise": noises[s_].numpy(), **feed_past}
+                None, {"prefix": px.numpy(), "latent": x.numpy(), "noise": noises[s_].numpy(), **xf, **feed_past}
             )
             worst_lat = max(worst_lat, float(np.abs(outs[0] - ref[0].numpy()).max()))
             worst_eos = max(worst_eos, float(np.abs(outs[1] - ref[1].numpy()).max()))
@@ -580,7 +595,7 @@ def main(
         px = pre
         frames = []
         for s_ in range(12):
-            o = lm_m(px, x, orig_noise[s_].view(1, -1).float(), *t_past)
+            o = lm_m(px, x, orig_noise[s_].view(1, -1).float(), *xv, *t_past)
             frames.append(o[0])
             x, t_past, px = o[0], list(o[2:]), torch.zeros(1, 0, d)
         errs["rewrite_vs_generate"] = float((torch.cat(frames, 0) * fl.emb_std + fl.emb_mean - gen).abs().max())
@@ -591,12 +606,13 @@ def main(
         for s_ in range(12):
             pos = pos0 + s_
             nz = torch.randn(1, ldim) * 0.5**0.5
-            ref = lm_m(torch.zeros(1, 0, d), x, nz, *past_t)
+            ref = lm_m(torch.zeros(1, 0, d), x, nz, *xv, *past_t)
             got = sess["lm_step_fast"].run(
                 None,
                 {
                     "latent": x.numpy(),
                     "noise": nz.numpy(),
+                    **xf,
                     "cos": cos_t[pos].view(1, 1, 1, -1).numpy(),
                     "sin": sin_t[pos].view(1, 1, 1, -1).numpy(),
                     **dict(zip(pnames, [t.numpy() for t in past_t], strict=True)),
@@ -628,9 +644,11 @@ def main(
                     "sin": sin_t[posn].view(2, 1, 1, -1).numpy(),
                     "bias": np.where(ok, 0.0, -1e9).astype(np.float32)[:, None, None, :],
                 }
-            got = sess["lm_batch"].run(None, {"latent": x2.numpy(), "noise": bn.numpy(), **inp, **feed})
+            xf2 = {k: np.repeat(v, 2, axis=0) for k, v in xf.items()}
+            got = sess["lm_batch"].run(None, {"latent": x2.numpy(), "noise": bn.numpy(), **xf2, **inp, **feed})
             for r_ in range(2):
-                ref = lm_m(rows[r_] if s_ == 0 else torch.zeros(1, 0, d), x2[r_ : r_ + 1], bn[r_ : r_ + 1], *refs[r_])
+                x_in = rows[r_] if s_ == 0 else torch.zeros(1, 0, d)
+                ref = lm_m(x_in, x2[r_ : r_ + 1], bn[r_ : r_ + 1], *xv, *refs[r_])
                 refs[r_] = list(ref[2:])
                 worst_b = max(
                     worst_b,
@@ -688,6 +706,9 @@ def main(
         source=dict(variant=variant, opset=OPSET),
         parity=errs,
     )
+    if speaker_dim:
+        cfg.update(v2.export_speaker(weights, out, external, tol))
+        cfg["defaults"]["seed"] = 42
     (out / "config.json").write_text(json.dumps(cfg, indent=2))
 
     print(f"DONE in {time.time() - t0:.0f}s -> {out}")

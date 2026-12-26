@@ -79,6 +79,10 @@ class CppTTS:
         if not self.h:
             raise RuntimeError(L.dtts_last_error(None).decode())
         self.sample_rate = L.dtts_sample_rate(self.h)
+        self.speaker_dim = 0  # > 0: a v2 model, voices are [4 + frames, 64] (donglaottsv2.voice)
+        if hasattr(L, "dtts_speaker_dim"):
+            L.dtts_speaker_dim.argtypes = [C.c_void_p]
+            self.speaker_dim = L.dtts_speaker_dim(self.h)
         self.fe = None
         if frontend:
             from donglaotts.onnx.frontend import PhonemeFrontend

@@ -16,6 +16,7 @@
 *.weights
 *.npz
 !/src/donglaotts/voices/voices.npz
+!/src/donglaotts/voices/speakers.npz
 *.ckpt
 /bench.json
 wandb/

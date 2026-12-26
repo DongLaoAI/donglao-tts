@@ -48,6 +48,7 @@ Xong: `hello.wav` là giọng nói 24 kHz. Mỗi định dạng chỉ tải đú
 {{partial:voiceprompt_gguf}}
 {{partial:voices_gguf}}
 {{partial:api_gguf}}
+{{partial:output48k}}
 {{partial:pronunciation_gguf}}
 {{partial:siblings}}
 {{partial:speed}}

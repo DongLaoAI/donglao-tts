@@ -31,8 +31,8 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 
 Các trường form của `/api/tts`: `text` (bắt buộc); `voice` (tên giọng đã lưu) **hoặc** `reference` (tải lên đoạn giọng mẫu, chỉ dùng cho yêu cầu này);
 `variant` (`student`|`teacher`), `temperature` (0,05–1,5), `cfg` (1–4), `seed`, `eos_threshold`, `max_seconds` (1–30),
-`format` (`wav`|`flac`), `lang` (`auto`|`vi`|`en`, ngôn ngữ cho bước chuyển phoneme; `auto` = tiếng Việt nếu văn bản có chữ tiếng Việt),
-`speed` (0,5–2,0), `pitch` (−12…12 bán cung), `volume` (0–2, có giới hạn đỉnh). Tốc độ, cao độ, âm lượng được xử lý trên âm thanh sau khi tạo
+`format` (`wav`|`flac`|`mp3`; MP3 bitrate thay đổi, nhẹ, có nén mất dữ liệu), `lang` (`auto`|`vi`|`en`, ngôn ngữ cho bước chuyển phoneme; `auto` = tiếng Việt nếu văn bản có chữ tiếng Việt),
+`sample_rate` (`24000` mặc định = đầu ra gốc của mô hình, hoặc `48000` = mở rộng băng thông bằng DongLao-AudioSR, cần `pip install "donglaotts[sr]"`; header `X-Sample-Rate` cho biết tần số thực; 501 nếu chưa cài gói, 503 nếu không tải được mô hình), `speed` (0,5–2,0), `pitch` (−12…12 bán cung), `volume` (0–2, có giới hạn đỉnh). Tốc độ, cao độ, âm lượng được xử lý trên âm thanh sau khi tạo
 (WSOLA kéo giãn thời gian + resample, chỉ numpy); bản thân mô hình không điều khiển được các đại lượng này, nên thay đổi lớn sẽ nghe kém tự nhiên. Header phản hồi: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`, `X-Output-Id` (id của audio đã được lưu, xem bên dưới).
 
 **Khoảng nghỉ trong văn bản dài.** Văn bản dài được đọc từng câu và giữa các câu có khoảng lặng theo dấu kết thúc câu:

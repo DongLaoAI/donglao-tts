@@ -56,9 +56,11 @@ class TrainableTTS(nn.Module):
         num_voice_prompt_frames: torch.Tensor | None,
         cfg_dropout: bool,
         force_null: bool = False,
+        speaker: torch.Tensor | None = None,
+        keep_voice_out: list | None = None,
     ) -> torch.Tensor:
         """Teacher-forced backbone output [B, T, dim]: z[:, t] conditions the heads for frame t."""
-        x, prefix_lengths, _ = build_sequences_with_conditions(
+        x, prefix_lengths, keep_voice = build_sequences_with_conditions(
             self.args,
             normalized_latents,
             text_tokens,
@@ -67,7 +69,10 @@ class TrainableTTS(nn.Module):
             num_voice_prompt_frames=num_voice_prompt_frames,
             fl=module,
             force_null=force_null,
+            speaker=speaker,
         )
+        if keep_voice_out is not None:
+            keep_voice_out.append(keep_voice)
         out = module.out_norm(module.transformer(x, model_state=None))
         if module.z_proj is not None:
             out = module.z_proj(out)
@@ -83,6 +88,7 @@ class TrainableTTS(nn.Module):
         voice_latents: torch.Tensor,  # [B, Tv, C] raw codec latents
         update_stats: bool = False,
         num_voice_prompt_frames: torch.Tensor | None = None,  # [B] valid voice frames (rest is padding)
+        speaker: torch.Tensor | None = None,  # [B, 256] speaker embeddings (v2 models only)
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         fl = self.flow_lm
         C = latents.shape[-1]
@@ -92,12 +98,15 @@ class TrainableTTS(nn.Module):
 
         inputs = (normalized_latents, text_tokens, voice_latents, num_voice_prompt_frames)
 
-        z = self.backbone_z(fl, *inputs, cfg_dropout=self.training)  # [B, T, dim]
+        keep_voice: list = []
+        z = self.backbone_z(
+            fl, *inputs, cfg_dropout=self.training, speaker=speaker, keep_voice_out=keep_voice
+        )  # [B, T, dim]
 
         if self.distill_teacher is not None:
             # Latent CFG distillation: the student's backbone regresses onto the
             # teacher's guidance-combined output; flow/EOS heads stay frozen.
-            z_t = self.teacher_z(*inputs)
+            z_t = self.teacher_z(*inputs, speaker=speaker)
             shifted_mask = torch.cat([mask[:, :1], mask[:, :-1]], dim=1)
             denom = shifted_mask.sum().clamp(min=1)
 
@@ -124,8 +133,15 @@ class TrainableTTS(nn.Module):
         mask_flat = mask.unsqueeze(0).expand(fbm, -1, -1).reshape(-1)
         sel_z = z_flat[mask_flat]
         sel_target = target_flat[mask_flat]
+        head = partial(fl.flow_net, sel_z)
+        if speaker is not None:
+            # Same dropout draw as the backbone prefix: a row without a voice prompt has no speaker either.
+            spk = speaker.to(z.dtype) * keep_voice[0].to(z.device, z.dtype)[:, None]
+            spk_flat = spk[:, None, :].expand(-1, z.shape[1], -1)
+            spk_flat = spk_flat.unsqueeze(0).expand(fbm, -1, -1, -1).reshape(-1, spk.shape[-1])
+            head = partial(fl.flow_net, sel_z, spk=spk_flat[mask_flat])
         noise = torch.randn_like(sel_target)
-        flow_loss, metrics, _ = self.flow.loss(partial(fl.flow_net, sel_z), noise, sel_target)
+        flow_loss, metrics, _ = self.flow.loss(head, noise, sel_target)
         flow_loss = flow_loss.mean()
 
         loss = flow_loss + self.args.eos_loss_weight * eos_loss
@@ -142,15 +158,16 @@ class TrainableTTS(nn.Module):
         text_tokens: list[torch.Tensor],
         voice_latents: torch.Tensor,
         num_voice_prompt_frames: torch.Tensor | None,
+        speaker: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """The distillation target [B, T, dim]: the teacher's teacher-forced z, guidance-combined."""
         teacher = self.distill_teacher
         assert teacher is not None
         teacher = teacher.to(normalized_latents.device)
         inputs = (normalized_latents, text_tokens, voice_latents, num_voice_prompt_frames)
-        z_t = self.backbone_z(teacher, *inputs, cfg_dropout=False)
+        z_t = self.backbone_z(teacher, *inputs, cfg_dropout=False, speaker=speaker)
         if self.args.distill_cfg_coef != 1.0:
-            z_null = self.backbone_z(teacher, *inputs, cfg_dropout=False, force_null=True)
+            z_null = self.backbone_z(teacher, *inputs, cfg_dropout=False, speaker=speaker, force_null=True)
             z_t = z_null + self.args.distill_cfg_coef * (z_t - z_null)
         return z_t
 

@@ -130,15 +130,23 @@ def build_sample_voices(
     args: TrainArgs,
     run_dir: Path,
     device: torch.device,
+    speaker: bool = False,
 ) -> list[torch.Tensor]:
     """Voice prompts for the periodic samples: the first `sample_num_voices` distinct speakers of
     valid_jsonl (held out of training), `sample_prompt_sec` s each cut at a word boundary, encoded
-    the way inference encodes a reference clip. The reference audio is saved once."""
+    the way inference encodes a reference clip. The reference audio is saved once. With `speaker` (v2 models) each voice
+    is packed with the speaker embedding of the same clip (<assets_dir>/speaker_encoder)."""
     from donglaotts.training.dataloader.audio import _load_window
 
     voices: list[torch.Tensor] = []
     if not (args.sample_sentences and args.data.valid_jsonl and args.sample_num_voices > 0):
         return voices
+    encoder = None
+    if speaker:
+        from donglaottsv2.speaker import embed_wav, load_speaker_encoder
+        from donglaottsv2.voice import pack_voice
+
+        encoder = load_speaker_encoder(Path(args.assets_dir) / "speaker_encoder", device)
     out_dir = run_dir / "samples"
     out_dir.mkdir(parents=True, exist_ok=True)
     seen: set[str] = set()
@@ -154,7 +162,11 @@ def build_sample_voices(
             wav = _load_window(d["path"], float(d.get("start", 0.0)), sec, codec.sample_rate)
             n = len(wav) - len(wav) % codec.frame_size
             audio = torch.from_numpy(wav[:n])[None, None].to(device)
-            voices.append(codec.encode_to_latent(audio)[0].float())
+            latents = codec.encode_to_latent(audio)[0].float()
+            if encoder is not None:
+                emb = embed_wav(encoder, torch.from_numpy(wav), codec.sample_rate)
+                latents = torch.from_numpy(pack_voice(emb.cpu().numpy(), latents.cpu().numpy())).to(device)
+            voices.append(latents)
             soundfile.write(str(out_dir / f"ref_v{len(voices) - 1}.wav"), wav[:n], codec.sample_rate)
             if len(voices) >= args.sample_num_voices:
                 break

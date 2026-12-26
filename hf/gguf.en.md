@@ -48,6 +48,7 @@ Done: `hello.wav` is 24 kHz speech. Each format downloads only its own files: th
 {{partial:voiceprompt_gguf}}
 {{partial:voices_gguf}}
 {{partial:api_gguf}}
+{{partial:output48k}}
 {{partial:pronunciation_gguf}}
 {{partial:siblings}}
 {{partial:speed}}

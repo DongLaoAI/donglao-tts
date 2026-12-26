@@ -68,11 +68,14 @@ def resolve_assets(source: str | Path, variant: str, revision: str | None = None
         return pytorch_dir(path)
     from donglaotts._hf import snapshot_download
 
-    patterns = [f"{variant}/*", "codec/*", "phonemes.json"]
+    patterns = [f"{variant}/*", "codec/*", "speaker_encoder/*", "phonemes.json"]  # speaker_encoder: v2 only
     return Path(snapshot_download(repo_id=str(source), revision=revision, allow_patterns=patterns))
 
 
 class DongLaoTTS:
+    speaker_voice = False  # True: voices carry a speaker embedding (DongLao-TTS v2, see donglaottsv2.voice)
+    default_seed: int | None = None  # None: a different take on every call
+
     def __init__(self, flow_lm: FlowLMModel, codec: DongLaoCodec, config: Config, device: str | torch.device):
         self.config = config
         self.device = torch.device(device)
@@ -107,6 +110,8 @@ class DongLaoTTS:
                 f"donglaotts download <repo> --formats pytorch --variants student,teacher"
             )
         config = load_config(root / variant / "config.yaml", assets_dir=root)
+        if config.flow_lm.flow.speaker_dim and cls is DongLaoTTS:  # a v2 release: the class with a speaker encoder
+            from donglaottsv2.inference import DongLaoTTSv2 as cls
         from donglaotts.training.modules.builders import build_codec, build_flow_lm, load_flow_lm_state
 
         flow_lm = build_flow_lm(config)
@@ -116,7 +121,12 @@ class DongLaoTTS:
         codec = build_codec(config)
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         logger.info("loaded %s from %s on %s", variant, weights, device)
-        return cls(flow_lm, codec, config, device)
+        return cls(flow_lm, codec, config, device, **cls._load_extras(root))
+
+    @classmethod
+    def _load_extras(cls, root: Path) -> dict:
+        """Extra constructor arguments read from the release directory (v2: the speaker encoder)."""
+        return {}
 
     # ------------------------------------------------------------------ voices
     @torch.no_grad()
@@ -125,16 +135,7 @@ class DongLaoTTS:
     ) -> torch.Tensor:
         """Voice prompt latents [frames, 64] of a reference clip (mono-mixed, resampled to 24 kHz, at most 5 s, ended at a pause).
         Clean speech of 3-5 s works best; background noise and level changes carry into the clone."""
-        if isinstance(audio, (str, Path)):
-            wav, sr = sf.read(str(audio), dtype="float32", always_2d=True)
-            wav = torch.from_numpy(wav.mean(1))
-        else:
-            wav = torch.as_tensor(audio, dtype=torch.float32)
-            if wav.ndim == 2:
-                wav = wav.mean(0 if wav.shape[0] < wav.shape[1] else 1)
-            if sample_rate is None:
-                raise ValueError("sample_rate is required for arrays/tensors")
-            sr = sample_rate
+        wav, sr = self._read_audio(audio, sample_rate)
         wav = wav.to(self.device)
         if sr != self.sample_rate:
             wav = torch.from_numpy(resample(wav.cpu().numpy(), sr, self.sample_rate)).to(self.device)
@@ -145,6 +146,19 @@ class DongLaoTTS:
         if len(wav) < self.codec.frame_size * 4:
             raise ValueError("reference audio is too short (need at least ~0.3 s of speech)")
         return self.codec.encode_to_latent(wav[None, None])[0].float().cpu()
+
+    @staticmethod
+    def _read_audio(audio, sample_rate: int | None) -> tuple[torch.Tensor, int]:
+        """A file, array or tensor -> (mono float32 tensor, sample rate)."""
+        if isinstance(audio, (str, Path)):
+            wav, sr = sf.read(str(audio), dtype="float32", always_2d=True)
+            return torch.from_numpy(wav.mean(1)), sr
+        wav = torch.as_tensor(audio, dtype=torch.float32)
+        if wav.ndim == 2:
+            wav = wav.mean(0 if wav.shape[0] < wav.shape[1] else 1)
+        if sample_rate is None:
+            raise ValueError("sample_rate is required for arrays/tensors")
+        return wav, sample_rate
 
     @staticmethod
     def save_voice(path: str | Path, voice: torch.Tensor) -> None:
@@ -228,6 +242,7 @@ class DongLaoTTS:
         )
         pieces: list[torch.Tensor] = []
         all_fired = True
+        seed = self.default_seed if seed is None else seed
         with self._lock:
             if seed is not None:
                 torch.manual_seed(seed)
@@ -277,6 +292,7 @@ class DongLaoTTS:
         rows = [self._encode_text(t) for t in texts]  # final ".", pronunciation dictionary
         dev = self.device
         trace: list[torch.Tensor] = []
+        seed = self.default_seed if seed is None else seed
         with self._lock:
             if seed is not None:
                 torch.manual_seed(seed)
@@ -360,6 +376,7 @@ class DongLaoTTS:
         cfg = c.default_cfg_coef if cfg is None else cfg
         eos_threshold = c.default_eos_threshold if eos_threshold is None else eos_threshold
         rows = [self._encode_text(t) for t in texts]
+        seed = self.default_seed if seed is None else seed
         yield from self._stream_rows(
             rows,
             voices,
@@ -528,6 +545,7 @@ class DongLaoTTS:
             if isinstance(text, Phonemes)
             else (split_chunks(text, max_chars) or [(text, "paragraph")])
         )
+        seed = self.default_seed if seed is None else seed  # set once, before the first chunk (as synthesize does)
         for i, (chunk, _boundary) in enumerate(chunks):
             if i and pause_after(chunks[i - 1][1], pause_ms, pauses) > 0:
                 yield np.zeros(

@@ -33,3 +33,4 @@ class Batch:
     num_voice_prompt_frames: torch.Tensor  # [B] valid codec frames of each voice prompt
     tail_latents: torch.Tensor | None = None
     prompt_latents: torch.Tensor | None = None
+    speaker: torch.Tensor | None = None  # [B, 256] speaker embeddings (v2 runs, data.speaker_emb)

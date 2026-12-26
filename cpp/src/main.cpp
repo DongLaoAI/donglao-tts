@@ -73,7 +73,7 @@ static void rss_mib(double& cur, double& peak) {
 #endif
 }
 
-int main(int argc, char** argv) {
+static int run(int argc, char** argv) {
     std::string model, voice_path, phon, phon_file, out, out_dir, text, text_file, g2p_lib, g2p_dict;
     bool print_phonemes = false;
     EngineOptions eo;
@@ -146,7 +146,7 @@ int main(int argc, char** argv) {
             items.push_back({line.substr(0, tab), tab == std::string::npos ? sp.seed + n : strtoull(line.c_str() + tab + 1, nullptr, 10)});
         }
     }
-    if (nv > eng.hp().max_voice_prompt_frames) nv = eng.hp().max_voice_prompt_frames;
+    if (nv > eng.hp().max_voice_prompt_frames + eng.hp().speaker_rows()) nv = eng.hp().max_voice_prompt_frames + eng.hp().speaker_rows();
     std::vector<double> rtfs, firsts, totals;
     double sum_audio = 0, sum_total = 0;
     for (int w = 0; w < warmup && !items.empty(); w++) { auto ids = eng.ids_from_phonemes(items[0].ph); SynthParams q = sp; q.seed = items[0].seed; eng.synthesize(ids.data(), (int)ids.size(), voice.data(), nv, q); }
@@ -174,4 +174,13 @@ int main(int argc, char** argv) {
     if (!json) printf("summary: %zu runs, median RTF %.4f, aggregate RTF %.4f, median first audio %.1f ms | RSS after load %.0f MiB, now %.0f MiB, peak %.0f MiB\n", rtfs.size(), med(rtfs), sum_audio > 0 ? sum_total / sum_audio : 0.0, med(firsts), rss0, cur, peak);
     else printf("{\"summary\":{\"runs\":%zu,\"rtf_median\":%.4f,\"rtf_aggregate\":%.4f,\"first_audio_ms_median\":%.2f,\"rss_after_load_mib\":%.1f,\"rss_now_mib\":%.1f,\"rss_peak_mib\":%.1f}}\n", rtfs.size(), med(rtfs), sum_audio > 0 ? sum_total / sum_audio : 0.0, med(firsts), rss0, cur, peak);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return run(argc, argv);
+    } catch (const std::exception& ex) {  // e.g. a v1 voice on a v2 model: print it, no core dump
+        fprintf(stderr, "error: %s\n", ex.what());
+        return 1;
+    }
 }

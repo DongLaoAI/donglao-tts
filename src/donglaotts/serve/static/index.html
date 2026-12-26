@@ -113,7 +113,9 @@
             <select id="lang"><option value="auto"></option><option value="vi"></option><option value="en"></option></select></label>
           <label><span class="lb"><svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i="model">Mô hình</span></span><select id="variant" aria-describedby="phaseText"></select></label>
           <label><span class="lb"><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i="format">Định dạng</span></span>
-            <select id="fmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
+            <select id="fmt"><option value="wav">WAV</option><option value="flac">FLAC</option><option value="mp3">MP3</option></select></label>
+          <label id="srlabel"><span class="lb"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-i="samplerate">Tần số lấy mẫu</span></span>
+            <select id="sr"><option value="24000">24 kHz</option><option value="48000">48 kHz</option></select></label>
           </div>
           <div class="sliders" id="tone">
           <div class="sl"><div class="slh"><span class="lb"><svg aria-hidden="true"><use href="#i-gauge"/></svg><span data-i="speed">Tốc độ</span></span><b class="num"><input type="number" id="speedn" inputmode="decimal" aria-label="speed"><span id="speedu"></span></b></div><input type="range" id="speed" data-t="speed" min="0.5" max="2" step="0.05" value="1"></div>
@@ -181,7 +183,8 @@
           <label><span data-i="defvoice">Giọng mặc định</span><select id="setvoice"></select></label>
           <label><span data-i="model">Mô hình</span><select id="setvariant"></select></label>
           <label><span data-i="language">Ngôn ngữ</span><select id="setlang"><option value="auto"></option><option value="vi"></option><option value="en"></option></select></label>
-          <label><span data-i="format">Định dạng</span><select id="setfmt"><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
+          <label><span data-i="format">Định dạng</span><select id="setfmt"><option value="wav">WAV</option><option value="flac">FLAC</option><option value="mp3">MP3</option></select></label>
+          <label><span data-i="samplerate">Tần số lấy mẫu</span><select id="setsr"><option value="24000">24 kHz</option><option value="48000">48 kHz</option></select></label>
           <div class="formbtn"><button class="btn primary" id="savesettings" data-i="savesettings">Lưu cấu hình</button></div>
         </div>
         <div class="sec settingsPanel hidden" id="lexsec">

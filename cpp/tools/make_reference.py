@@ -45,6 +45,7 @@ for i, text in enumerate(TEXTS):
     lat, eos = [], []
     # replicate iter_latents but also keep the EOS logit of every frame (iter_latents only yields latents)
     past = tts._empty_past
+    extra = tts._head_feeds([voice])  # v2: the speaker embedding
     x = tts.bos
     pxx = px[None]
     pos = 0
@@ -52,11 +53,12 @@ for i, text in enumerate(TEXTS):
     for t in range(a.max_frames):
         n = noises[t][None]
         if t == 0:
-            outs = tts.lm.run(None, {"prefix": pxx, "latent": x, "noise": n, **past})
+            outs = tts.lm.run(None, {"prefix": pxx, "latent": x, "noise": n, **extra, **past})
             pos += pxx.shape[1] + 1
         else:
             outs = tts.lm_fast.run(
-                None, {"latent": x, "noise": n, "cos": tts._cos[pos : pos + 1], "sin": tts._sin[pos : pos + 1], **past}
+                None,
+                {"latent": x, "noise": n, **extra, "cos": tts._cos[pos : pos + 1], "sin": tts._sin[pos : pos + 1], **past},
             )
             pos += 1
         lat.append(outs[0][0].copy())

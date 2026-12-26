@@ -1,0 +1,35 @@
+# DongLao-TTS v2 STUDENT: teacher.yaml with 6 backbone layers, depth-distilled with guidance baked in (cfg 1.0).
+codec:
+  type: donglaodec
+  path: codec
+  latent_dim: 64
+  sample_rate: 24000
+  frame_rate: 12.5
+
+default_temperature: 0.5
+default_eos_threshold: -2.0
+default_cfg_coef: 1.0
+
+flow_lm:
+  dtype: float32
+  insert_bos_before_voice: true   # the CFG null branch is [bos] alone
+  time_norm: rms
+  flow:
+    depth: 6
+    dim: 512
+    speaker_dim: 256
+  transformer:
+    d_model: 512
+    hidden_scale: 4
+    dim_feedforward: 2048
+    max_period: 10000
+    num_heads: 8
+    num_layers: 6
+    activation: gelu_exact
+  conditioners:
+    duration_delta: true
+  lookup_table:
+    dim: 512
+    n_bins: 73
+    tokenizer: phoneme
+    tokenizer_path: phonemes.json
