@@ -83,6 +83,22 @@ def resolve(weights: str | None) -> tuple[Path, str | None]:
     return home / weights.replace("/", "--"), weights
 
 
+def resolve_all(weights: str | None) -> list[tuple[str, Path, str | None]]:
+    """Releases served together: `weights` is one folder / repo or a comma list of them ("weights/v1,weights/v2").
+    Without `weights`: the v1 default, plus weights/v2 when that folder exists. -> [(tag such as "v2", folder, repo or None)]."""
+    items = [w.strip() for w in (weights or "").split(",") if w.strip()]
+    if not items:
+        items = [str(resolve(None)[1] or resolve(None)[0])] + (["weights/v2"] if Path("weights/v2").is_dir() else [])
+    out: list[tuple[str, Path, str | None]] = []
+    for item in items:
+        release, remote = resolve(item)
+        tag = model_labels(release, remote)["student"].split("-")[2]
+        if any(tag == t for t, _, _ in out):
+            raise ValueError(f"two releases are {tag!r} ({weights!r}): give one folder or repo per version")
+        out.append((tag, release, remote))
+    return out
+
+
 def available(release: str | Path, remote: str | None = None) -> list[str]:
     """Model ids that can be served: those on disk, or (for a repo) all of them, best first."""
     if remote:
