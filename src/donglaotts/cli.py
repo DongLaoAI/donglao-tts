@@ -42,7 +42,7 @@ def _build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", "-o", type=Path, default=Path("out.wav"))
     s.add_argument(
         "--weights", default="weights/v1",
-        help="release directory or Hugging Face repo id; a repo ending in -onnx (or a folder holding lm_step.onnx) runs on ONNX Runtime without PyTorch",
+        help="release directory (weights/v1, weights/v2) or Hugging Face repo id; a repo ending in -onnx (or a folder holding lm_step.onnx) runs on ONNX Runtime without PyTorch",
     )  # fmt: skip
     s.add_argument(
         "--backend", default="auto", choices=["auto", "torch", "onnx"],
@@ -75,6 +75,18 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help='pronunciation dictionary (JSON {"zalo": "da lô", "OTP": "/phonemes/"}); default: $DONGLAOTTS_LEXICON or ./lexicon.json if it exists',
+    )
+    s.add_argument(
+        "--sample-rate",
+        type=int,
+        choices=[24000, 48000],
+        default=24000,
+        help="output rate: 24000 = the model's own; 48000 = bandwidth extension with DongLao-AudioSR (pip install 'donglaotts[sr]')",
+    )
+    s.add_argument(
+        "--audiosr",
+        default=None,
+        help="48 kHz model: a folder or Hub repo id (default: $DONGLAOTTS_AUDIOSR or DongLao/DongLao-AudioSR-v1-onnx)",
     )
     _bool(s, "show-phonemes", False, "print the phonemes of TEXT before speaking (to copy and correct)")
     s.set_defaults(func=say)
@@ -132,6 +144,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="where every generated audio is kept, with its settings (history survives a restart); empty = do not keep",
     )
     sv.add_argument(
+        "--audiosr",
+        default=None,
+        help="48 kHz model for sample_rate=48000: a folder or Hub repo id (default: $DONGLAOTTS_AUDIOSR or DongLao/DongLao-AudioSR-v1-onnx)",
+    )
+    sv.add_argument(
         "--max-outputs", type=int, default=1000, help="keep at most this many generated audios (the oldest are deleted)"
     )
     _bool(
@@ -164,6 +181,22 @@ def _build_parser() -> argparse.ArgumentParser:
     for name, _module, help_ in _DATA_COMMANDS:
         sub.add_parser(name, help=f"{help_} (pass --help after the command for its options)", add_help=False)
     return ap
+
+
+def _write_wav(a: argparse.Namespace, wav, sample_rate: int) -> None:
+    """Write the speech as 16-bit wav, extended to 48 kHz when --sample-rate 48000."""
+    import numpy as np
+    import soundfile as sf
+
+    wav = np.clip(np.asarray(wav, np.float32), -1, 1)
+    if a.sample_rate == 48000:
+        from donglaotts import superres
+
+        try:
+            wav, sample_rate = np.clip(superres.load(a.audiosr).upsample(wav, sample_rate), -1, 1), 48000
+        except (ImportError, OSError) as exc:
+            _fail(f"--sample-rate 48000: {exc}")
+    sf.write(str(a.out), wav, sample_rate, subtype="PCM_16")
 
 
 def say(a: argparse.Namespace) -> None:
@@ -201,25 +234,25 @@ def say(a: argparse.Namespace) -> None:
         from donglaotts.onnx import OnnxTTS
 
         onnx = OnnxTTS.from_pretrained(str(onnx_folder) if onnx_folder else weights)
-        latents = OnnxTTS.load_voice(str(voice)) if is_saved else onnx.encode_voice(voice)
+        latents = onnx.load_voice(str(voice)) if is_saved else onnx.encode_voice(voice)
         if a.save_voice:
             OnnxTTS.save_voice(a.save_voice, latents)
-        kw = dict(temp=a.temperature, max_sec=a.max_seconds, seed=a.seed or 0, pauses=pauses)
+        kw = dict(temp=a.temperature, max_sec=a.max_seconds, seed=onnx.default_seed if a.seed is None else a.seed, pauses=pauses)
         wav = onnx.synthesize_long(text, latents, **kw)  # sentences are split; a Phonemes value stays one utterance
-        onnx.save(a.out, wav)
-        print(f"wrote {a.out} ({len(wav) / onnx.sample_rate:.2f} s, onnx)")
+        _write_wav(a, wav, onnx.sample_rate)
+        print(f"wrote {a.out} ({len(wav) / onnx.sample_rate:.2f} s, onnx, {a.sample_rate // 1000} kHz)")
         return
     from donglaotts import DongLaoTTS
 
     tts = DongLaoTTS.from_pretrained(weights, variant=variant, device=a.device)
-    latents = DongLaoTTS.load_voice(str(voice)) if is_saved else tts.encode_voice(voice)
+    latents = tts.load_voice(str(voice)) if is_saved else tts.encode_voice(voice)
     if a.save_voice:
         DongLaoTTS.save_voice(a.save_voice, latents)
     result = tts.synthesize(
         text, latents, temperature=a.temperature, cfg=a.cfg, seed=a.seed, max_seconds=a.max_seconds, pauses=pauses
     )
-    DongLaoTTS.save_wav(a.out, result)
-    print(f"wrote {a.out} ({result.seconds:.2f} s, {result.chunks} chunk(s))")
+    _write_wav(a, result.audio, result.sample_rate)
+    print(f"wrote {a.out} ({result.seconds:.2f} s, {result.chunks} chunk(s), {a.sample_rate // 1000} kHz)")
     if not result.eos_fired:
         print("warning: the model never ended the sentence (hit --max-seconds); check the text", file=sys.stderr)
 
@@ -284,6 +317,7 @@ def serve(a: argparse.Namespace) -> None:
         outputs_dir=a.outputs_dir,
         lexicon=a.lexicon,
         max_outputs=a.max_outputs,
+        audiosr=a.audiosr,
     )
 
     logging.getLogger("uvicorn.access").addFilter(_QuietAccess())
@@ -327,6 +361,7 @@ _DATA_COMMANDS = [
     ("align", "donglaotts.data.align", "Add word timestamps to a (audio, transcript) manifest by CTC forced alignment."),
     ("pack", "donglaotts.data.pack", "Encode an aligned manifest into the packed latent store used for training."),
     ("phonemize", "donglaotts.data.phonemize", "Precompute the phoneme tables of the packed train manifest and the validation manifest."),
+    ("speaker-emb", "donglaottsv2.speaker_table", "v2: precompute the speaker embeddings of the train and validation manifests."),
     ("export", "donglaotts.export", "Training checkpoints -> release directory (safetensors fp32/bf16, .pt, config, codec)."),
     ("export-onnx", "donglaotts.onnx.export", "Release student/teacher -> ONNX graphs for CPU inference (needs the export extra)."),
 ]  # fmt: skip
@@ -341,7 +376,7 @@ def _run_data_command(name: str, args: list[str]) -> None:
 
     app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
     app.command(name)(importlib.import_module(module).main)
-    app(args=[name, *args], prog_name="donglaotts")
+    app(args=args, prog_name=f"donglaotts {name}")  # one-command app: typer takes the arguments without the name
 
 
 def main(argv: list[str] | None = None) -> None:

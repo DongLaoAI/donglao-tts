@@ -1,6 +1,7 @@
 """API contract of the server. Runs against the real release folder when weights/v1 exists (skipped otherwise)."""
 
 import io
+import os
 import wave
 from pathlib import Path
 
@@ -11,7 +12,8 @@ pytest.importorskip("fastapi")
 pytest.importorskip("multipart")
 from fastapi.testclient import TestClient  # noqa: E402
 
-WEIGHTS = Path(__file__).resolve().parents[1] / "weights" / "v1"
+ROOT = Path(__file__).resolve().parents[1]
+WEIGHTS = ROOT / "weights" / "v1"
 pytestmark = pytest.mark.skipif(
     not (WEIGHTS / "pytorch" / "student" / "model.safetensors").exists(), reason="no weights/v1"
 )
@@ -131,3 +133,65 @@ def test_tts_speed_pitch_volume_and_lang(client):
     assert client.post("/api/tts", headers=AUTH, data={**base, "lang": "vi"}).status_code == 200
     assert client.post("/api/tts", headers=AUTH, data={**base, "lang": "xx"}).status_code == 400
     assert client.post("/api/tts", headers=AUTH, data={**base, "speed": "3"}).status_code == 422
+
+
+def test_sample_rate_validation_and_info(client):
+    info = client.get("/api/info", headers=AUTH).json()
+    assert info["sample_rate"] == 24000 and info["sample_rates"] == [24000, 48000] and "sr48" in info
+    r = client.post("/api/tts", data={"text": "xin chào", "voice": "bich-tinh", "sample_rate": "44100"}, headers=AUTH)
+    assert r.status_code == 400 and "sample_rate" in r.json()["error"]
+
+
+def test_default_output_is_24k_and_48k_on_request(tmp_path):
+    import soundfile as sf
+
+    from donglaotts import superres
+    from donglaotts.serve.app import create_app
+
+    model = Path(os.environ.get("DONGLAOTTS_AUDIOSR", ROOT / "hf_release" / "DongLao-AudioSR-v1-onnx"))
+    if not (model / "lava_bb.onnx").is_file() or not superres.available():
+        pytest.skip("DongLao-AudioSR model not available")
+    app = create_app(
+        str(WEIGHTS), device="cpu", voices_dir=str(tmp_path / "v"), api_key="k", outputs_dir="", audiosr=str(model)
+    )
+    c = TestClient(app)
+    form = {"text": "Xin chào các bạn.", "voice": "bich-tinh", "seed": "1", "max_seconds": "8"}
+    a = c.post("/api/tts", data=form, headers=AUTH)
+    b = c.post("/api/tts", data={**form, "sample_rate": "48000"}, headers=AUTH)
+    assert a.status_code == b.status_code == 200
+    (xa, sa), (xb, sb) = sf.read(io.BytesIO(a.content)), sf.read(io.BytesIO(b.content))
+    assert (sa, sb) == (24000, 48000) and abs(len(xb) - 2 * len(xa)) <= 2
+    assert b.headers["X-Sample-Rate"] == "48000" and a.headers["X-Sample-Rate"] == "24000"
+
+
+def test_48k_without_model_is_a_clear_error(tmp_path):
+    from donglaotts.serve.app import create_app
+
+    app = create_app(
+        str(WEIGHTS), device="cpu", voices_dir=str(tmp_path / "v"), api_key="k", outputs_dir="", audiosr=str(tmp_path)
+    )
+    r = TestClient(app).post(
+        "/api/tts",
+        data={"text": "xin chào", "voice": "bich-tinh", "sample_rate": "48000", "max_seconds": "4"},
+        headers=AUTH,
+    )
+    assert r.status_code == 503 and "48 kHz" in r.json()["error"]
+
+
+def test_mp3_output_default_and_48k(client):
+    import soundfile as sf
+
+    if "MP3" not in sf.available_formats():
+        pytest.skip("libsndfile without MP3")
+    assert "mp3" in client.get("/api/info", headers=AUTH).json()["formats"]
+    form = {"text": "Xin chào các bạn.", "voice": "bich-tinh", "seed": "1", "max_seconds": "8", "format": "mp3"}
+    r = client.post("/api/tts", data=form, headers=AUTH)
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg"
+    x, sr = sf.read(io.BytesIO(r.content))
+    assert sr == 24000 and len(x) > 2000 and (r.content[:3] == b"ID3" or r.content[0] == 0xFF)
+    r = client.post(
+        "/v1/audio/speech", json={"input": "Xin chào.", "voice": "bich-tinh", "response_format": "mp3"}, headers=AUTH
+    )
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg"
+    r = client.post("/api/tts", data={**form, "format": "ogg"}, headers=AUTH)
+    assert r.status_code == 400

@@ -38,6 +38,22 @@ DEFAULT_EOS_COUNTDOWN = 2
 
 
 class OnnxTTS:
+    speaker_voice = False  # True: a v2 export (donglaottsv2.onnx_runtime), voices carry a speaker embedding
+    default_seed = 0
+
+    def __new__(cls, model_dir: str | Path = "models", *args, **kwargs):
+        if cls is OnnxTTS:
+            config = Path(model_dir) / "config.json"
+            if config.is_file() and json.loads(config.read_text()).get("speaker_dim"):
+                from donglaottsv2.onnx_runtime import OnnxTTSv2
+
+                cls = OnnxTTSv2
+        return super().__new__(cls)
+
+    def _head_feeds(self, voices: list[np.ndarray]) -> dict[str, np.ndarray]:
+        """Inputs the LM graphs take besides latent and noise, one row per voice (v2: the speaker embedding)."""
+        return {}
+
     @classmethod
     def from_pretrained(
         cls, source: str | Path = "weights/v1/onnx/student", revision: str | None = None, **kwargs
@@ -171,6 +187,7 @@ class OnnxTTS:
         state["eos"] = False
         past = self._empty_past
         px = self.prefix.run(None, {"tokens": tokens, "voice": voice})[0]
+        extra = self._head_feeds([voice])
         x = self.bos
         countdown = -1
         std = math.sqrt(temp)
@@ -180,7 +197,7 @@ class OnnxTTS:
                 np.float32
             )
             if t == 0:
-                outs = self.lm.run(None, {"prefix": px, "latent": x, "noise": noise, **past})
+                outs = self.lm.run(None, {"prefix": px, "latent": x, "noise": noise, **extra, **past})
                 pos += px.shape[1] + 1
             else:
                 outs = self.lm_fast.run(
@@ -188,6 +205,7 @@ class OnnxTTS:
                     {
                         "latent": x,
                         "noise": noise,
+                        **extra,
                         "cos": self._cos[pos : pos + 1],
                         "sin": self._sin[pos : pos + 1],
                         **past,
@@ -246,6 +264,7 @@ class OnnxTTS:
     def _pieces(self, text, voice, temp, eos_threshold, eos_countdown, max_frames, seed, chunk, stats):
         """Generator of raw decoded pieces in order. A worker thread owns the decoder state and decodes the frames the main thread has
         generated; the main thread never waits for it until the last frame is out."""
+        seed = self.default_seed if seed is None else seed
         t0 = time.perf_counter()
         tokens = self.frontend.encode(text)
         stats["text_sec"] = time.perf_counter() - t0
@@ -328,7 +347,7 @@ class OnnxTTS:
         eos_threshold: float | None = None,
         eos_countdown: int | None = None,
         max_sec: float | None = None,
-        seed: int = 0,
+        seed: int | None = None,
     ) -> tuple[np.ndarray, dict]:
         """-> (waveform float32 [n], info: frames, EOS fired, seconds per stage, real-time factor).
         generate_sec = the frame loop (decoding runs in the background meanwhile), wait_sec = decoding left after it."""
@@ -376,7 +395,7 @@ class OnnxTTS:
         eos_threshold: float | None = None,
         eos_countdown: int | None = None,
         max_sec: float | None = None,
-        seed: int = 0,
+        seed: int | None = None,
         decode_chunk: int = 8,
         _latents_out: list | None = None,
     ) -> list[tuple[np.ndarray, dict]]:
@@ -430,7 +449,7 @@ class OnnxTTS:
         eos_threshold: float | None = None,
         eos_countdown: int | None = None,
         max_sec: float | None = None,
-        seed: int = 0,
+        seed: int | None = None,
         chunk_frames: int | None = None,
         first_frames: int = 1,
         _info: dict | None = None,
@@ -456,6 +475,7 @@ class OnnxTTS:
             self.prefix.run(None, {"tokens": self.frontend.encode(t), "voice": v.reshape(1, -1, self.ldim)})[0]
             for t, v in zip(texts, voices)
         ]
+        extra = self._head_feeds(voices)
         tps = np.array([p.shape[1] for p in px])
         tp = int(tps.max())
         pad = tp - tps  # padded positions of every row
@@ -470,6 +490,7 @@ class OnnxTTS:
         allow = (idx[:, None, :] <= idx[:, :, None]) & key_ok[:, None, :]  # [B, Tq(query), Tk]: causal and not padded
         bias = np.where(allow, 0.0, -1e9).astype(np.float32)[:, None]
         past = {nm: np.zeros((n, self.heads, 0, self.head_dim), np.float32) for nm in self._past_names}
+        seed = self.default_seed if seed is None else seed
         rngs = [np.random.default_rng(seed + i) for i in range(n)]
         std = math.sqrt(temp)
         alive = np.arange(n)  # original row index of every row still in the batch
@@ -563,9 +584,8 @@ class OnnxTTS:
             t0 = time.perf_counter()
             for t in range(max_frames):
                 noise = np.stack([std * rngs[r].standard_normal(self.ldim) for r in alive]).astype(np.float32)
-                outs = lm.run(
-                    None, {"prefix": prefix, "latent": x, "noise": noise, "cos": cos, "sin": sin, "bias": bias, **past}
-                )
+                feeds = {"prefix": prefix, "latent": x, "noise": noise, "cos": cos, "sin": sin, "bias": bias}
+                outs = lm.run(None, {**feeds, **extra, **past})
                 latent, eos = outs[0], outs[1]
                 past = dict(zip(self._past_names, outs[2:]))
                 keep = np.ones(len(alive), bool)
@@ -589,6 +609,7 @@ class OnnxTTS:
                     ids = np.nonzero(keep)[0]
                     alive, latent, key_ok, row_pos = alive[ids], latent[ids], key_ok[ids], row_pos[ids]
                     past = {k: v[ids] for k, v in past.items()}
+                    extra = {k: v[ids] for k, v in extra.items()}
                 # next step: one new token per row
                 x = latent
                 prefix = np.zeros((len(alive), 0, self.d_model), np.float32)
@@ -627,7 +648,7 @@ class OnnxTTS:
         eos_threshold: float | None = None,
         eos_countdown: int | None = None,
         max_sec: float | None = None,
-        seed: int = 0,
+        seed: int | None = None,
         chunk_frames: int | None = None,
     ):
         """Generator of float32 audio pieces while the frames are being generated (a piece = whatever the decoder has finished: `chunk_frames`
@@ -664,7 +685,7 @@ class OnnxTTS:
         text: str,
         voice: np.ndarray,
         pause_ms: float | None = None,
-        seed: int = 0,
+        seed: int | None = None,
         pauses: dict[str, float] | None = None,
         **kw,
     ):
@@ -676,6 +697,7 @@ class OnnxTTS:
             yield from self.stream(text, voice, seed=seed, **kw)
             return
         pauses = check_pauses(pauses)
+        seed = self.default_seed if seed is None else seed
         chunks = split_chunks(text)
         for i, (sentence, _boundary) in enumerate(chunks):
             n = int(self.sample_rate * pause_after(chunks[i - 1][1], pause_ms, pauses) / 1000) if i else 0

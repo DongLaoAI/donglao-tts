@@ -6,6 +6,8 @@ This project builds on the following work. Their licenses apply to the parts der
 - Pocket TTS (Kyutai), MIT, https://github.com/kyutai-labs/pocket-tts : the causal-transformer / Lagrangian Self Distillation flow-head design and
   parts of the streaming modules in src/donglaotts/modules and src/donglaotts/models.
 - CuteTTS (OPPO), Apache-2.0, https://huggingface.co/OPPOer/CuteTTS : the VAE encoder architecture used by the codec (src/donglaotts/codec/vae.py).
+- CuteTTS (OPPO and Fudan University), Apache-2.0: the speaker encoder of DongLao-TTS v2 (code in src/donglaottsv2/speaker.py, ported to NumPy and
+  ONNX in the same package, and its weights, shipped with the v2 release).
 - Descript Audio Codec (DAC), MIT: convolutional layers used by the codec.
 - ggml (ggml-org), MIT: cpp/third_party/ggml, vendored for the C++/GGUF runtime (commit d314a447).
 - sea-g2p, Apache-2.0: grapheme-to-phoneme front end (runtime dependency, not vendored).

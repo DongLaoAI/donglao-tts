@@ -14,7 +14,8 @@ const FADE_IN: usize = SAMPLE_RATE * 20 / 1000;
 const FADE_OUT: usize = SAMPLE_RATE * 40 / 1000;
 const CONTEXT: usize = 1024;
 
-/// A voice prompt: `[frames, 64]` latents. The model uses the first 5 seconds.
+/// A voice prompt: `[frames, 64]` latents. The model uses the first 5 seconds. For a DongLao-TTS v2 model the first 4 rows
+/// are the speaker embedding (256 values, unit length) and the latents follow.
 #[derive(Clone)]
 pub struct Voice(Vec<f32>);
 
@@ -138,7 +139,7 @@ impl Engine {
             eos_threshold: g.f32("donglaotts.eos_threshold")?,
             eos_countdown: u("eos_countdown")?.min(2), // later frames are decoder noise
             max_seconds: g.f32("donglaotts.max_sec")?,
-            seed: 0,
+            seed: if g.meta.contains_key("donglaotts.speaker_dim") { 42 } else { 0 },
             chunk_frames: 4,
         };
         let lm = Lm::load(&g, CONTEXT)?;
@@ -160,6 +161,11 @@ impl Engine {
         self.defaults.clone()
     }
 
+    /// Size of the speaker embedding at the start of a voice: 256 for a v2 model, 0 for v1.
+    pub fn speaker_dim(&self) -> usize {
+        self.lm.speaker_rows() * LATENT
+    }
+
     /// Phoneme string -> token ids; characters outside the vocabulary are dropped.
     pub fn tokens(&self, phonemes: &str) -> Vec<u32> {
         let id = |c: char| self.vocab.iter().position(|&v| v == c && v != '\0');
@@ -168,8 +174,11 @@ impl Engine {
 
     fn start<'a>(&self, r: &Request<'a>, began: Instant) -> Result<Utterance<'a>> {
         let max_frames = (r.params.max_seconds * SAMPLE_RATE as f32 / FRAME as f32) as usize;
-        let voice = &r.voice.0[..r.voice.frames().min(self.max_voice) * LATENT];
-        let prompt = 1 + voice.len() / LATENT + r.tokens.len() + 1;
+        let speaker_rows = self.lm.speaker_rows();
+        self.lm.check_voice(&r.voice.0)?;
+        let voice = &r.voice.0[..r.voice.frames().min(self.max_voice + speaker_rows) * LATENT];
+        // v2: the speaker rows of the voice are one token
+        let prompt = 1 + voice.len() / LATENT + usize::from(speaker_rows > 0) - speaker_rows + r.tokens.len() + 1;
         if r.tokens.is_empty() || r.tokens.iter().any(|&t| t as usize >= self.lm.vocab) {
             return Err(Error::new("no phonemes, or an id outside the vocabulary"));
         }
@@ -205,7 +214,7 @@ impl Engine {
         for u in live.iter_mut() {
             let at = x.len();
             match &u.last {
-                None => x.extend(self.lm.prompt(u.tokens, u.voice, pool)),
+                None => x.extend(self.lm.prompt(&mut u.cache, u.tokens, u.voice, pool)),
                 Some(latent) => self.lm.push_latent(latent, &mut x, pool),
             }
             let noise = u.rng.normal(u.std);

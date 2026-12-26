@@ -81,16 +81,20 @@ def convert(models: Path, out_path: Path, types: dict[str, str], overrides: list
     dec.update(np.load(models / "decoder_alpha.npz"))  # Snake alphas (folded into constants inside the ONNX graph)
     o = Out(out_path, types, overrides)
     d, L = cfg["d_model"], cfg["n_layers"]
+    spk_dim = cfg.get("speaker_dim", 0)  # DongLao-TTS v2
 
     # ---- prefix: [bos_before_voice | voice @ W | embed(tokens)]
     o.add("tok_embd.weight", pre["fl.conditioner.embed.weight"])  # [V, d] -> ggml ne = [d, V]
-    o.add(
-        "voice_proj.weight", pre[next(k for k in pre if k.startswith("onnx::MatMul_"))].T
-    )  # ONNX MatMul weight is [in, out]; ggml wants [out, in]
+    matmuls = {pre[k].shape[0]: pre[k] for k in pre if k.startswith("onnx::MatMul_")}  # by input width
+    o.add("voice_proj.weight", matmuls[cfg["latent_dim"]].T)  # ONNX MatMul weight is [in, out]; ggml wants [out, in]
+    if spk_dim:
+        o.add("speaker_proj.weight", matmuls[spk_dim].T)
     o.add("bos_before_voice", pre["fl.bos_before_voice"].reshape(d))
     o.add("bos_latent", consts["bos_emb"])
     # ---- backbone
     mm = sorted((k for k in lm if k.startswith("onnx::MatMul_")), key=lambda k: int(k.split("_")[1]))
+    spk_layers = [lm[k] for k in mm if spk_dim and lm[k].shape[0] == spk_dim]  # head blocks in order, then the final layer
+    mm = [k for k in mm if not (spk_dim and lm[k].shape[0] == spk_dim)]
     assert len(mm) == 1 + 4 * L, len(mm)
     o.add("in_proj.weight", lm[mm[0]].T)
     o.add("audio_cond", lm["audio_cond"].reshape(d))
@@ -134,6 +138,11 @@ def convert(models: Path, out_path: Path, types: dict[str, str], overrides: list
         o.add(p + "mlp1.bias", lm[r + "mlp.2.bias"])
         o.add(p + "ada.weight", lm[r + "adaLN_modulation.1.weight"], "head")
         o.add(p + "ada.bias", lm[r + "adaLN_modulation.1.bias"])
+    if spk_dim:
+        assert [m.shape[1] for m in spk_layers] == [3 * d] * nb + [2 * d], [m.shape for m in spk_layers]
+        for i, m in enumerate(spk_layers[:-1]):
+            o.add(f"head.blk.{i}.spk.weight", m.T, "head")
+        o.add("head.final.spk.weight", spk_layers[-1].T, "head")
     o.add("head.final.ada.weight", lm[h + "final_layer.adaLN_modulation.1.weight"], "head")
     o.add("head.final.ada.bias", lm[h + "final_layer.adaLN_modulation.1.bias"])
     o.add("head.final.linear.weight", lm[h + "final_layer.linear.weight"])
@@ -187,6 +196,8 @@ def convert(models: Path, out_path: Path, types: dict[str, str], overrides: list
         ("eos_countdown", df["eos_countdown"]),
     ):
         w.add_uint32(f"donglaotts.{key}", int(val))
+    if spk_dim:
+        w.add_uint32("donglaotts.speaker_dim", int(spk_dim))
     for key, val in (
         ("frame_rate", cfg["frame_rate"]),
         ("temp", df["temp"]),

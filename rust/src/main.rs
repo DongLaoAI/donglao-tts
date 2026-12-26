@@ -173,7 +173,7 @@ fn run() -> Result<()> {
     let load_ms = loading.elapsed().as_secs_f64() * 1000.0;
 
     let mut params = engine.defaults();
-    params.seed = args.number("seed", 0)?;
+    params.seed = args.number("seed", engine.defaults().seed)?;
     params.temperature = args.number("temp", params.temperature)?;
     params.eos_threshold = args.number("eos-threshold", params.eos_threshold)?;
     params.max_seconds = args.number("max-seconds", params.max_seconds)?;

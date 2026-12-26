@@ -38,7 +38,8 @@ const char* dtts_last_error(const dtts_engine* e) { return e ? e->err.c_str() : 
 int dtts_sample_rate(const dtts_engine* e) { return e->eng.hp().sample_rate; }
 int dtts_frame_size(const dtts_engine* e) { return e->eng.hp().frame_size; }
 int dtts_voice_dim(const dtts_engine* e) { return e->eng.hp().latent_dim; }
-int dtts_max_voice_frames(const dtts_engine* e) { return e->eng.hp().max_voice_prompt_frames; }
+int dtts_max_voice_frames(const dtts_engine* e) { return e->eng.hp().max_voice_prompt_frames + e->eng.hp().speaker_rows(); }
+int dtts_speaker_dim(const dtts_engine* e) { return e->eng.hp().speaker_dim; }
 
 int dtts_ids_from_phonemes(const dtts_engine* e, const char* utf8, int32_t* out, int cap, int* dropped) {
     try {
@@ -59,7 +60,7 @@ int dtts_stream(dtts_engine* e, const int32_t* ids, int n_ids, const float* voic
         dtts::SynthParams sp;
         sp.temp = q.temp; sp.eos_threshold = q.eos_threshold; sp.max_sec = q.max_sec; sp.eos_countdown = q.eos_countdown;
         sp.seed = q.seed; sp.chunk_frames = q.chunk_frames > 0 ? q.chunk_frames : 4; sp.first_chunk = q.first_chunk > 0 ? q.first_chunk : 1; sp.overlap = q.overlap != 0;
-        if (nv > e->eng.hp().max_voice_prompt_frames) nv = e->eng.hp().max_voice_prompt_frames;
+        if (nv > dtts_max_voice_frames(e)) nv = dtts_max_voice_frames(e);
         bool stopped = false;
         dtts::SynthStats st = e->eng.stream(ids, n_ids, voice, nv, sp, [&](const float* y, size_t n) {
             if (!stopped && cb && cb(y, n, user) != 0) stopped = true;  // later pieces are dropped; the (short) generation still finishes

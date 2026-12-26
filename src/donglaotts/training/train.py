@@ -119,6 +119,11 @@ def setup(config_path: str) -> Run:
         save_args(args, run_dir / "args.yaml")
 
     model, codec, _config = build_models(args)
+    speaker_dim = getattr(model.flow_lm, "speaker_dim", 0)
+    if speaker_dim and not (args.data.speaker_emb and (args.data.valid_speaker_emb or not args.data.valid_jsonl)):
+        raise ValueError("a speaker model needs data.speaker_emb (and data.valid_speaker_emb): see `donglaotts speaker-emb`")
+    if not speaker_dim and args.data.speaker_emb:
+        raise ValueError("data.speaker_emb is set but this model has no speaker embedding (flow.speaker_dim: 0)")
     if not (args.data.phones and (args.data.valid_phones or not args.data.valid_jsonl)):
         raise ValueError("set data.phones (and data.valid_phones): the phoneme tables built by `donglaotts phonemize`")
     model.to(device)
@@ -201,6 +206,7 @@ def main(config_path: str):
         shuffle_block_units=args.data.shuffle_block_units,
         warm_window=args.data.warm_window,
         phones=args.data.phones or None,
+        speaker_emb=args.data.speaker_emb or None,
     )
     train_loader = iter(train_data)
 
@@ -227,7 +233,10 @@ def main(config_path: str):
         logger.info("starting training loop, first step can take a few minutes (compilation etc.)")
     last_log = time.time()
     steps_since_log = 0
-    sample_voices = build_sample_voices(codec, args, args.run_dir, device) if rank == 0 and args.sample_freq > 0 else []
+    sample_voices = []
+    if rank == 0 and args.sample_freq > 0:
+        speaker_model = bool(getattr(model.flow_lm, "speaker_dim", 0))
+        sample_voices = build_sample_voices(codec, args, args.run_dir, device, speaker=speaker_model)
     for step in range(start_step, args.max_steps):
         step_start = time.time()
         lr = lr_at(step, args)
@@ -250,6 +259,7 @@ def main(config_path: str):
                     voice_prompt_latents,
                     update_stats=step < args.stats_ema_steps,
                     num_voice_prompt_frames=num_voice_prompt_frames,
+                    speaker=None if batch.speaker is None else batch.speaker.to(device),
                 )
             (loss / args.grad_accum_steps).backward()
         grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), args.optim.max_norm)
@@ -390,6 +400,7 @@ def validate(
             seed=0,
             shuffle=False,
             phones=args.data.valid_phones or None,
+            speaker_emb=args.data.valid_speaker_emb or None,
         )
     )
     autocast = torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda")
@@ -408,6 +419,7 @@ def validate(
                         batch.text_tokens,
                         voice_prompt_latents,
                         num_voice_prompt_frames=num_voice_prompt_frames,
+                        speaker=None if batch.speaker is None else batch.speaker.to(device),
                     )[1]
             for k, v in metrics.items():
                 if v.numel() == 1:

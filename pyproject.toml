@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "donglaotts"
-version = "1.0.4"
+version = "1.1.0"
 description = "DongLao-TTS: Vietnamese + English zero-shot voice-cloning text-to-speech (flow language model on 64-d codec latents)."
 dynamic = ["readme"]   # README.md with links made absolute for PyPI (see [tool.hatch.metadata.hooks.fancy-pypi-readme])
 license = "MIT"
@@ -38,12 +38,13 @@ torch = [        # PyTorch inference (DongLaoTTS), teacher and student, GPU or C
     "pydantic>=2",
     "pyyaml>=6",
 ]
+sr = ["onnxruntime>=1.18", "scipy>=1.10"]            # 48 kHz output (DongLao-AudioSR bandwidth extension)
 onnx = ["onnxruntime>=1.18"]                       # ONNX CPU runtime (OnnxTTS), no PyTorch
-rust = ["donglaotts-rs>=0.1.0"]                    # Rust CPU runtime (donglaotts_rs.RustTTS, GGUF weights), no PyTorch
-serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "onnxruntime>=1.18"]   # web UI + REST API (onnxruntime: the ONNX model in the model list)
+rust = ["donglaotts-rs>=0.3.0"]                    # Rust CPU runtime (donglaotts_rs.RustTTS, GGUF weights), no PyTorch
+serve = ["donglaotts[torch]", "fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "onnxruntime>=1.18", "scipy>=1.10"]   # web UI + REST API (onnxruntime: the ONNX model in the model list)
 export = ["donglaotts[torch]", "typer>=0.12", "onnx>=1.16", "onnxruntime>=1.18"]            # donglaotts export / export-onnx
 data = ["donglaotts[torch]", "typer>=0.12", "transformers>=4.40", "scipy>=1.10", "sphn>=0.1.4", "tqdm", "torchaudio>=2.5"]  # alignment, packing, training data tools
-all = ["donglaotts[torch,onnx,serve,export,data]"]
+all = ["donglaotts[torch,onnx,sr,serve,export,data]"]
 dev = ["donglaotts[all]", "pytest>=8", "httpx>=0.27", "ruff>=0.5"]
 
 [dependency-groups]
@@ -58,10 +59,10 @@ Documentation = "https://github.com/DongLaoAI/donglao-tts/tree/main/docs"
 Repository = "https://github.com/DongLaoAI/donglao-tts"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/donglaotts"]
+packages = ["src/donglaotts", "src/donglaottsv2"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/donglaotts", "/configs", "/docs", "/scripts", "/examples", "/tests", "/README.md", "/README.vi.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
+include = ["/src/donglaotts", "/src/donglaottsv2", "/configs", "/docs", "/scripts", "/examples", "/tests", "/README.md", "/README.vi.md", "/CONTRIBUTING.md", "/CITATION.cff", "/SECURITY.md", "/CONTRIBUTING.en.md", "/hf", "/assets", "/LICENSE", "/NOTICE", "/CHANGELOG.md",
            "/cpp/src", "/cpp/tools", "/cpp/tests", "/cpp/cmake", "/cpp/CMakeLists.txt", "/cpp/README.md", "/cpp/README.en.md", "/cpp/third_party/sea_g2p"]  # ggml is vendored in git only
 exclude = ["/hf/samples/**/*.wav"]
 

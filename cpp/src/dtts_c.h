@@ -52,7 +52,9 @@ DTTS_API const char* dtts_last_error(const dtts_engine* e); /* thread-local fall
 DTTS_API int dtts_sample_rate(const dtts_engine* e);
 DTTS_API int dtts_frame_size(const dtts_engine* e);        /* samples per 80 ms frame (1920) */
 DTTS_API int dtts_voice_dim(const dtts_engine* e);         /* 64 */
-DTTS_API int dtts_max_voice_frames(const dtts_engine* e);  /* voice prompt frames used (62 = 5 s) */
+DTTS_API int dtts_max_voice_frames(const dtts_engine* e);  /* voice rows used (v1: 62 = 5 s; v2: 4 speaker rows + 62) */
+/* 0 for v1. v2 (256): a voice array starts with the speaker embedding (speaker_dim / voice_dim rows), then the prompt latents. */
+DTTS_API int dtts_speaker_dim(const dtts_engine* e);
 /* phoneme string (UTF-8) -> ids; returns the number of ids (<= cap written), or -1 on error. Unknown symbols are dropped (count in *dropped). */
 DTTS_API int dtts_ids_from_phonemes(const dtts_engine* e, const char* utf8, int32_t* out, int cap, int* dropped);
 /* streaming synthesis. voice: [nv, 64] float32 row-major. Returns 0 on success. */

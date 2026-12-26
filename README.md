@@ -21,9 +21,9 @@ The 28.6M-parameter student model runs with PyTorch, ONNX Runtime, or GGUF throu
 
 [![CI](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/DongLaoAI/donglao-tts/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/donglaotts?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![Python](https://img.shields.io/pypi/pyversions/donglaotts?logo=python&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/donglaotts/) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![GitHub](https://img.shields.io/badge/GitHub-donglao--tts-181717?logo=github&logoColor=white)](https://github.com/DongLaoAI/donglao-tts)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DongLaoAI/donglao-tts/blob/main/examples/quickstart.ipynb) [![Hugging Face PyTorch](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-PyTorch-orange)](https://huggingface.co/DongLao/DongLao-TTS-v1) [![Hugging Face ONNX](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-ONNX-blue)](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) [![Hugging Face GGUF%20f16](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20f16-brightgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) [![Hugging Face GGUF%20q8__0](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20q8__0-yellowgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DongLaoAI/donglao-tts/blob/main/examples/quickstart.ipynb) [![Hugging Face PyTorch](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-PyTorch-orange)](https://huggingface.co/DongLao/DongLao-TTS-v1) [![Hugging Face ONNX](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-ONNX-blue)](https://huggingface.co/DongLao/DongLao-TTS-v1-onnx) [![Hugging Face GGUF%20f16](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20f16-brightgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-f16-gguf) [![Hugging Face GGUF%20q8__0](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GGUF%20q8__0-yellowgreen)](https://huggingface.co/DongLao/DongLao-TTS-v1-q8_0-gguf) [![Hugging Face v2](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-v2-orange)](https://huggingface.co/DongLao/DongLao-TTS-v2)
 
-**English** | [Tiếng Việt](README.vi.md) · [Docs](docs/README.md) · [Weights](https://huggingface.co/DongLao/DongLao-TTS-v1)
+**English** | [Tiếng Việt](README.vi.md) · [Docs](docs/README.md) · [Weights v1](https://huggingface.co/DongLao/DongLao-TTS-v1) · [Weights v2](https://huggingface.co/DongLao/DongLao-TTS-v2)
 
 - **Zero-shot voice cloning** from about 5 s of reference audio, or one of the 655 built-in voices.
 - **Vietnamese, English and code-switching** in the same sentence.
@@ -34,6 +34,10 @@ The 28.6M-parameter student model runs with PyTorch, ONNX Runtime, or GGUF throu
 - **Every way to use it:** one-line CLI, Python API, REST API (with an OpenAI-compatible `/v1/audio/speech` endpoint) and a web UI.
 - **Reproducible:** full training recipes for teacher and student, plus the data pipeline (align → pack → phonemize).
 
+> v2 (v1 plus a speaker embedding) is in the code; its weights are not published yet: [docs/V2.md](docs/V2.md).
+>
+> v2 repositories on Hugging Face (they open once the weights are published): [PyTorch](https://huggingface.co/DongLao/DongLao-TTS-v2) · [ONNX](https://huggingface.co/DongLao/DongLao-TTS-v2-onnx) · [GGUF f32](https://huggingface.co/DongLao/DongLao-TTS-v2-f32-gguf) · [f16](https://huggingface.co/DongLao/DongLao-TTS-v2-f16-gguf) · [q8_0](https://huggingface.co/DongLao/DongLao-TTS-v2-q8_0-gguf).
+>
 > v1 = first public release. Weights are published separately on Hugging Face (see [docs/RELEASE.md](docs/RELEASE.md)).
 
 ## Contents
@@ -682,7 +686,7 @@ donglaotts serve --api-key $KEY --host 0.0.0.0
 ```
 
 **The page opens at once, nothing is downloaded at start.** A model is downloaded (if it is not on disk yet) and loaded in the background when you pick it in the **Model** box, or the first time you press Generate; the status line shows "Downloading model…" / "Loading model…" and the download progress is printed in the terminal. Add `--preload` to load the first model before the page opens.
-Stop the server with Ctrl+C. The web UI (Vietnamese/English, light/dark) lets you pick a built-in voice or clone one (upload or record), set language, model, speed, pitch, volume and the pauses between sentences and paragraphs (slider or typed value), generate, play the waveform and download; it also keeps a history, manages saved voices, edits the pronunciation dictionary and shows the device and memory in use.
+Stop the server with Ctrl+C. The web UI (Vietnamese/English, light/dark) lets you pick a built-in voice or clone one (upload or record), set language, model, sample rate (24 kHz, or 48 kHz with `pip install "donglaotts[sr]"`), speed, pitch, volume and the pauses between sentences and paragraphs (slider or typed value), generate, play the waveform and download; it also keeps a history, manages saved voices, edits the pronunciation dictionary and shows the device and memory in use.
 
 <a id="gguf-in-the-web-ui"></a>
 **GGUF in the web UI.** The three GGUF models appear in the **Model** box only when the C++ runtime (`libdtts_c.so` + `tools/dtts_py.py`) is found, in this order: `$DONGLAOTTS_CPP`, the `cpp/` folder of a source checkout, then `~/.cache/donglaotts/cpp` (`$DONGLAOTTS_HOME/cpp`). A plain `pip install` has no `cpp/` folder, so use one of:
@@ -695,7 +699,7 @@ donglaotts serve --weights weights/v1
 
 # or build once, install the wheel anywhere
 bash scripts/build_artifacts.sh artifacts     # artifacts/donglaotts-*.whl + artifacts/donglaotts-runtime-x86-avx2-linux-<arch>.tar.gz
-pip install "artifacts/donglaotts-1.0.4-py3-none-any.whl[serve]"
+pip install "artifacts/donglaotts-1.1.0-py3-none-any.whl[serve]"
 mkdir -p ~/.cache/donglaotts/cpp && tar -C ~/.cache/donglaotts/cpp -xzf artifacts/donglaotts-runtime-*.tar.gz
 donglaotts serve
 ```
@@ -745,6 +749,9 @@ Every format and precision is its **own Hugging Face repository**, so you downlo
 | `DongLao/DongLao-TTS-v1` | PyTorch student + teacher (safetensors fp32/bf16), training checkpoints, codec, phonemes | GPU/CPU, server, batches, resume, distil |
 | `DongLao/DongLao-TTS-v1-onnx` | ONNX student (+ encoder, streaming decoder) | CPU with ONNX Runtime, no PyTorch |
 | `DongLao/DongLao-TTS-v1-f32-gguf` / `-f16-gguf` / `-q8_0-gguf` | GGUF student, 152 / 77 / 60 MiB | C++ runtime in [cpp/](cpp/), real-time factor 0.036-0.043 on 4 CPU threads, 87-178 MiB RAM |
+| [`DongLao/DongLao-TTS-v2`](https://huggingface.co/DongLao/DongLao-TTS-v2) | v2: PyTorch student + teacher, codec, speaker encoder | GPU/CPU, server, batches |
+| [`DongLao/DongLao-TTS-v2-onnx`](https://huggingface.co/DongLao/DongLao-TTS-v2-onnx) | v2: ONNX student | CPU with ONNX Runtime, no PyTorch |
+| [`-v2-f32-gguf`](https://huggingface.co/DongLao/DongLao-TTS-v2-f32-gguf) / [`-v2-f16-gguf`](https://huggingface.co/DongLao/DongLao-TTS-v2-f16-gguf) / [`-v2-q8_0-gguf`](https://huggingface.co/DongLao/DongLao-TTS-v2-q8_0-gguf) | v2: GGUF student | C++ / Rust runtime |
 
 ```bash
 # -> weights/v1/{pytorch,onnx/student,gguf/student}

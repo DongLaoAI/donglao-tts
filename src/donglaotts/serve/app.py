@@ -24,7 +24,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from donglaotts import __version__, audio_fx
+from donglaotts import __version__, audio_fx, superres
 from donglaotts import voices as presets_mod
 from donglaotts.inference import VARIANTS, DongLaoTTS, pytorch_dir
 from donglaotts.lexicon import Lexicon, get_lexicon, lexicon_path, set_lexicon
@@ -34,7 +34,20 @@ from donglaotts.text import MAX_PAUSE_MS, PAUSE_MS, Phonemes, phonemize
 
 logger = logging.getLogger("donglaotts.serve")
 STATIC = Path(__file__).parent / "static"
-FORMATS = {"wav": ("audio/wav", "WAV", "PCM_16"), "flac": ("audio/flac", "FLAC", "PCM_16")}
+FORMATS = {
+    "wav": ("audio/wav", "WAV", "PCM_16"),
+    "flac": ("audio/flac", "FLAC", "PCM_16"),
+    "mp3": ("audio/mpeg", "MP3", "MPEG_LAYER_III"),  # needs libsndfile >= 1.1 (bundled with the soundfile wheels)
+}
+MP3_QUALITY = 0.2  # LAME VBR, 0 = best ... 1 = smallest; measured about 75 kbps on 24 kHz speech
+
+
+def available_formats() -> list[str]:
+    """The output formats this machine can encode (MP3 needs libsndfile >= 1.1)."""
+    have = sf.available_formats()
+    return [f for f, (_, container, _) in FORMATS.items() if container in have]
+
+
 _NAME = re.compile(r"^[\w\-. ]{1,64}$", re.UNICODE)
 
 
@@ -175,6 +188,8 @@ class Engine:
         wav_path = self.voice_path(name)
         torch_family = isinstance(model, DongLaoTTS)
         family = "torch" if torch_family else "onnx"
+        if getattr(model, "speaker_voice", False):  # v2 voices carry a speaker embedding: cached apart from v1 ones
+            family += "-v2"
         stamp = wav_path.stat().st_mtime_ns
         key = (family, name)
         hit = self._latents.get(key)
@@ -200,7 +215,7 @@ class Engine:
         return torch.from_numpy(arr).to(model.device) if torch_family else arr
 
     def forget_voice(self, name: str) -> None:
-        for fam in ("torch", "onnx"):
+        for fam in ("torch", "onnx", "torch-v2", "onnx-v2"):
             self._latents.pop((fam, name), None)
             (self.voices_dir / "_latents" / f"{name}.{fam}.npy").unlink(missing_ok=True)
 
@@ -241,6 +256,7 @@ def create_app(
     outputs_dir: str = "outputs",
     max_outputs: int = 1000,
     lexicon: str | None = None,
+    audiosr: str | None = None,
 ) -> FastAPI:
     release, remote = backends.resolve(weights)
     weights = str(release)
@@ -315,23 +331,40 @@ def create_app(
             )
             if builtin is not None:
                 try:
-                    arr = presets_mod.load_builtin(builtin)
+                    arr = presets_mod.load_builtin(builtin, speaker=getattr(model, "speaker_voice", False))
                 except KeyError as exc:
                     raise HTTPException(404, str(exc.args[0])) from exc
                 return torch.from_numpy(arr) if isinstance(model, DongLaoTTS) else arr
             return engine.saved_latents(model, voice)
         raise HTTPException(400, "give a reference voice: a saved voice name or an uploaded audio file")
 
-    def run_tts(variant, text, voice, data, fmt, phonemes=False, lang="auto", speed=1.0, pitch=0.0, volume=1.0, **kw):
+    def run_tts(
+        variant,
+        text,
+        voice,
+        data,
+        fmt,
+        phonemes=False,
+        lang="auto",
+        speed=1.0,
+        pitch=0.0,
+        volume=1.0,
+        sample_rate=None,
+        **kw,
+    ):
         text = (text or "").strip()
         if not text:
             raise HTTPException(400, "text is empty")
         if len(text) > max_chars:
             raise HTTPException(413, f"text is {len(text)} characters, the limit is {max_chars}")
-        if fmt not in FORMATS:
-            raise HTTPException(400, f"format must be one of {list(FORMATS)}")
+        if fmt not in FORMATS or fmt not in available_formats():
+            raise HTTPException(400, f"format must be one of {available_formats()}")
         if lang not in ("auto", "vi", "en"):
             raise HTTPException(400, "lang must be auto, vi or en")
+        if sample_rate not in (None, 24000, 48000):
+            raise HTTPException(
+                400, "sample_rate must be 24000 (the model's own output) or 48000 (bandwidth extension)"
+            )
         model = engine.model(variant)
         t0 = time.perf_counter()
         try:
@@ -344,12 +377,23 @@ def create_app(
             audio = audio_fx.apply(result.audio, result.sample_rate, speed=speed, pitch=pitch, volume=volume)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+        out_sr = result.sample_rate
+        if sample_rate == 48000:
+            try:
+                audio = np.clip(superres.load(audiosr).upsample(audio, out_sr), -1.0, 1.0)
+                out_sr = superres.SAMPLE_RATE_OUT
+            except ImportError as exc:
+                raise HTTPException(501, str(exc)) from exc
+            except (OSError, FileNotFoundError) as exc:  # the model could not be downloaded or read
+                raise HTTPException(503, f"48 kHz model unavailable: {exc}") from exc
         buf = io.BytesIO()
         mime, container, subtype = FORMATS[fmt]
-        sf.write(buf, audio, result.sample_rate, format=container, subtype=subtype)
-        seconds = audio.size / result.sample_rate
+        extra = {"bitrate_mode": "VARIABLE", "compression_level": MP3_QUALITY} if fmt == "mp3" else {}
+        sf.write(buf, audio, out_sr, format=container, subtype=subtype, **extra)
+        seconds = audio.size / out_sr
         headers = {
             "X-Audio-Seconds": f"{seconds:.2f}",
+            "X-Sample-Rate": str(out_sr),
             "X-EOS-Fired": str(result.eos_fired).lower(),
             "X-Chunks": str(result.chunks),
         }
@@ -365,6 +409,7 @@ def create_app(
                     "lang": lang,
                     "phonemes": bool(phonemes),
                     "seconds": round(seconds, 2),
+                    "sample_rate": out_sr,
                     "took": round(time.perf_counter() - t0, 2),
                     "settings": {
                         "speed": speed,
@@ -424,6 +469,9 @@ def create_app(
         return {
             "version": __version__,
             "sample_rate": 24000,
+            "sample_rates": [24000, 48000],
+            "formats": available_formats(),
+            "sr48": superres.available(),
             "max_chars": max_chars,
             "auth": api_key is not None,
             "models": cfgs,
@@ -570,6 +618,10 @@ def create_app(
             0.0, ge=-12, le=12, description="pitch shift after synthesis, semitones, duration unchanged"
         ),
         volume: float = Form(1.0, ge=0.0, le=2.0, description="gain after synthesis, peak-limited so it never clips"),
+        sample_rate: int = Form(
+            24000,
+            description="output rate: 24000 (the model's own) or 48000 (bandwidth extension, needs donglaotts[sr])",
+        ),
         pause_sentence_ms: float | None = Form(
             None,
             ge=0,
@@ -603,6 +655,7 @@ def create_app(
             speed=speed,
             pitch=pitch,
             volume=volume,
+            sample_rate=sample_rate,
             temperature=temperature,
             cfg=cfg,
             seed=seed,
@@ -694,13 +747,22 @@ def create_app(
         response_format: str = "wav"
         speed: float = Field(1.0, ge=0.5, le=2.0)
         seed: int | None = None
+        sample_rate: int = Field(24000, description="24000, or 48000 for bandwidth extension (donglaotts[sr])")
 
     @app.post("/v1/audio/speech", dependencies=protected)
     async def openai_speech(req: SpeechRequest):
         """OpenAI-compatible: `voice` is the id of a built-in voice or a saved voice name; `speed` is applied after synthesis."""
         variant = req.model if req.model in variants else variants[0]
         return await run_in_threadpool(
-            run_tts, variant, req.input, req.voice, None, req.response_format, speed=req.speed, seed=req.seed
+            run_tts,
+            variant,
+            req.input,
+            req.voice,
+            None,
+            req.response_format,
+            speed=req.speed,
+            seed=req.seed,
+            sample_rate=req.sample_rate,
         )
 
     @app.exception_handler(HTTPException)

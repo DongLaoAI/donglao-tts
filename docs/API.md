@@ -31,8 +31,8 @@ donglaotts serve --weights weights/v1 [--variants student,teacher] [--host 0.0.0
 
 `/api/tts` form fields: `text` (required); `voice` (saved name) **or** `reference` (clip upload, this request only);
 `variant` (`student`|`teacher`), `temperature` (0.05–1.5), `cfg` (1–4), `seed`, `eos_threshold`, `max_seconds` (1–30),
-`format` (`wav`|`flac`), `lang` (`auto`|`vi`|`en`, the phonemizer language; `auto` = Vietnamese if the text has Vietnamese letters),
-`speed` (0.5–2.0), `pitch` (−12…12 semitones), `volume` (0–2, peak-limited). Speed, pitch and volume act on the audio after synthesis
+`format` (`wav`|`flac`|`mp3`; MP3 is variable bitrate, small, lossy), `lang` (`auto`|`vi`|`en`, the phonemizer language; `auto` = Vietnamese if the text has Vietnamese letters),
+`sample_rate` (`24000` default = the model's own output, or `48000` = bandwidth extension with DongLao-AudioSR, needs `pip install "donglaotts[sr]"`; the response header `X-Sample-Rate` tells which; 501 if the extra is missing, 503 if the model cannot be loaded), `speed` (0.5–2.0), `pitch` (−12…12 semitones), `volume` (0–2, peak-limited). Speed, pitch and volume act on the audio after synthesis
 (WSOLA time stretching + resampling, numpy only); the model has no such control of its own, so large changes sound processed. Response headers: `X-Audio-Seconds`, `X-EOS-Fired`, `X-Chunks`, `X-Output-Id` (the id under which the audio was kept, see below).
 
 **Pauses in long text.** A long text is read one sentence at a time and silence is put between them, by what ended the sentence:

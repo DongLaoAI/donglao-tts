@@ -29,7 +29,10 @@ def load_model_config(path: str, overrides: dict, assets_dir: str | Path | None 
 
 
 def build_flow_lm(config: Config) -> FlowLMModel:
-    return FlowLMModel.from_pydantic_config(config.flow_lm, latent_dim=config.codec.latent_dim)
+    cls = FlowLMModel
+    if config.flow_lm.flow.speaker_dim:
+        from donglaottsv2.model import FlowLMModelV2 as cls
+    return cls.from_pydantic_config(config.flow_lm, latent_dim=config.codec.latent_dim)
 
 
 def build_codec(config: Config, dtype: torch.dtype = torch.float32) -> DongLaoCodec:
@@ -108,6 +111,9 @@ def build_models(args: TrainArgs) -> tuple[TrainableTTS, DongLaoCodec, Config]:
     gaussian_init(flow_lm.conditioner)
     nn.init.trunc_normal_(flow_lm.voice_proj_weight, std=1 / math.sqrt(config.codec.latent_dim))
     dit_init(flow_lm.flow_net)
+    if config.flow_lm.flow.speaker_dim:  # v2: the head's speaker layers start at zero, the prefix token does not
+        flow_lm.flow_net.zero_speaker_layers()
+        gaussian_init(flow_lm.lm_speaker_proj)
     disable_grad(codec)
     model = TrainableTTS(flow_lm, flow, args)
     if args.distill_cfg_coef > 0:

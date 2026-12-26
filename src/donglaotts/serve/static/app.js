@@ -61,7 +61,7 @@ const I = {
     language: "Ngôn ngữ", lang_auto: "Tự động", lang_vi: "Tiếng Việt", lang_en: "English",
     gender: "Giới tính", region: "Vùng miền", age: "Ngôn ngữ", model: "Mô hình", all: "Tất cả", female: "Nữ", male: "Nam",
     r_: "Chưa gán", r_bac: "Miền Bắc", r_nam: "Miền Nam",
-    lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈoʊ tˈiː pˈiː/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng",
+    lex_title: "Từ điển phát âm", lex_help: "Sửa cách đọc một từ: thay bằng chữ khác (zalo → da lô) hoặc đặt phoneme giữa hai dấu / (OTP → /ˈoʊ tˈiː pˈiː/). Áp dụng cho mọi lần tạo tiếp theo, không phân biệt hoa thường.", lex_add: "+ Thêm từ", lex_save: "Lưu từ điển", lex_word: "Từ", lex_read: "Đọc là (chữ hoặc /phoneme/)", lex_saved: "Đã lưu từ điển", lex_file: "File", lex_incomplete: "Mỗi dòng cần cả từ và cách đọc", adv: "Nâng cao", pause_s: "Nghỉ sau câu", pause_p: "Nghỉ sau đoạn", delhist: "Xoá", confirmclear: "Xoá toàn bộ lịch sử và các audio đã lưu trên máy chủ?", speed: "Tốc độ", pitch: "Cao độ", volume: "Âm lượng", format: "Định dạng", samplerate: "Tần số lấy mẫu", srnote: "24 kHz là đầu ra gốc của mô hình. 48 kHz: mở rộng băng thông bằng DongLao-AudioSR (cần cài donglaotts[sr]; lần đầu tải mô hình ~53 MB).", srmissing: "Chưa cài gói cho 48 kHz: pip install \"donglaotts[sr]\"",
     fxnote: "Tốc độ, cao độ và âm lượng được xử lý trên âm thanh sau khi mô hình tạo xong; thay đổi lớn sẽ nghe kém tự nhiên.",
     temp: "Nhiệt độ", maxs: "Tối đa (giây)", showph: "Xem phoneme",
     phhint: "Nếu một từ đọc sai: xem phoneme, sửa trực tiếp, rồi bật “Đọc nguyên chuỗi phoneme”.", usephon: "Đọc nguyên chuỗi phoneme này thay cho văn bản",
@@ -143,7 +143,7 @@ const I = {
     language: "Language", lang_auto: "Auto", lang_vi: "Vietnamese", lang_en: "English",
     gender: "Gender", region: "Region", age: "Language", model: "Model", all: "All", female: "Female", male: "Male",
     r_: "Not set", r_bac: "Northern", r_nam: "Southern",
-    lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈoʊ tˈiː pˈiː/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format",
+    lex_title: "Pronunciation dictionary", lex_help: "Fix how a word is read: replace it with other text (zalo → da lô) or give phonemes between slashes (OTP → /ˈoʊ tˈiː pˈiː/). Applies to every following generation, case-insensitive.", lex_add: "+ Add word", lex_save: "Save dictionary", lex_word: "Word", lex_read: "Read as (text or /phonemes/)", lex_saved: "Dictionary saved", lex_file: "File", lex_incomplete: "Every row needs both the word and how to read it", adv: "Advanced", pause_s: "Pause after sentence", pause_p: "Pause after paragraph", delhist: "Delete", confirmclear: "Delete the whole history and the audio saved on the server?", speed: "Speed", pitch: "Pitch", volume: "Volume", format: "Format", samplerate: "Sample rate", srnote: "24 kHz is the model's own output. 48 kHz: bandwidth extension with DongLao-AudioSR (needs donglaotts[sr]; the model, about 53 MB, is downloaded on first use).", srmissing: "The 48 kHz extra is not installed: pip install \"donglaotts[sr]\"",
     fxnote: "Speed, pitch and volume are applied to the audio after the model has generated it; large changes sound less natural.",
     temp: "Temperature", maxs: "Max seconds", showph: "Show phonemes",
     phhint: "If a word is read wrongly: show the phonemes, edit them, then switch on “Speak these phonemes”.", usephon: "Speak these phonemes as they are, instead of the text",
@@ -178,6 +178,17 @@ const svg = n => `<svg><use href="#i-${n}"/></svg>`;
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("dtts_" + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem("dtts_" + k, JSON.stringify(v)) };
 let lang = store.get("ui_lang", (navigator.language || "vi").startsWith("vi") ? "vi" : "en");
 const t = k => I[lang][k] ?? k;
+function setupFormats() {
+  for (const id of ["fmt", "setfmt"]) for (const o of $("#" + id).options) o.disabled = !(info.formats || ["wav", "flac"]).includes(o.value);
+  if ($("#fmt").selectedOptions[0]?.disabled) $("#fmt").value = "wav";
+}
+function setupSr() {
+  for (const id of ["sr", "setsr"]) {
+    const sel = $("#" + id); sel.title = t("srnote");
+    sel.options[1].disabled = !info.sr48; sel.options[1].title = info.sr48 ? "" : t("srmissing");
+  }
+  if (!info.sr48) { $("#sr").value = "24000"; $("#setsr").value = "24000"; }
+}
 
 let info = null, libDefault = "", presets = [], saved = [], mode = "library", ptab = "all", pending = null, busy = false, lastSys = null, current = null;
 let sel = store.get("sel", null), favs = store.get("favs", []), recentV = store.get("recentv", []), defVoice = store.get("defvoice", null);
@@ -371,6 +382,7 @@ function syncDefaults() { $("#variant").title = modelLabel($("#variant").value);
 $("#variant").onchange = () => { syncDefaults(); store.set("variant", $("#variant").value); prepareModel($("#variant").value); };
 $("#lang").onchange = () => { resetPhonemes(); store.set("lang", $("#lang").value); };
 $("#fmt").onchange = () => store.set("fmt", $("#fmt").value);
+$("#sr").onchange = () => store.set("sr", $("#sr").value);
 // slider + number box: drag the slider or type a value (the box accepts any value the API accepts, the slider shows the nearest step)
 const SL = { speed: ["×", 2, 0.5, 2], pitch: ["st", 1, -12, 12], volume: ["%", 0, 0, 200], pauses: ["ms", 0, 0, 5000], pausep: ["ms", 0, 0, 5000] };
 const sval = id => { const v = parseFloat($("#" + id + "n").value); return Number.isFinite(v) ? v : +$("#" + id).value; };
@@ -653,7 +665,7 @@ async function generate(opts = {}) {
     return status(t("s_max") + " · " + info.max_chars, true);
   const inputText = text.value, voiceKey = mode === "library" ? sel : null;
   const fd = new FormData();
-  fd.append("text", body); fd.append("variant", $("#variant").value); fd.append("format", $("#fmt").value); fd.append("lang", $("#lang").value);
+  fd.append("text", body); fd.append("variant", $("#variant").value); fd.append("format", $("#fmt").value); fd.append("sample_rate", $("#sr").value); fd.append("lang", $("#lang").value);
   if (usePh) fd.append("phonemes", "true");
   let voiceName;
   if (mode === "library") {
@@ -684,7 +696,7 @@ async function generate(opts = {}) {
     if (noeos) status(t("noeos"), true);
     if (voiceKey && findVoice(voiceKey)) { recentV = [voiceKey, ...recentV.filter(k => k !== voiceKey)].slice(0, 12); store.set("recentv", recentV); }
     const sid = r.headers.get("X-Output-Id");
-    const item = { created: new Date().toISOString(), label: modelLabel(fd.get("variant")), id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), url: URL.createObjectURL(blob) };
+    const item = { created: new Date().toISOString(), label: modelLabel(fd.get("variant")), id: sid || Date.now(), server: !!sid, text: inputText, voice: voiceName, secs, took, model: fd.get("variant"), lang: guessLang(inputText), ext: fd.get("format"), sr: parseInt(r.headers.get("X-Sample-Rate")) || 24000, url: URL.createObjectURL(blob) };
     if (sid) { historyOffset++; historyTotal++; }
     history.unshift(item); if (!sid) store.set("hist", history.slice(0, 50).map(({ url, ...h }) => h));
     await showResult(item, blob); if (ptab === "recent") renderVoices();
@@ -709,7 +721,7 @@ text.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key ==
 const audio = $("#raudio"), canvas = $("#wave"); let peaks = [];
 function renderResultMeta() {
   if (!current) return; const m = $("#rmeta"); m.innerHTML = "";
-  for (const s of [t("done_in")(current.took.toFixed(2)), current.secs.toFixed(1) + "s", modelLabel(current.model), current.voice]) { const e = document.createElement("span"); e.textContent = s; m.append(e); }
+  for (const s of [t("done_in")(current.took.toFixed(2)), current.secs.toFixed(1) + "s", (current.sr || 24000) / 1000 + " kHz", modelLabel(current.model), current.voice]) { const e = document.createElement("span"); e.textContent = s; m.append(e); }
 }
 async function showResult(item, blob) {
   current = item; $("#result").classList.remove("empty"); ["#rplay", "#rmute", "#rmore"].forEach(i => $(i).disabled = false); $("#rdl").classList.remove("disabled"); renderResultMeta();
@@ -840,7 +852,7 @@ async function loadHistory() {
     const known = new Set(history.map(h => h.id));
     const loaded = j.items.filter(o => !known.has(o.id)).map(o => ({
       id: o.id, created: o.created, label: o.model_label, server: true, text: o.text,
-      voice: o.voice, secs: o.seconds, took: o.took, model: o.model, lang: guessLang(o.text), ext: o.ext, url: null
+      voice: o.voice, secs: o.seconds, took: o.took, model: o.model, lang: guessLang(o.text), ext: o.ext, sr: o.sample_rate || 24000, url: null
     }));
     history.push(...loaded);
     if (!j.items.length) historyTotal = historyOffset;
@@ -883,7 +895,7 @@ function renderHistory() {
     d.querySelector("p").title = h.text;
     const when = new Date(h.created?.replace?.(/([+-]\d{2})(\d{2})$/, "$1:$2") ?? h.created ?? h.id);
     const stamp = Number.isNaN(when.getTime()) ? "" : dateFormat.format(when);
-    d.querySelector(".hint").textContent = [voice, label, h.secs.toFixed(1) + "s", h.ext?.toUpperCase(), stamp, !h.url && !h.server && t("noaudio")].filter(Boolean).join(" · ");
+    d.querySelector(".hint").textContent = [voice, label, h.secs.toFixed(1) + "s", (h.sr || 24000) / 1000 + " kHz", h.ext?.toUpperCase(), stamp, !h.url && !h.server && t("noaudio")].filter(Boolean).join(" · ");
     if (h.url || h.server) { const a = document.createElement("a"); a.className = "btn sm"; a.title = t("download"); a.href = h.url || "#"; a.download = `donglaotts-${h.id}.${h.ext}`; a.innerHTML = svg("down"); if (!h.url) a.onclick = async e => { e.preventDefault(); try { a.href = await histUrl(h); a.onclick = null; a.click(); } catch (err) { status(err.message, true); } }; d.append(a); }
     rowButtons(d, [["regen", () => { text.value = h.text; text.oninput(); showView("tts"); text.focus(); }]]);
     if (h.server) rowButtons(d, [["delhist", async () => { if (!confirm(t("removeAudio"))) return; try { await api(`/api/outputs/${h.id}`, { method: "DELETE" }); } catch (e) { return status(e.message, true); } if (hpId === h.id) hp.pause(); history = history.filter(x => x !== h); historyOffset--; historyTotal--; renderHistory(); }]]);
@@ -1098,15 +1110,15 @@ function renderSettings() {
   selectSettings(settingsTab);
   $("#key2").value = store.get("key", "");
   const sv = $("#setvoice"); sv.innerHTML = ""; voiceItems().forEach(v => sv.add(new Option(v.name + (v.kind === "saved" ? " (" + t("clone") + ")" : " — " + v.meta), v.key))); sv.value = defaultKey() || "";
-  $("#setvariant").value = $("#variant").value; $("#setvariant").title = modelLabel($("#setvariant").value); $("#setlang").value = $("#lang").value; $("#setfmt").value = $("#fmt").value;
+  $("#setvariant").value = $("#variant").value; $("#setvariant").title = modelLabel($("#setvariant").value); $("#setlang").value = $("#lang").value; $("#setfmt").value = $("#fmt").value; $("#setsr").value = $("#sr").value;
   renderSystem();
 }
 $("#savesettings").onclick = () => {
   store.set("key", $("#key2").value); $("#key").value = $("#key2").value;
   if ($("#setvoice").value) setDefault($("#setvoice").value);
   if ($("#lang").value !== $("#setlang").value) resetPhonemes();
-  $("#variant").value = $("#setvariant").value; $("#lang").value = $("#setlang").value; $("#fmt").value = $("#setfmt").value;
-  store.set("variant", $("#variant").value); store.set("lang", $("#lang").value); store.set("fmt", $("#fmt").value); syncDefaults();
+  $("#variant").value = $("#setvariant").value; $("#lang").value = $("#setlang").value; $("#fmt").value = $("#setfmt").value; $("#sr").value = $("#setsr").value;
+  store.set("sr", $("#sr").value); store.set("variant", $("#variant").value); store.set("lang", $("#lang").value); store.set("fmt", $("#fmt").value); syncDefaults();
   showView("tts"); status(t("ready"));
 };
 $("#key").placeholder = "API key";
@@ -1209,13 +1221,13 @@ async function pollSystem() {
 // ---------------------------------------------------------------- start
 (async () => {
   text.value = store.get("text", EXAMPLES.ex_vi);
-  $("#lang").value = store.get("lang", "auto"); $("#fmt").value = store.get("fmt", "wav");
+  $("#lang").value = store.get("lang", "auto"); $("#fmt").value = store.get("fmt", "wav"); $("#sr").value = store.get("sr", "24000") === "48000" ? "48000" : "24000";
   applyLang(); setMode("library"); markNav();
   try {
     const r = await fetch("/api/info", { headers: hdr() });
     if (r.status === 401) { $("#authbox").classList.remove("hidden"); $("#key").value = store.get("key", ""); throw new Error("API key"); }
     info = await r.json(); $("#authbox").classList.toggle("hidden", !info.auth); $("#key").value = store.get("key", "");
-    fillVariants(); count();
+    fillVariants(); count(); setupSr(); setupFormats();
     for (const [id, k] of [["pauses", "sentence"], ["pausep", "paragraph"]]) { const r = $("#" + id); if (!r || !info.pauses_ms) continue; r.dataset.def = info.pauses_ms[k]; r.max = info.max_pause_ms > 3000 ? 3000 : info.max_pause_ms; r.value = info.pauses_ms[k]; r.oninput(); }
     pollSystem();
     if (info.outputs) history = [];

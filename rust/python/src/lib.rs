@@ -20,6 +20,12 @@ struct Engine(Arc<Runtime>);
 
 #[pymethods]
 impl Engine {
+    /// 256 for a v2 model (voices start with the speaker embedding), 0 for v1.
+    #[getter]
+    fn speaker_dim(&self) -> usize {
+        self.0.speaker_dim()
+    }
+
     #[new]
     fn new(py: Python, path: std::path::PathBuf, threads: usize) -> PyResult<Engine> {
         Ok(Engine(Arc::new(py.detach(|| Runtime::open(&path, threads)).map_err(invalid)?)))

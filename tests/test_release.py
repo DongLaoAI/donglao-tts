@@ -110,3 +110,14 @@ def test_every_card_has_voice_prompt_guide_and_python_api():
         assert "## Tạo voice prompt" in vi and "## API Python" in vi
         assert "## Create a voice prompt" in en and "## Python API" in en
         assert "save_voice" in vi and "save_voice" in en or tpl == "gguf"
+
+
+def test_v2_model_cards_render():
+    m = _prepare_hf()
+    sizes = dict(SIZE_PT="1", SIZE_ONNX="1", SIZE_F32="1", SIZE_F16="1", SIZE_Q8="1", SIZE="1", PRECISION="f16")
+    vals = dict(OWNER="o", BASE="o/DongLao-TTS-v2", **sizes)
+    for tpl in ("DongLao-TTS-v2", "onnx-v2", "gguf-v2"):
+        for lang in ("en", "vi"):
+            text = m.render(f"{tpl}.{lang}.md", lang, vals)
+            assert "\n# DongLao-TTS v2" in text and "CC BY-NC 4.0" in text and "license: mit" in text
+            assert "DongLaoTTS.load_voice" not in text  # the class method returns a v1 voice

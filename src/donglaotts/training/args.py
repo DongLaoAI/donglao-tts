@@ -15,6 +15,9 @@ class DataArgs:
     valid_jsonl: str = ""  # audio manifest with word alignments (held-out rows written by `donglaotts pack`)
     phones: str = ""  # prefix of the phoneme tables of train_jsonl (`donglaotts phonemize`), row-aligned
     valid_phones: str = ""
+    # v2 only: prefix of the speaker-embedding tables of train_jsonl / valid_jsonl (`donglaotts speaker-emb`), row-aligned
+    speaker_emb: str = ""
+    valid_speaker_emb: str = ""
     max_duration_sec: float = 30.0  # utterances are cropped to this length
     # Voice prompt: eligible cuts are word boundaries ending inside the first max_voice_prompt_sec seconds, drawn
     # uniformly; the prompt is the utterance start up to the cut, so prompts vary in length. <= 0 = any boundary.

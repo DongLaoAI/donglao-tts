@@ -74,7 +74,8 @@ SynthStats Engine::stream(const int32_t* tokens, int nt, const float* voice, int
     const float thr = std::isnan(p.eos_threshold) ? hp.eos_threshold : p.eos_threshold;
     const int countdown_len = p.eos_countdown >= 0 ? p.eos_countdown : std::min(hp.eos_countdown, 2);  // frames after the 2nd are decoder noise
     if (nt <= 0) throw std::invalid_argument("empty phoneme sequence");
-    const int prefix_len = 1 + nv + nt + 1;  // bos | voice | phonemes | the first latent
+    hp.check_voice(voice, nv);
+    const int prefix_len = 1 + hp.voice_tokens(nv) + nt + 1;  // bos | voice | phonemes | the first latent
     if (prefix_len + 8 > n_ctx_) throw std::length_error("text too long for the KV cache: " + std::to_string(nt) + " phonemes + " + std::to_string(nv) + " voice frames need n_ctx > " + std::to_string(prefix_len + 8) + " (is " + std::to_string(n_ctx_) + ")");
     // frames that fit in the cache after the prefix (the utterance is cut there, like max_sec)
     const int max_frames = std::min((int)((p.max_sec >= 0 ? p.max_sec : hp.max_sec) * hp.frame_rate), n_ctx_ - prefix_len);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+- **DongLao-TTS v2** ([docs/V2.md](docs/V2.md)): v1 plus a speaker embedding of the reference clip. PyTorch (teacher and student), ONNX and GGUF (C++ and Rust), server, CLI, web UI and training (`donglaotts speaker-emb`, `configs/train/*_v2.yaml`). v1 and v2 are told apart by their model files; v2 weights are not published yet. `donglaotts-rs` 0.3.0 (crate `donglaotts` 0.2.0) has the v2 support.
+- **MP3 output** in the server and web UI: `format=mp3` in `/api/tts` (and `response_format=mp3` in `/v1/audio/speech`), a "MP3" entry in the web UI format menus. LAME variable bitrate, about 75 kbps on 24 kHz speech (measured on one clip); works at 24 and 48 kHz. Needs libsndfile 1.1 or newer (bundled with the `soundfile` wheels); `/api/info` lists the formats the machine can encode in `formats`.
+- **Optional 48 kHz output** (DongLao-AudioSR bandwidth extension, ONNX, CPU, no PyTorch). Off by default: the output stays 24 kHz. On: `sample_rate=48000` in `/api/tts` and `/v1/audio/speech` (header `X-Sample-Rate`), `donglaotts say --sample-rate 48000`, a "Sample rate" selector in the web UI (generation form and Settings), or `AudioSR.from_pretrained(...).upsample(wav, 24000)` from `donglaotts.superres` (or the one-shot `upsample(wav, 24000)`). Install the extra with `pip install "donglaotts[sr]"` (onnxruntime + scipy); the model `DongLao/DongLao-AudioSR-v1-onnx` (about 52 MB) is downloaded on first use, or pass `--audiosr <folder|repo>` / `$DONGLAOTTS_AUDIOSR`. `donglaotts.superres` accepts 8, 12, 16 and 24 kHz input and always returns 48 kHz. Objective metrics only, no formal listening test (see the model card).
+- Fix: `donglaotts pack`, `export-onnx` and the other data commands failed because the command name was passed on as an argument.
+
 ## 1.0.4
 - Fix (Windows): downloads failed with `ssl.SSLError: [ASN1: NOT_ENOUGH_DATA]` when the Windows certificate store holds a damaged certificate. Such certificates are now skipped; servers are still verified.
 - New extra `rust`: `pip install "donglaotts[rust]"` adds the Rust CPU runtime `donglaotts-rs` (`from donglaotts_rs import RustTTS`): GGUF weights, streaming, batches and voice cloning without PyTorch, ONNX Runtime or a compiler.

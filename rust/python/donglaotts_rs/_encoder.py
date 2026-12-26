@@ -35,6 +35,22 @@ def encoder_file(repo: str) -> Path:
     return path
 
 
+def local_encoder_file(safetensors: Path) -> Path:
+    """The encoder GGUF of a local release (converted once per codec file)."""
+    folder = cache_home() / "rust"
+    stamp = safetensors.stat()
+    path = folder / f"local-{stamp.st_size}-{stamp.st_mtime_ns}-encoder-f16.gguf"
+    if not path.is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+        convert(safetensors, path)
+    return path
+
+
+def speaker_encoder_dir(repo: str) -> Path:
+    """The speaker encoder of a released v2 model (downloaded once)."""
+    return Path(snapshot_download(repo, allow_patterns=["speaker_encoder/*"])) / "speaker_encoder"
+
+
 def convert(safetensors: Path, out: Path, half: bool = True) -> None:
     """Writes the encoder of `codec/model.safetensors`; the matrices as f16, or everything as f32 with `half=False`."""
     with open(safetensors, "rb") as f:

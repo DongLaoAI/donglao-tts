@@ -1,6 +1,6 @@
 """DongLao-TTS: Vietnamese + English zero-shot voice-cloning text-to-speech (CALM-style flow language model on 64-d codec latents)."""
 
-__version__ = "1.0.4"
+__version__ = "1.1.0"
 
 from .lexicon import set_lexicon
 from .text import Phonemes, phonemize

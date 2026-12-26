@@ -4,7 +4,6 @@ from collections.abc import Iterator
 from functools import partial
 
 import torch
-import torch.nn.functional as F
 
 from donglaotts.models.flow_lm import FlowLMModel, lsd_decode
 from donglaotts.modules.stateful_module import ModelState, increment_steps, init_states, set_state_padding
@@ -39,7 +38,7 @@ def generate_iter(
     rows = []
     for tokens, voice in zip(text_tokens, voice_latents, strict=True):
         t_emb = fl.conditioner(tokens[None].to(device))[0]
-        v_emb = F.linear(voice[None].to(device, fl.voice_proj_weight.dtype), fl.voice_proj_weight)[0]
+        v_emb = fl.voice_prefix(voice.to(device))
         rows.append(torch.cat([fl.bos_before_voice[0], v_emb, t_emb], dim=0))
     widths = [r.shape[0] for r in rows]
     width = max(widths)
@@ -59,6 +58,7 @@ def generate_iter(
         st = init_states(fl, B, p.shape[1] + max_frames + 2)
         set_state_padding(st, pd)
         states.append(st)
+    head = fl.head_net(voice_latents)
     first_step = True  # the prefixes are fed along with the first latent
 
     def run(x_lat: torch.Tensor) -> torch.Tensor:
@@ -83,7 +83,7 @@ def generate_iter(
         noise = temp**0.5 * torch.randn(B, fl.ldim, device=device, dtype=z.dtype)
         if noises is not None:
             noises.append(noise)
-        latent = lsd_decode(partial(fl.flow_net, z), noise, n_steps)
+        latent = lsd_decode(partial(head, z), noise, n_steps)
         eos_logit = fl.out_eos(z).squeeze(-1)
         if eos_trace is not None:
             eos_trace.append(eos_logit.float())

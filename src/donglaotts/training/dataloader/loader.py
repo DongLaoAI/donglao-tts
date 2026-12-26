@@ -23,6 +23,8 @@ import numpy as np
 import numpy.typing as npt
 import torch
 
+from donglaottsv2.speaker_table import SpeakerTable
+
 from . import audio
 from .containers import Batch, Entry
 from .manifest import load_entries
@@ -177,6 +179,7 @@ class DataLoader:
     prompt_trim_max_sec: float = 0.0
     final_punct_dropout: float = 0.0
     phones: PhoneTable | None = None
+    speaker_table: SpeakerTable | None = None
 
     def __init__(
         self,
@@ -200,6 +203,7 @@ class DataLoader:
         block_seed: int | None = None,
         prefetch_files: bool = True,
         phones: str | None = None,
+        speaker_emb: str | None = None,
     ):
         self.shuffle_block_units = shuffle_block_units
         self.warm_window = warm_window
@@ -216,6 +220,13 @@ class DataLoader:
         if self.phones is not None:
             n_lines = os.path.getsize(self.entries._index_path()) // 8 - 1
             assert self.phones.rows == n_lines, f"{phones}: {self.phones.rows} rows but {jsonl} has {n_lines} lines"
+        # v2: precomputed speaker embeddings (speaker_table.py), one row per manifest line
+        self.speaker_table = SpeakerTable(speaker_emb) if speaker_emb else None
+        if self.speaker_table is not None:
+            n_lines = os.path.getsize(self.entries._index_path()) // 8 - 1
+            assert len(self.speaker_table) == n_lines, (
+                f"{speaker_emb}: {len(self.speaker_table)} rows but {jsonl} has {n_lines} lines"
+            )
         self.tokenize = tokenize
         self.batch_size = batch_size
         self.sample_rate = sample_rate
@@ -437,7 +448,10 @@ class DataLoader:
 
     def _sample_or_none(self, entry: Entry) -> tuple[Any, ...] | None:
         try:
-            return self._sample(entry)
+            sample = self._sample(entry)
+            if self.speaker_table is not None:  # rides as the last element, taken off again in _collate
+                sample = (*sample, self.speaker_table.sample(entry.row, self.rng))
+            return sample
         except UnalignedEntry:
             raise
         except Exception as exc:  # noqa: BLE001 — skip unreadable samples, whatever the cause
@@ -594,9 +608,13 @@ class DataLoader:
         return (prompt_samples + len(wav)) * self.frame_rate / self.sample_rate + len(tokens)
 
     def _collate(self, batch: list[tuple[Any, ...]]) -> Batch:
-        if self.stitch_frames:
-            return self._collate_latent(batch)
-        return self._collate_audio(batch)
+        speaker = None
+        if self.speaker_table is not None:
+            speaker = torch.stack([s[-1] for s in batch])
+            batch = [s[:-1] for s in batch]
+        out = self._collate_latent(batch) if self.stitch_frames else self._collate_audio(batch)
+        out.speaker = speaker
+        return out
 
     def _collate_audio(self, batch: list[tuple[Any, ...]]) -> Batch:
         wavs, tokens, prompts, prompt_lens = zip(*batch, strict=True)

@@ -1,7 +1,7 @@
 """Server-side storage of what the server generated: every audio is kept on disk with its settings (so the history survives a restart,
 can be played, downloaded and deleted later, and an API client can fetch the file again by id).
 
-    <outputs_dir>/<id>.<wav|flac>     the audio exactly as it was returned
+    <outputs_dir>/<id>.<wav|flac|mp3>     the audio exactly as it was returned
     <outputs_dir>/<id>.json           text, voice, model, seconds, settings, creation time
 
 `id` sorts by time (`YYYYMMDD-HHMMSS-<ms><counter>`, 6 hex digits); the oldest items are removed when there are more than `max_items`.

@@ -50,7 +50,7 @@ def download_release(
         kind = ALIASES.get(kind, kind)
         rid = repo_id(base, kind)
         if kind == "pytorch":
-            patterns = ["codec/*", "phonemes.json", "release.json", "README*.md"]
+            patterns = ["codec/*", "speaker_encoder/*", "phonemes.json", "release.json", "README*.md"]
             patterns += [
                 f"{v}/{f}"
                 for v in (variants or ["student"])
