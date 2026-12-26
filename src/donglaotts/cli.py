@@ -121,7 +121,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     sv.add_argument(
         "--weights", default="",
-        help="release folder or Hugging Face repo (OWNER/DongLao-TTS-v1): a repo is downloaded on first use, one format per model; default weights/v1 if it exists, else DongLao/DongLao-TTS-v1",
+        help="release folder or Hugging Face repo (OWNER/DongLao-TTS-v1): a repo is downloaded on first use, one format per model; default weights/v1 if it exists, else DongLao/DongLao-TTS-v1, plus weights/v2 if it exists. A comma list serves several releases, e.g. weights/v2,DongLao/DongLao-TTS-v1",
     )  # fmt: skip
     sv.add_argument(
         "--variants", default="",

@@ -30,6 +30,7 @@ wav, info = tts.synthesize("Xin chào các bạn. Let's start the meeting at nin
 tts.save("hello.wav", wav)
 ```
 
+{{partial:samples}}
 ## Create a voice prompt
 
 Use 3 to 30 seconds of clean speech from one person who agreed to it. The first 5 s (ended at a pause) become the prompt; the whole clip gives the speaker embedding.

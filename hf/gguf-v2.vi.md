@@ -29,6 +29,7 @@ tts = RustTTS.from_pretrained("{{BASE}}", precision="{{PRECISION}}")
 tts.synthesize("Xin chào các bạn. Let's start the meeting at nine.", "bich-tinh").save("hello.wav")
 ```
 
+{{partial:samples}}
 ## Tạo voice prompt
 
 Dùng 3 đến 30 giây giọng nói sạch của một người đã đồng ý. 5 giây đầu (cắt ở chỗ ngắt) làm prompt; cả đoạn dùng để tính speaker embedding.

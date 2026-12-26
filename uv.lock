@@ -399,7 +399,7 @@ nvtx = [
 
 [[package]]
 name = "donglaotts"
-version = "1.0.4"
+version = "1.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -511,10 +511,20 @@ serve = [
     { name = "python-multipart", version = "0.0.34", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyyaml" },
     { name = "safetensors" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "uvicorn", version = "0.54.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "uvicorn", version = "0.58.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+sr = [
+    { name = "onnxruntime", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 torch = [
     { name = "pydantic" },
@@ -535,8 +545,8 @@ requires-dist = [
     { name = "donglaotts", extras = ["torch"], marker = "extra == 'data'" },
     { name = "donglaotts", extras = ["torch"], marker = "extra == 'export'" },
     { name = "donglaotts", extras = ["torch"], marker = "extra == 'serve'" },
-    { name = "donglaotts", extras = ["torch", "onnx", "serve", "export", "data"], marker = "extra == 'all'" },
-    { name = "donglaotts-rs", marker = "extra == 'rust'", specifier = ">=0.1.0" },
+    { name = "donglaotts", extras = ["torch", "onnx", "sr", "serve", "export", "data"], marker = "extra == 'all'" },
+    { name = "donglaotts-rs", marker = "extra == 'rust'", specifier = ">=0.3.0" },
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.110" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "numpy", specifier = ">=1.26" },
@@ -544,6 +554,7 @@ requires-dist = [
     { name = "onnxruntime", marker = "extra == 'export'", specifier = ">=1.18" },
     { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.18" },
     { name = "onnxruntime", marker = "extra == 'serve'", specifier = ">=1.18" },
+    { name = "onnxruntime", marker = "extra == 'sr'", specifier = ">=1.18" },
     { name = "pydantic", marker = "extra == 'torch'", specifier = ">=2" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "python-multipart", marker = "extra == 'serve'", specifier = ">=0.0.9" },
@@ -551,6 +562,8 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
     { name = "safetensors", marker = "extra == 'torch'", specifier = ">=0.4" },
     { name = "scipy", marker = "extra == 'data'", specifier = ">=1.10" },
+    { name = "scipy", marker = "extra == 'serve'", specifier = ">=1.10" },
+    { name = "scipy", marker = "extra == 'sr'", specifier = ">=1.10" },
     { name = "sea-g2p", specifier = "==0.10.0" },
     { name = "soundfile", specifier = ">=0.12" },
     { name = "sphn", marker = "extra == 'data'", specifier = ">=0.1.4" },
@@ -562,14 +575,14 @@ requires-dist = [
     { name = "typer", marker = "extra == 'export'", specifier = ">=0.12" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["torch", "onnx", "rust", "serve", "export", "data", "all", "dev"]
+provides-extras = ["torch", "sr", "onnx", "rust", "serve", "export", "data", "all", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "donglaotts", extras = ["dev"] }]
 
 [[package]]
 name = "donglaotts-rs"
-version = "0.1.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "donglaotts" },
@@ -577,8 +590,13 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/a9/ef/51ed33a58751f35d43fe2f82da01c9fb8a8cc1ea571f2b74a0f863d98e9a/donglaotts_rs-0.3.0.tar.gz", hash = "sha256:34c44d1f821d67a94842fe175155d34fcd264fc86059be546a3487b0be1a472b", size = 73415, upload-time = "2026-12-26T12:10:44.691Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/12/c4ea86087c8d00995dbc986b01946629fad94450ba5871a2f04c3c8c1fef/donglaotts_rs-0.1.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:cfda9b7b5ab04e12040e30859b6ab07ad685061e16aab5d3d072e6b985de4ae5", size = 405504, upload-time = "2026-12-22T08:53:27.559Z" },
+    { url = "https://files.pythonhosted.org/packages/16/17/9d9705a3657c043c2885241bbb368d285194fba076658041c7592d60ec63/donglaotts_rs-0.3.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:ed3cc47c835e7ba779dcf7f72695288f81a2be2c9b5bf655c3a8614982ed066a", size = 392549, upload-time = "2026-12-26T12:10:40.215Z" },
+    { url = "https://files.pythonhosted.org/packages/34/6a/a4692f4099f3802837874cfc224bbfcb80f9e975e60d48524a87d8164070/donglaotts_rs-0.3.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:d665c054655c4658159587442ed242562752e2ae128dfb31b58a706b4c5417b3", size = 362388, upload-time = "2026-12-26T12:10:41.236Z" },
+    { url = "https://files.pythonhosted.org/packages/49/a6/38057c01e6543c7823a74f60712c5dbb906b4080fb7e41f9d676e97837bf/donglaotts_rs-0.3.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:628bff9d462648d4d590fab13de9d8120278525f5753c451c9fb55e1d3149c7e", size = 385713, upload-time = "2026-12-26T12:10:42.11Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/67/81a91c959d165de3bbc25e45ba2ada2a642f53c4465f2898c5a92bfb6a67/donglaotts_rs-0.3.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:afdd3aa841593ffc7e25270d2151d76ba97707f6b3f09b541fbd8d6f0bb7dc26", size = 425502, upload-time = "2026-12-26T12:10:42.957Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/1e/bce70db8be9f03058a5d6c33cc379abbb1b74ee8530d168cd96e83122456/donglaotts_rs-0.3.0-cp310-abi3-win_amd64.whl", hash = "sha256:a6189ffd40476592e76e63e698e89c5a2628f8f070fbfee751297bea53e2e532", size = 348455, upload-time = "2026-12-26T12:10:43.837Z" },
 ]
 
 [[package]]

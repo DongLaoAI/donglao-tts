@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+- **v1 and v2 in one server**: `donglaotts serve` lists the models of both releases. `--weights` accepts a comma list (`weights/v2,DongLao/DongLao-TTS-v1`); without it the server takes v1 and adds `weights/v2` when that folder exists. Models of the first release keep their ids (`student`, `onnx`, ...), the others are `student@v2`, ...
+- DongLao-TTS v2 model cards: audio samples (`hf/samples_v2`).
+
 ## 1.1.0
 - **DongLao-TTS v2** ([docs/V2.md](docs/V2.md)): v1 plus a speaker embedding of the reference clip. PyTorch (teacher and student), ONNX and GGUF (C++ and Rust), server, CLI, web UI and training (`donglaotts speaker-emb`, `configs/train/*_v2.yaml`). v1 and v2 are told apart by their model files; v2 weights are not published yet. `donglaotts-rs` 0.3.0 (crate `donglaotts` 0.2.0) has the v2 support.
 - **MP3 output** in the server and web UI: `format=mp3` in `/api/tts` (and `response_format=mp3` in `/v1/audio/speech`), a "MP3" entry in the web UI format menus. LAME variable bitrate, about 75 kbps on 24 kHz speech (measured on one clip); works at 24 and 48 kHz. Needs libsndfile 1.1 or newer (bundled with the `soundfile` wheels); `/api/info` lists the formats the machine can encode in `formats`.

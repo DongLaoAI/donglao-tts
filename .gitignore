@@ -8,6 +8,7 @@
 *.npy
 *.wav
 !/hf/samples/**/*.wav
+!/hf/samples_v2/**/*.wav
 *.pt
 *.pth
 *.safetensors

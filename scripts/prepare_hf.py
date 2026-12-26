@@ -81,9 +81,9 @@ def audio(base: str, rel: str) -> str:
     return f'<audio controls preload="none" src="{url}"></audio>'
 
 
-def samples_md(lang: str, base: str) -> str:
-    """Reference voice -> clone, stacked vertically (renders well on any card width); data: hf/samples/samples.json."""
-    data = json.loads((HF / "samples" / "samples.json").read_text(encoding="utf-8"))
+def samples_md(lang: str, base: str, folder: str = "samples") -> str:
+    """Reference voice -> clone, stacked vertically (renders well on any card width); data: hf/<folder>/samples.json (v1: samples, v2: samples_v2)."""
+    data = json.loads((HF / folder / "samples.json").read_text(encoding="utf-8"))
     lab = LABEL[lang]
     out = []
     for cat, voices in data.items():
@@ -145,7 +145,7 @@ def render(template: str, lang: str, values: dict[str, str]) -> str:
         values,
         logo=LOGO,
         langswitch=LANGSWITCH[lang],
-        samples=samples_md(lang, values["BASE"]),
+        samples=samples_md(lang, values["BASE"], "samples_v2" if "-v2" in template else "samples"),
         presets_table=voices_md(lang),
         VOICE_COUNT=str(
             len(
@@ -208,10 +208,10 @@ def main() -> None:
     if v2:
         for f in (pt / "speaker_encoder").iterdir():
             link(f, d / "speaker_encoder" / f.name)
-    else:  # the audio samples were made with v1
-        for f in (HF / "samples").rglob("*"):
-            if f.is_file():
-                link(f, d / "samples" / f.relative_to(HF / "samples"))
+    samples = HF / ("samples_v2" if v2 else "samples")  # uploaded as samples/ in the main repository
+    for f in samples.rglob("*"):
+        if f.is_file():
+            link(f, d / "samples" / f.relative_to(samples))
     cards.append((d, "DongLao-TTS-v2" if v2 else "DongLao-TTS-v1", common))
     jobs.append((a.name, str(d)))
 
