@@ -65,3 +65,16 @@ def test_load_failure_and_retry(tmp_path, monkeypatch):
     monkeypatch.setattr(server.backends, "load", lambda *_: SimpleNamespace(device=torch.device("cpu")))
     engine.model("onnx")
     assert engine.model_status("onnx")["state"] == "ready"
+
+
+def test_two_releases_are_listed_together(tmp_path, monkeypatch):
+    monkeypatch.setenv("DONGLAOTTS_HOME", str(tmp_path))
+    weights = "owner/DongLao-TTS-v1,owner/DongLao-TTS-v2"
+    app = server.create_app(weights, variants=["student", "onnx"], device="cpu", voices_dir=str(tmp_path))
+    info = TestClient(app).get("/api/info").json()
+    assert {k for k, m in info["models"].items() if m["enabled"]} == {"student", "onnx", "student@v2", "onnx@v2"}
+    assert info["models"]["student"]["label"] == "DongLao-TTS-v1-student-PyTorch"
+    assert info["models"]["onnx@v2"]["label"] == "DongLao-TTS-v2-student-ONNX"
+    assert app.state.engine.sources["onnx@v2"][1:] == ("owner/DongLao-TTS-v2", "onnx")
+    with pytest.raises(ValueError):
+        server.create_app("owner/DongLao-TTS-v2,other/DongLao-TTS-v2", voices_dir=str(tmp_path))

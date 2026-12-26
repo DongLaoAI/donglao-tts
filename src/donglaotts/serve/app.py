@@ -62,8 +62,11 @@ class Engine:
         voices_dir: Path,
         preload: bool,
         remote: str | None = None,
+        sources: dict[str, tuple[str, str | None, str]] | None = None,
     ):
         self.weights, self.device, self.remote = weights, device, remote
+        # model id -> (release folder, repo, model name inside the release); several releases can be served at once
+        self.sources = sources or {v: (weights, remote, v) for v in variants}
         self.variants = variants
         self.voices_dir = voices_dir
         voices_dir.mkdir(parents=True, exist_ok=True)
@@ -95,12 +98,13 @@ class Engine:
         model = self._models.get(variant)
         if model is not None:
             return {"state": "ready", "device": str(model.device)}
+        release, remote, name = self.sources[variant]
         device = "cpu"
-        if variant in VARIANTS:
+        if name in VARIANTS:
             device = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
         state = self._phases.get(variant)
         if not state:
-            missing = backends.needs_download(Path(self.weights), self.remote, variant)
+            missing = backends.needs_download(Path(release), remote, name)
             state = "not_downloaded" if missing else "unloaded"
         return {"state": state, "device": str(device)}
 
@@ -111,17 +115,16 @@ class Engine:
             if variant not in self._models:
                 logger.info("loading %s ...", variant)
                 try:
-                    release = Path(self.weights)
-                    if backends.needs_download(release, self.remote, variant):
+                    weights, remote, name = self.sources[variant]
+                    release = Path(weights)
+                    if backends.needs_download(release, remote, name):
                         self._phases[variant] = "downloading"
-                        backends.fetch(release, self.remote, variant)
+                        backends.fetch(release, remote, name)
                     self._phases[variant] = "loading"
-                    if variant in VARIANTS:
-                        self._models[variant] = DongLaoTTS.from_pretrained(
-                            self.weights, variant=variant, device=self.device
-                        )
+                    if name in VARIANTS:
+                        self._models[variant] = DongLaoTTS.from_pretrained(weights, variant=name, device=self.device)
                     else:
-                        self._models[variant] = backends.load(self.weights, variant, self.remote)
+                        self._models[variant] = backends.load(weights, name, remote)
                 except Exception as exc:
                     self._phases[variant] = "error"
                     if isinstance(exc, (RuntimeError, OSError, ImportError)):
@@ -258,24 +261,35 @@ def create_app(
     lexicon: str | None = None,
     audiosr: str | None = None,
 ) -> FastAPI:
-    release, remote = backends.resolve(weights)
-    weights = str(release)
-    labels = backends.model_labels(release, remote)
-    present = backends.available(release, remote)
-    variants = variants or present or ["student"]  # default: every format found in `weights`
+    # the first release keeps the plain ids ("student", "onnx"); the others are "student@v2", ...
+    sources: dict[str, tuple[str, str | None, str]] = {}
+    labels: dict[str, str] = {}
+    found = backends.resolve_all(weights)
+    for i, (tag, release, remote) in enumerate(found):
+        names = backends.model_labels(release, remote)
+        for name in backends.available(release, remote) or (["student"] if len(found) == 1 else []):
+            model_id = name if i == 0 else f"{name}@{tag}"
+            sources[model_id] = (str(release), remote, name)
+            labels[model_id] = names[name]
+    weights, remote = str(found[0][1]), found[0][2]
+    present = list(sources)
+    if variants:  # a plain name such as "onnx" means that model of every release
+        variants = [m for v in variants for m in ([x for x, src in sources.items() if v in (x, src[2])] or [v])]
+    variants = list(dict.fromkeys(variants or present))
     for v in variants:
-        if v not in backends.ALL_MODELS:
+        name = v.split("@")[0]
+        if name not in backends.ALL_MODELS:
             raise ValueError(f"unknown model {v!r} (one of {list(backends.ALL_MODELS)})")
         if v not in present:
             hint = (
                 "the C++ runtime is not found: build it (cd cpp && tools/build.sh native, or scripts/install_server.sh) "
                 "or set DONGLAOTTS_CPP"
-                if v.startswith("gguf-") and backends.cpp_files() is None
+                if name.startswith("gguf-") and backends.cpp_files() is None
                 else "download it with donglaotts download"
             )
             raise ValueError(f"model {v!r} is not available from {weights!r} (found: {present}); {hint}")
     api_key = api_key or os.environ.get("DONGLAOTTS_API_KEY") or None
-    engine = Engine(weights, variants, device, Path(voices_dir), preload, remote)
+    engine = Engine(weights, variants, device, Path(voices_dir), preload, remote, sources)
     app = FastAPI(title="DongLao-TTS", version=__version__, docs_url="/docs", redoc_url=None)
     app.state.engine = engine
     try:
@@ -448,11 +462,11 @@ def create_app(
         from donglaotts.utils.config import load_config
 
         cfgs = {}
-        for v in backends.available(weights, remote):
+        for v, (release, _, name) in sources.items():
             try:
                 c = load_config(
-                    pytorch_dir(weights) / ("teacher" if v == "teacher" else "student") / "config.yaml",
-                    assets_dir=pytorch_dir(weights),
+                    pytorch_dir(release) / ("teacher" if name == "teacher" else "student") / "config.yaml",
+                    assets_dir=pytorch_dir(release),
                 )
                 temp, cfg_, eos = c.default_temperature, c.default_cfg_coef, c.default_eos_threshold
             except FileNotFoundError:  # no PyTorch part on disk: the documented defaults
@@ -461,9 +475,9 @@ def create_app(
                 "enabled": v in variants,
                 "loaded": v in engine._models,
                 "label": labels[v],
-                "recommended": v == backends.RECOMMENDED,
+                "recommended": name == backends.RECOMMENDED,
                 "temperature": temp,
-                "cfg": cfg_ if v in VARIANTS else None,
+                "cfg": cfg_ if name in VARIANTS else None,
                 "eos_threshold": eos,
             }
         return {

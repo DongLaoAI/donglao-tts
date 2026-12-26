@@ -28,6 +28,7 @@ voice = tts.load_voice("bich-tinh")                    # built-in voice, or tts.
 tts.synthesize("Xin chào các bạn. Let's start the meeting at nine.", voice).save("hello.wav")
 ```
 
+{{partial:samples}}
 ## Tạo voice prompt
 
 Dùng 3 đến 30 giây giọng nói sạch của một người đã đồng ý. 5 giây đầu (cắt ở chỗ ngắt) làm prompt; cả đoạn dùng để tính speaker embedding.

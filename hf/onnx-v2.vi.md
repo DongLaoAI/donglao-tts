@@ -30,6 +30,7 @@ wav, info = tts.synthesize("Xin chào các bạn. Let's start the meeting at nin
 tts.save("hello.wav", wav)
 ```
 
+{{partial:samples}}
 ## Tạo voice prompt
 
 Dùng 3 đến 30 giây giọng nói sạch của một người đã đồng ý. 5 giây đầu (cắt ở chỗ ngắt) làm prompt; cả đoạn dùng để tính speaker embedding.
