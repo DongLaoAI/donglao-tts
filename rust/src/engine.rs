@@ -139,7 +139,7 @@ impl Engine {
             eos_threshold: g.f32("donglaotts.eos_threshold")?,
             eos_countdown: u("eos_countdown")?.min(2), // later frames are decoder noise
             max_seconds: g.f32("donglaotts.max_sec")?,
-            seed: if g.meta.contains_key("donglaotts.speaker_dim") { 42 } else { 0 },
+            seed: 0,
             chunk_frames: 4,
         };
         let lm = Lm::load(&g, CONTEXT)?;
@@ -178,7 +178,7 @@ impl Engine {
         self.lm.check_voice(&r.voice.0)?;
         let voice = &r.voice.0[..r.voice.frames().min(self.max_voice + speaker_rows) * LATENT];
         // v2: the speaker rows of the voice are one token
-        let prompt = 1 + voice.len() / LATENT + usize::from(speaker_rows > 0) - speaker_rows + r.tokens.len() + 1;
+        let prompt = 1 + voice.len() / LATENT + usize::from(speaker_rows > 0) - speaker_rows + r.tokens.len() + 1 + self.lm.separators();
         if r.tokens.is_empty() || r.tokens.iter().any(|&t| t as usize >= self.lm.vocab) {
             return Err(Error::new("no phonemes, or an id outside the vocabulary"));
         }
@@ -220,6 +220,7 @@ impl Engine {
             let noise = u.rng.normal(u.std);
             segments.push(Segment {
                 rows: (x.len() - at) / self.lm.d,
+                prev: u.last.unwrap_or([0.0; LATENT]),
                 cache: &mut u.cache,
                 noise,
             });

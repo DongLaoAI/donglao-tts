@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- **New DongLao-TTS v2 architecture and weights**: learned separator tokens in the backbone prefix, and the previous latent frame as a token of its own in the flow head. PyTorch, ONNX, GGUF, C++, Rust and training (`configs/train/*_v2.yaml`) follow. Older v2 weights still load; the new weights need `donglaotts` 1.2.0 and `donglaotts-rs` 0.4.0.
+- Default temperature of the v2 student: 0.6. Default seed of v2: 0 (was 42), the same in every runtime.
+- On Seed-TTS-Eval (English, 1071 sentences, one seed): student WER 2.76 %, speaker similarity 0.568; teacher 2.51 %, 0.612.
+- Training: `optim.spk_lr_mult`, `head_prev_drop`, `head_prev_sigma_max`.
+- Security: without `--api-key` the server refuses unknown `Host` names (DNS rebinding; a reverse proxy behind a domain sets `--api-key` or `DONGLAOTTS_ALLOWED_HOSTS`); limits on the sample rate, decoded size and request size of uploads; the C++ runtime is no longer searched in the current folder; `HF_TOKEN` is not sent to another host on a redirect.
+
 ## 1.1.1
 - **v1 and v2 in one server**: `donglaotts serve` lists the models of both releases. `--weights` accepts a comma list (`weights/v2,DongLao/DongLao-TTS-v1`); without it the server takes v1 and adds `weights/v2` when that folder exists. Models of the first release keep their ids (`student`, `onnx`, ...), the others are `student@v2`, ...
 - DongLao-TTS v2 model cards: audio samples (`hf/samples_v2`).

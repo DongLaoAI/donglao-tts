@@ -13,7 +13,7 @@ from donglaottsv2.voice import SPEAKER_DIM, SPEAKER_ROWS, check_voice, pack_voic
 
 class OnnxTTSv2(OnnxTTS):
     speaker_voice = True
-    default_seed = 42
+    default_seed = 0
 
     def _head_feeds(self, voices: list[np.ndarray]) -> dict[str, np.ndarray]:
         rows = []

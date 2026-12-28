@@ -5,6 +5,7 @@ donglaotts serve [--weights weights/v1 | OWNER/DongLao-TTS-v1] [--variants stude
 """
 
 import io
+import ipaddress
 import json
 import logging
 import os
@@ -28,6 +29,7 @@ from donglaotts import __version__, audio_fx, superres
 from donglaotts import voices as presets_mod
 from donglaotts.inference import VARIANTS, DongLaoTTS, pytorch_dir
 from donglaotts.lexicon import Lexicon, get_lexicon, lexicon_path, set_lexicon
+from donglaotts.resample import MAX_RATE, MIN_RATE
 from donglaotts.serve import backends
 from donglaotts.serve.store import OutputStore
 from donglaotts.text import MAX_PAUSE_MS, PAUSE_MS, Phonemes, phonemize
@@ -232,11 +234,32 @@ class Engine:
 
 
 MAX_UPLOAD_SECONDS = 120  # a compressed file can decode to hours of audio: refuse before decoding
+MAX_UPLOAD_SAMPLES = 48_000_000  # frames x channels (120 s of 192 kHz stereo is 46 M)
+
+
+def _local_host(host: str) -> bool:
+    """A Host header that a foreign web page cannot forge by DNS rebinding: an IP address, a name without a dot
+    ("localhost", a LAN machine name), `*.localhost`, or a name listed in DONGLAOTTS_ALLOWED_HOSTS (comma list)."""
+    try:
+        name = (urlsplit(f"//{host}").hostname or "").rstrip(".")
+    except ValueError:
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        pass
+    allowed = {h.strip().lower() for h in os.environ.get("DONGLAOTTS_ALLOWED_HOSTS", "").split(",") if h.strip()}
+    return bool(name) and ("." not in name or name.endswith(".localhost") or name in allowed)
 
 
 def _decode_upload(data: bytes) -> tuple[np.ndarray, int]:
     try:
         meta = sf.info(io.BytesIO(data))
+        if not MIN_RATE <= meta.samplerate <= MAX_RATE:
+            raise HTTPException(400, f"reference sample rate must be {MIN_RATE}-{MAX_RATE} Hz")
+        if meta.frames * meta.channels > MAX_UPLOAD_SAMPLES:
+            raise HTTPException(413, "reference audio too large once decoded")
         if meta.frames > MAX_UPLOAD_SECONDS * meta.samplerate:
             raise HTTPException(413, f"reference audio longer than {MAX_UPLOAD_SECONDS} s")
         wav, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
@@ -305,7 +328,7 @@ def create_app(
         if api_key is None:
             return
         got = request.headers.get("authorization", "")
-        if not secrets.compare_digest(got, f"Bearer {api_key}"):
+        if not secrets.compare_digest(got.encode(), f"Bearer {api_key}".encode()):
             raise HTTPException(401, "missing or wrong API key (Authorization: Bearer <key>)")
 
     protected = [Depends(auth)]
@@ -314,6 +337,13 @@ def create_app(
     async def same_origin_only(request: Request, call_next):
         """A web page of another site must not be able to drive a local server (CSRF / DNS rebinding): requests that
         carry an Origin different from the Host they were sent to are refused. API clients (curl, SDKs) send no Origin."""
+        if api_key is None and not _local_host(request.headers.get("host", "")):  # DNS rebinding: Origin == Host there
+            return JSONResponse(
+                {"error": "unknown Host: set --api-key, or list the name in DONGLAOTTS_ALLOWED_HOSTS"}, status_code=403
+            )
+        length = request.headers.get("content-length", "")
+        if length.isdigit() and int(length) > (max_upload_mb + 1) * 2**20:
+            return JSONResponse({"error": f"request larger than {max_upload_mb} MB"}, status_code=413)
         origin = request.headers.get("origin")
         if origin and origin != "null" and urlsplit(origin).netloc != request.headers.get("host", ""):
             return JSONResponse({"error": "cross-origin request refused"}, status_code=403)

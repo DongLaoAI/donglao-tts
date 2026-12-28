@@ -53,12 +53,15 @@ def gguf_file(release: str | Path, precision: str) -> Path | None:
 
 
 def cpp_files() -> tuple[Path, Path] | None:
-    """(dtts_py.py, libdtts_c.so) of the C++ runtime. Searched in order: env DONGLAOTTS_CPP, the `cpp/` folder of a source checkout,
-    then `<DONGLAOTTS_HOME>/cpp` (default ~/.cache/donglaotts/cpp: where `scripts/install_server.sh` or a runtime archive puts it,
+    """(dtts_py.py, libdtts_c.so) of the C++ runtime. Searched in order: env DONGLAOTTS_CPP, the `cpp/` folder of a source checkout
+    (never the current folder or other parents: this code is imported and run), then `<DONGLAOTTS_HOME>/cpp` (default ~/.cache/donglaotts/cpp: where `scripts/install_server.sh` or a runtime archive puts it,
     so a plain `pip install` of the wheel can use GGUF too). Layout: `tools/dtts_py.py` + `build*/libdtts_c.so`."""
     home = Path(os.environ.get("DONGLAOTTS_HOME", "~/.cache/donglaotts")).expanduser()
     roots = [Path(os.environ["DONGLAOTTS_CPP"])] if os.environ.get("DONGLAOTTS_CPP") else []
-    roots += [p / "cpp" for p in Path(__file__).resolve().parents] + [Path("cpp"), home / "cpp"]
+    repo = Path(__file__).resolve().parents[3]  # <repo>/src/donglaotts/serve/backends.py
+    if (repo / "pyproject.toml").is_file() and (repo / "src" / "donglaotts").is_dir():
+        roots.append(repo / "cpp")
+    roots.append(home / "cpp")
     for r in roots:
         py = r / "tools" / "dtts_py.py"
         if not py.exists():
@@ -206,7 +209,7 @@ class GgufEngine:
         self.sample_rate = self.tts.sample_rate
         self._enc_dir = onnx_dir(release)
         self.speaker_voice = getattr(self.tts, "speaker_dim", 0) > 0
-        self.default_seed = 42 if self.speaker_voice else 0
+        self.default_seed = 0
         self._enc = None
         self._lock = threading.Lock()
 

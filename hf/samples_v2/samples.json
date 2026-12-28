@@ -11,7 +11,8 @@
      "text": "Ngân hàng đã gửi mã xác thực đến số điện thoại của quý khách, vui lòng không chia sẻ mã này cho bất kỳ ai.",
      "wer": 0.0,
      "asr": "Ngân hàng đã gửi mã xác thực đến số điện thoại của quý khách. Vui lòng không chia sẻ mã này cho bất kỳ ai.",
-     "seed": 42
+     "seed": 0,
+     "temperature": 0.6
     }
    ]
   }
@@ -28,7 +29,8 @@
      "text": "The quarterly report shows steady growth, and the team is confident about the next product launch.",
      "wer": 0.0,
      "asr": "The quarterly report shows steady growth, and the team is confident about the next product launch.",
-     "seed": 42
+     "seed": 0,
+     "temperature": 0.6
     }
    ]
   }
@@ -45,7 +47,8 @@
      "text": "Chào các bạn, hôm nay mình sẽ hướng dẫn cách đăng ký tài khoản, first you need to download the app from the store.",
      "wer": 0.0,
      "asr": "Chào các bạn. Hôm nay mình sẽ hướng dẫn cách đăng ký tài khoản. First you need to download the app from the store.",
-     "seed": 42
+     "seed": 0,
+     "temperature": 0.6
     }
    ]
   }

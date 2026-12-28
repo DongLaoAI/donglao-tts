@@ -675,8 +675,15 @@ def main(
     np.savez(
         out / "decoder_alpha.npz", **{k: v.numpy() for k, v in sdec_m.state_dict().items() if k.endswith(".alpha")}
     )
+    v5: dict[str, np.ndarray] = {}  # v2 with prev_latent: what the GGUF converter needs by name (weights are [out, in])
+    if getattr(fl, "separators", False):
+        fusion = fl.flow_net.prev_fusion
+        named = dict(spk_end=fl.spk_end_emb, voice_end=fl.voice_end_emb, text_end=fl.text_end_emb)
+        named.update({f"prev_{n}": getattr(fusion, f"{n}_proj").weight for n in ("q", "kv", "out")})
+        v5 = {k: v.detach().numpy().astype(np.float32) for k, v in named.items()}
     np.savez(
         out / "constants.npz",
+        **v5,
         bos_emb=fl.bos_emb.detach().numpy().astype(np.float32),
         rope_cos=cos_t.numpy(),
         rope_sin=sin_t.numpy(),
@@ -706,9 +713,11 @@ def main(
         source=dict(variant=variant, opset=OPSET),
         parity=errs,
     )
+    if v5:
+        cfg["prev_latent"] = True
     if speaker_dim:
         cfg.update(v2.export_speaker(weights, out, external, tol))
-        cfg["defaults"]["seed"] = 42
+        cfg["defaults"]["seed"] = 0
     (out / "config.json").write_text(json.dumps(cfg, indent=2))
 
     print(f"DONE in {time.time() - t0:.0f}s -> {out}")

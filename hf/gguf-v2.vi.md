@@ -20,7 +20,7 @@ base_model_relation: quantized
 ## Bắt đầu nhanh
 
 ```bash
-pip install "donglaotts[rust]"          # donglaotts-rs 0.3.0 or newer
+pip install "donglaotts[rust]"          # donglaotts-rs 0.4.0 or newer
 ```
 ```python
 from donglaotts_rs import RustTTS

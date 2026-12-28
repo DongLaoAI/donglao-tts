@@ -23,7 +23,7 @@ MAX_SPEAKER_SEC = 30.0  # the speaker embedding reads the whole reference clip, 
 
 class DongLaoTTSv2(DongLaoTTS):
     speaker_voice = True
-    default_seed = 42
+    default_seed = 0
 
     def __init__(self, flow_lm, codec, config, device, speaker_encoder: FbankECAPAStudent | None = None):
         super().__init__(flow_lm, codec, config, device)

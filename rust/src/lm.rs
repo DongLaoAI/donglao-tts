@@ -53,6 +53,64 @@ struct Speaker {
     token: Matrix,
     blocks: Vec<Matrix>,
     last: Matrix,
+    prev: Option<PrevLatent>,
+}
+
+/// v2 since 1.2.0: separator tokens close the parts of the prompt, and the flow head reads the previous frame as a token of
+/// its own (one self-attention layer over [condition, previous frame, noisy frame]).
+struct PrevLatent {
+    spk_end: Vec<f32>,
+    voice_end: Vec<f32>,
+    text_end: Vec<f32>,
+    cond: Matrix,
+    norm: Norm,
+    q: Matrix,
+    kv: Matrix,
+    out: Matrix,
+}
+const FUSION_HEADS: usize = 8;
+
+impl PrevLatent {
+    /// Updates the noisy-frame tokens `h` `[n, d]` in place; `y` `[n, d]` is the condition, `prev` `[n, LATENT]`.
+    fn fuse(&self, y: &[f32], prev: &[f32], h: &mut [f32], pool: &Pool) {
+        let d = self.norm.gain.len();
+        let (n, dim) = (h.len() / d, d / FUSION_HEADS);
+        let mut cond = vec![0.0; n * d];
+        self.cond.apply(prev, &mut cond, pool);
+        let mut tokens = Vec::with_capacity(n * 3 * d);
+        for i in 0..n {
+            for part in [y, &cond[..], &h[..]] {
+                tokens.extend_from_slice(&part[i * d..][..d]);
+            }
+        }
+        let mut normed = vec![0.0; tokens.len()];
+        self.norm.apply(&tokens, &mut normed, 1e-6);
+        let noisy: Vec<f32> = normed.chunks_exact(3 * d).flat_map(|t| t[2 * d..].iter().copied()).collect();
+        let (mut q, mut kv) = (vec![0.0; n * d], vec![0.0; n * 3 * 2 * d]);
+        self.q.apply(&noisy, &mut q, pool);
+        self.kv.apply(&normed, &mut kv, pool);
+        let mut out = vec![0.0; n * d];
+        for ((q, kv), out) in q.chunks_exact(d).zip(kv.chunks_exact(6 * d)).zip(out.chunks_exact_mut(d)) {
+            for head in 0..FUSION_HEADS {
+                let at = head * dim;
+                let mut score = [0.0f32; 3];
+                for (t, s) in score.iter_mut().enumerate() {
+                    let k = &kv[t * 2 * d + at..][..dim];
+                    *s = q[at..at + dim].iter().zip(k).map(|(a, b)| a * b).sum::<f32>() / (dim as f32).sqrt();
+                }
+                let max = score.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                score.iter_mut().for_each(|s| *s = (*s - max).exp());
+                let sum: f32 = score.iter().sum();
+                for (t, s) in score.iter().enumerate() {
+                    let v = &kv[t * 2 * d + d + at..][..dim];
+                    out[at..at + dim].iter_mut().zip(v).for_each(|(o, v)| *o += s / sum * v);
+                }
+            }
+        }
+        let mut projected = vec![0.0; n * d];
+        self.out.apply(&out, &mut projected, pool);
+        add(h, &projected);
+    }
 }
 
 pub struct Lm {
@@ -97,6 +155,8 @@ pub struct Segment<'a> {
     pub cache: &'a mut Cache,
     pub rows: usize,
     pub noise: [f32; LATENT],
+    /// The frame generated before this one; zeros for the first frame.
+    pub prev: [f32; LATENT],
 }
 
 #[derive(Clone, Copy)]
@@ -159,6 +219,19 @@ impl Lm {
                         .map(|i| m(&format!("head.blk.{i}.spk"), 3 * d, dim))
                         .collect::<Result<_>>()?,
                     last: m("head.final.spk", 2 * d, dim)?,
+                    prev: match g.meta.contains_key("donglaotts.prev_latent") {
+                        false => None,
+                        true => Some(PrevLatent {
+                            spk_end: g.values("sep.spk_end", d)?,
+                            voice_end: g.values("sep.voice_end", d)?,
+                            text_end: g.values("sep.text_end", d)?,
+                            cond: mb("head.prev.cond", d, LATENT)?,
+                            norm: Norm::load(g, "head.prev.ln", d)?,
+                            q: m("head.prev.q", d, d)?,
+                            kv: m("head.prev.kv", 2 * d, d)?,
+                            out: m("head.prev.out", d, d)?,
+                        }),
+                    },
                 })
             }
         };
@@ -206,6 +279,14 @@ impl Lm {
         self.speaker.as_ref().map_or(0, |s| s.dim / LATENT)
     }
 
+    /// Separator tokens in the prompt of a voice with text (0 for models without them).
+    pub fn separators(&self) -> usize {
+        match &self.speaker {
+            Some(Speaker { prev: Some(_), .. }) => 3,
+            _ => 0,
+        }
+    }
+
     /// Fails unless `voice` fits the model: a v2 voice starts with a speaker embedding of unit length.
     pub fn check_voice(&self, voice: &[f32]) -> Result<()> {
         let Some(s) = &self.speaker else { return Ok(()) };
@@ -223,11 +304,15 @@ impl Lm {
     pub fn prompt(&self, cache: &mut Cache, tokens: &[u32], voice: &[f32], pool: &Pool) -> Vec<f32> {
         let mut x = self.bos.clone();
         let mut voice = voice;
+        let sep = self.speaker.as_ref().and_then(|s| s.prev.as_ref());
         if let Some(s) = &self.speaker {
             let (embedding, latents) = voice.split_at(s.dim);
             voice = latents;
             x.resize(2 * self.d, 0.0);
             s.token.apply(embedding, &mut x[self.d..], pool);
+            if let Some(sep) = sep {
+                x.extend_from_slice(&sep.spk_end);
+            }
             cache.modulation = vec![0.0; (s.blocks.len() * 3 + 2) * self.d];
             let mut at = 0;
             for matrix in s.blocks.iter().chain([&s.last]) {
@@ -239,9 +324,17 @@ impl Lm {
             let at = x.len();
             x.resize(at + voice.len() / LATENT * self.d, 0.0);
             self.voice_proj.apply(voice, &mut x[at..], pool);
+            if let Some(sep) = sep {
+                x.extend_from_slice(&sep.voice_end);
+            }
         }
         for &t in tokens {
             x.extend_from_slice(&self.embeddings[t as usize * self.d..][..self.d]);
+        }
+        if let Some(sep) = sep {
+            if !tokens.is_empty() {
+                x.extend_from_slice(&sep.text_end);
+            }
         }
         self.push_latent(&self.bos_latent, &mut x, pool);
         x
@@ -346,6 +439,14 @@ impl Lm {
         let noise: Vec<f32> = segments.iter().flat_map(|s| s.noise).collect();
         let (mut h, mut u, mut w) = (vec![0.0; n * d], vec![0.0; n * d], vec![0.0; n * d]);
         self.noise_in.apply(&noise, &mut h, pool);
+        if let Some(fusion) = self.speaker.as_ref().and_then(|s| s.prev.as_ref()) {
+            // `y` is already through SiLU: the fusion reads the condition before it
+            let mut cond = vec![0.0; n * d];
+            self.cond.apply(&z, &mut cond, pool);
+            cond.chunks_exact_mut(d).for_each(|y| add(y, &self.time_cond));
+            let prev: Vec<f32> = segments.iter().flat_map(|s| s.prev).collect();
+            fusion.fuse(&cond, &prev, &mut h, pool);
+        }
         let mut mods = vec![0.0; n * 3 * d];
         let modulate = |u: &mut [f32], m: &[f32]| {
             let (shift, scale) = m[..2 * d].split_at(d);

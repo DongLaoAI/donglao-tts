@@ -81,6 +81,7 @@ Weights::Weights(const std::string& path, bool use_mmap) {
     h.max_voice_prompt_frames = kv_u32(g_, "donglaotts.max_voice_prompt_frames");
     h.eos_countdown = kv_u32(g_, "donglaotts.eos_countdown");
     if (gguf_find_key(g_, "donglaotts.speaker_dim") >= 0) h.speaker_dim = kv_u32(g_, "donglaotts.speaker_dim");  // v2
+    if (gguf_find_key(g_, "donglaotts.prev_latent") >= 0) h.prev_latent = kv_u32(g_, "donglaotts.prev_latent") != 0;
     h.frame_rate = kv_f32(g_, "donglaotts.frame_rate");
     h.temp = kv_f32(g_, "donglaotts.temp");
     h.eos_threshold = kv_f32(g_, "donglaotts.eos_threshold");

@@ -316,7 +316,14 @@ def build_optimizer(model: TrainableTTS, args: TrainArgs, device: torch.device, 
             else:
                 add(p)
     muon_params = {id(p) for ps in blocks.values() for p in ps}
-    rest = [p for p in model.parameters() if p.requires_grad and id(p) not in muon_params and id(p) not in no_decay_ids]
+    spk_params = []
+    if args.optim.spk_lr_mult != 1.0:
+        named = model.flow_lm.flow_net.named_parameters()
+        spk_params = [
+            p for n, p in named if n.startswith(("spk_mod.", "spk_final.")) and p.requires_grad and id(p) not in muon_params
+        ]
+    skip = muon_params | {id(p) for p in spk_params}
+    rest = [p for p in model.parameters() if p.requires_grad and id(p) not in skip and id(p) not in no_decay_ids]
     muon_scale = 1.0 if args.optim.muon_rms_match else args.optim.muon_lr / args.optim.lr
     # Decoupled decay multiplies by (1 - lr * wd) per step; at muon_lr the same wd would
     # decay muon_scale times faster, so rescale it to the AdamW per-step decay.
@@ -340,6 +347,15 @@ def build_optimizer(model: TrainableTTS, args: TrainArgs, device: torch.device, 
             "betas": args.optim.betas,
             "eps": args.optim.eps,
             "weight_decay": args.optim.weight_decay,
+        }
+    )
+    groups.append(
+        {
+            "params": spk_params,
+            "lr_scale": args.optim.spk_lr_mult,
+            "betas": args.optim.betas,
+            "eps": args.optim.eps,
+            "weight_decay": 0.0,
         }
     )
     groups.append(

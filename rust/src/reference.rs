@@ -77,7 +77,12 @@ fn model_matches_onnx() {
                 lm.push_latent(&latents[c][(t - 1) * LATENT..t * LATENT], &mut x, &pool);
             }
             let noise = noise[c][t * LATENT..][..LATENT].try_into().unwrap();
+            let mut prev = [0.0; LATENT];
+            if t > 0 {
+                prev.copy_from_slice(&latents[c][(t - 1) * LATENT..t * LATENT]);
+            }
             segments.push(Segment {
+                prev,
                 cache,
                 rows: (x.len() - at) / lm.d,
                 noise,

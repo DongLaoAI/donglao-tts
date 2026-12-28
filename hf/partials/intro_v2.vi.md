@@ -12,7 +12,7 @@ Trên benchmark Seed-TTS-Eval tiếng Anh, v2 có **độ giống giọng tốt 
 |---|---|---|
 | Mảng giọng | `[frames, 64]` | `[4 + frames, 64]`: speaker embedding, sau đó là latent của prompt |
 | Đoạn tham chiếu | 5 giây đầu | prompt lấy từ 5 giây đầu, speaker embedding lấy từ cả đoạn (tối đa 30 giây) |
-| Temperature / seed mặc định | 0.5 (student) / ngẫu nhiên | 0.5 / 42 |
+| Temperature / seed mặc định | 0.5 (student) / ngẫu nhiên | 0.6 / 0 |
 
 File giọng lưu bằng v1 không dùng được với v2: hãy mã hóa lại bản ghi âm. Id giọng có sẵn dùng được cho cả hai.
-Cần `donglaotts` 1.1.0 trở lên.
+Cần `donglaotts` 1.2.0 trở lên.

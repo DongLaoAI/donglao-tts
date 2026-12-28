@@ -58,6 +58,17 @@ def _ssl_context() -> ssl.SSLContext | None:
     return context
 
 
+class _Redirect(urllib.request.HTTPRedirectHandler):
+    """urllib keeps `Authorization` across redirects: drop it when the redirect leaves the host (Hub -> CDN)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        old, to = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new is not None and (old.scheme, old.netloc) != (to.scheme, to.netloc):
+            new.remove_header("Authorization")
+        return new
+
+
 def _open(url: str, headers: dict[str, str] | None = None, retries: int = 4):
     h = {"User-Agent": "donglaotts"}
     token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
@@ -66,7 +77,8 @@ def _open(url: str, headers: dict[str, str] | None = None, retries: int = 4):
     h.update(headers or {})
     for attempt in range(retries):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60, context=_ssl_context())
+            opener = urllib.request.build_opener(_Redirect, urllib.request.HTTPSHandler(context=_ssl_context()))
+            return opener.open(urllib.request.Request(url, headers=h), timeout=60)
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404) or attempt == retries - 1:
                 raise

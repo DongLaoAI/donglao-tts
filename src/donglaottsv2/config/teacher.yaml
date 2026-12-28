@@ -19,6 +19,7 @@ flow_lm:
     depth: 6
     dim: 512
     speaker_dim: 256
+    prev_latent: true       # separator tokens + previous latent frame as a token in the flow head
   transformer:
     d_model: 512
     hidden_scale: 4

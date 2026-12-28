@@ -1,4 +1,5 @@
-# v2 = v1 + a speaker embedding (flow head AdaLN and one backbone prefix token). Extra data step: `donglaotts speaker-emb`.
+# v2 = v1 + a speaker embedding (flow head AdaLN and one backbone prefix token), separator tokens in the prefix and the
+# previous latent frame as a token in the flow head. Extra data step: `donglaotts speaker-emb`.
 # DongLao-TTS v2 TEACHER (24 layers, d_model 512). The recipe of the released checkpoint (400k steps, effective batch 64).
 #   donglaotts train configs/train/teacher_v2.yaml          # re-running the same command resumes from the latest checkpoint
 # Data: `donglaotts align` -> `donglaotts pack` -> `donglaotts phonemize` (docs/DATA.md) writes data/my/*.
@@ -28,12 +29,15 @@ flow_batch_multiplier: 4            # flow-loss samples per backbone position
 eos_loss_weight: 0.1
 text_dropout: 0.2                   # classifier-free-guidance dropout
 voice_dropout: 0.2
+head_prev_drop: 0.15                # previous frame of the flow head: replaced by zeros this often ...
+head_prev_sigma_max: 0.5            # ... otherwise mixed with noise s ~ U(0, this)
 stats_ema_steps: 0
 
 optim:
   type: muon
   lr: 2.0e-4
   muon_lr: 0.005
+  spk_lr_mult: 5.0                  # the speaker layers of the flow head start at zero
   weight_decay: 0.1
   betas: [0.9, 0.95]
   max_norm: 1.0
@@ -44,8 +48,8 @@ ema_decay: 0.999
 compile: true
 
 # Effective batch = batch_size x grad_accum_steps x GPUs = 64 rows. 16 x 4 fits one 24-32 GB GPU.
-batch_size: 16
-grad_accum_steps: 4
+batch_size: 32
+grad_accum_steps: 2
 max_steps: 400000
 
 log_freq: 200

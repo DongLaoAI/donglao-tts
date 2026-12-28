@@ -95,6 +95,10 @@ def convert(models: Path, out_path: Path, types: dict[str, str], overrides: list
     mm = sorted((k for k in lm if k.startswith("onnx::MatMul_")), key=lambda k: int(k.split("_")[1]))
     spk_layers = [lm[k] for k in mm if spk_dim and lm[k].shape[0] == spk_dim]  # head blocks in order, then the final layer
     mm = [k for k in mm if not (spk_dim and lm[k].shape[0] == spk_dim)]
+    prev = cfg.get("prev_latent", False)  # v2 with separator tokens and the previous-frame fusion of the head
+    if prev:  # the fusion projections have the shape of backbone matrices: told apart by value
+        fusion = [consts[f"prev_{n}"].T for n in ("q", "kv", "out")]
+        mm = [k for k in mm if not any(lm[k].shape == f.shape and np.array_equal(lm[k], f) for f in fusion)]
     assert len(mm) == 1 + 4 * L, len(mm)
     o.add("in_proj.weight", lm[mm[0]].T)
     o.add("audio_cond", lm["audio_cond"].reshape(d))
@@ -143,6 +147,17 @@ def convert(models: Path, out_path: Path, types: dict[str, str], overrides: list
         for i, m in enumerate(spk_layers[:-1]):
             o.add(f"head.blk.{i}.spk.weight", m.T, "head")
         o.add("head.final.spk.weight", spk_layers[-1].T, "head")
+    if prev:
+        for name in ("spk_end", "voice_end", "text_end"):
+            o.add(f"sep.{name}", consts[name])
+        f = h + "prev_fusion."
+        o.add("head.prev.cond.weight", lm[f + "cond_proj.weight"], "head")
+        o.add("head.prev.cond.bias", lm[f + "cond_proj.bias"])
+        o.add("head.prev.ln.weight", lm[f + "norm.weight"])
+        o.add("head.prev.ln.bias", lm[f + "norm.bias"])
+        for name in ("q", "kv", "out"):
+            o.add(f"head.prev.{name}.weight", consts[f"prev_{name}"], "head")
+        o.w.add_uint32("donglaotts.prev_latent", 1)
     o.add("head.final.ada.weight", lm[h + "final_layer.adaLN_modulation.1.weight"], "head")
     o.add("head.final.ada.bias", lm[h + "final_layer.adaLN_modulation.1.bias"])
     o.add("head.final.linear.weight", lm[h + "final_layer.linear.weight"])
