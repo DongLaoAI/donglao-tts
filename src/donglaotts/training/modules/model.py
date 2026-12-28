@@ -94,6 +94,11 @@ class TrainableTTS(nn.Module):
         C = latents.shape[-1]
         if update_stats and self.training:
             self._update_latent_stats(latents, mask)
+        prev_dim = getattr(fl.flow_net, "prev_dim", 0)
+        if prev_dim:
+            # One invalid frame after the longest row: without it that row has no position for its end-of-speech label.
+            latents = F.pad(latents, (0, 0, 0, 1))
+            mask = F.pad(mask, (0, 1))
         normalized_latents = (latents - fl.emb_mean) / fl.emb_std
 
         inputs = (normalized_latents, text_tokens, voice_latents, num_voice_prompt_frames)
@@ -133,13 +138,21 @@ class TrainableTTS(nn.Module):
         mask_flat = mask.unsqueeze(0).expand(fbm, -1, -1).reshape(-1)
         sel_z = z_flat[mask_flat]
         sel_target = target_flat[mask_flat]
-        head = partial(fl.flow_net, sel_z)
+        head_kw: dict = {}
+        if prev_dim:
+            prev = torch.cat([torch.zeros_like(normalized_latents[:, :1]), normalized_latents[:, :-1]], dim=1)
+            has = torch.ones_like(mask)
+            has[:, 0] = False
+            sel_prev = prev.unsqueeze(0).expand(fbm, -1, -1, -1).reshape(-1, C)[mask_flat]
+            sel_has = has.unsqueeze(0).expand(fbm, -1, -1).reshape(-1)[mask_flat]
+            head_kw["prev"] = self.augment_prev(sel_prev, sel_has)
         if speaker is not None:
             # Same dropout draw as the backbone prefix: a row without a voice prompt has no speaker either.
             spk = speaker.to(z.dtype) * keep_voice[0].to(z.device, z.dtype)[:, None]
             spk_flat = spk[:, None, :].expand(-1, z.shape[1], -1)
             spk_flat = spk_flat.unsqueeze(0).expand(fbm, -1, -1, -1).reshape(-1, spk.shape[-1])
-            head = partial(fl.flow_net, sel_z, spk=spk_flat[mask_flat])
+            head_kw["spk"] = spk_flat[mask_flat]
+        head = partial(fl.flow_net, sel_z, **head_kw)
         noise = torch.randn_like(sel_target)
         flow_loss, metrics, _ = self.flow.loss(head, noise, sel_target)
         flow_loss = flow_loss.mean()
@@ -150,6 +163,17 @@ class TrainableTTS(nn.Module):
         metrics = {k: v.detach() if torch.is_tensor(v) else v for k, v in metrics.items()}
         metrics.update(flow_loss=flow_loss.detach(), eos_loss=eos_loss.detach(), loss=loss.detach())
         return loss, metrics
+
+    def augment_prev(self, prev: torch.Tensor, has: torch.Tensor) -> torch.Tensor:
+        """The head's view of the previous frames [N, C]; frames without history are zeros, as at inference.
+
+        Training mixes in noise of a random strength and sometimes drops the frame: at inference the previous frame is the
+        model's own output, and the head must not learn to copy the clean training audio."""
+        if self.training:
+            level = torch.rand_like(prev[:, :1]) * self.args.head_prev_sigma_max
+            has = has & (torch.rand_like(prev[:, 0]) >= self.args.head_prev_drop)
+            prev = (1 - level.square()).sqrt() * prev + level * torch.randn_like(prev)
+        return torch.where(has[:, None], prev, torch.zeros_like(prev))
 
     @torch.no_grad()
     def teacher_z(

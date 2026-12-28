@@ -35,6 +35,8 @@ struct LM::Impl {
     const HParams& hp;
     ggml_tensor *speaker_proj = nullptr, *h_fspk_w = nullptr;  // v2 only
     std::vector<float> spk;                                      // speaker embedding of the current utterance (v2)
+    ggml_tensor *spk_end = nullptr, *voice_end = nullptr, *text_end = nullptr;  // prev_latent only, as the next lines
+    ggml_tensor *p_cond_w = nullptr, *p_cond_b = nullptr, *p_ln_w = nullptr, *p_ln_b = nullptr, *p_q = nullptr, *p_kv = nullptr, *p_out = nullptr;
     ggml_backend_t backend = nullptr;
     ggml_threadpool_t pool = nullptr;
     ggml_gallocr_t galloc = nullptr;       // one-frame steps (same graph every time)
@@ -67,6 +69,12 @@ struct LM::Impl {
             speaker_proj = w.get("speaker_proj.weight");
             h_fspk_w = w.get("head.final.spk.weight");
             spk.resize(hp.speaker_dim);
+        }
+        if (hp.prev_latent) {
+            spk_end = w.get("sep.spk_end"); voice_end = w.get("sep.voice_end"); text_end = w.get("sep.text_end");
+            p_cond_w = w.get("head.prev.cond.weight"); p_cond_b = w.get("head.prev.cond.bias");
+            p_ln_w = w.get("head.prev.ln.weight"); p_ln_b = w.get("head.prev.ln.bias");
+            p_q = w.get("head.prev.q.weight"); p_kv = w.get("head.prev.kv.weight"); p_out = w.get("head.prev.out.weight");
         }
         ggml_cpu_init();
         backend = ggml_backend_cpu_init();
@@ -122,7 +130,7 @@ struct LM::Impl {
         const int d = hp.d_model, H = hp.n_heads, D = hp.head_dim, L = hp.n_layers, ld = hp.latent_dim;
         const bool prefill = nt > 0 || nv > 0;
         const int n_spk = hp.speaker_dim ? 1 : 0;  // v2: one speaker token between bos and the prompt
-        const int n_prefix = prefill ? 1 + n_spk + nv + nt : 0;
+        const int n_prefix = prefill ? 1 + n_spk * (hp.prev_latent ? 3 : 1) + nv + hp.text_tokens(nt) : 0;  // v5: + separators
         const int T = n_prefix + 1;  // + the latent token
         const int n_kv = pos0 + T;
         if (n_kv > n_ctx) throw std::runtime_error("context window exceeded");
@@ -144,14 +152,18 @@ struct LM::Impl {
         if (prefill) {
             ggml_tensor* bos = ggml_reshape_2d(c, bos_before_voice, d, 1);
             ggml_tensor* pre = bos;
+            auto token = [&](ggml_tensor* e) { pre = ggml_concat(c, pre, ggml_reshape_2d(c, e, d, 1), 1); };
             if (t_spk) pre = ggml_concat(c, pre, ggml_mul_mat(c, speaker_proj, t_spk), 1);
+            if (t_spk && spk_end) token(spk_end);
             if (nv > 0) {
                 t_voice = ggml_new_tensor_2d(c, GGML_TYPE_F32, ld, nv); ggml_set_input(t_voice);
                 pre = ggml_concat(c, pre, ggml_mul_mat(c, voice_proj, t_voice), 1);
             }
+            if (t_spk && voice_end) token(voice_end);
             if (nt > 0) {
                 t_tok = ggml_new_tensor_1d(c, GGML_TYPE_I32, nt); ggml_set_input(t_tok);
                 pre = ggml_concat(c, pre, ggml_get_rows(c, tok_embd, t_tok), 1);
+                if (text_end) token(text_end);
             }
             x = ggml_concat(c, pre, x, 1);  // [d, T]
         }
@@ -192,8 +204,28 @@ struct LM::Impl {
         ggml_tensor* z = layer_norm(c, last, out_norm_w, out_norm_b, 1e-5f);  // [d, 1]
         ggml_tensor* eos = linear(c, ggml_reshape_2d(c, eos_w, d, 1), eos_b, z);  // [1, 1]
         // flow head, 1 LSD step: out = noise + v(0, 1, noise), the time condition is the constant head.tcond
-        ggml_tensor* y = ggml_silu(c, ggml_add(c, linear(c, h_cond_w, h_cond_b, z), h_tcond));
+        ggml_tensor* cnd = ggml_add(c, linear(c, h_cond_w, h_cond_b, z), h_tcond);
+        ggml_tensor* y = ggml_silu(c, cnd);
         ggml_tensor* hh = linear(c, h_in_w, h_in_b, t_noise);  // [d, 1]
+        ggml_tensor* t_prev = nullptr;
+        if (hp.prev_latent) {  // self-attention over [condition, previous frame, noisy frame]; only the noisy frame's output
+            t_prev = ggml_new_tensor_2d(c, GGML_TYPE_F32, ld, 1); ggml_set_input(t_prev);
+            const int HN = d / 8;  // the head fusion always has 8 heads
+            ggml_tensor* tok = ggml_concat(c, ggml_concat(c, cnd, linear(c, p_cond_w, p_cond_b, t_prev), 1), hh, 1);  // [d, 3]
+            tok = ggml_cont(c, layer_norm(c, tok, p_ln_w, p_ln_b, 1e-6f));
+            ggml_tensor* last_tok = ggml_view_2d(c, tok, d, 1, tok->nb[1], 2 * tok->nb[1]);
+            ggml_tensor* q = ggml_mul_mat(c, p_q, last_tok);  // [d, 1]
+            ggml_tensor* kv = ggml_mul_mat(c, p_kv, tok);     // [2d, 3]
+            const size_t es = ggml_element_size(kv);
+            ggml_tensor* k = ggml_cont(c, ggml_view_2d(c, kv, d, 3, kv->nb[1], 0));
+            ggml_tensor* v = ggml_cont(c, ggml_view_2d(c, kv, d, 3, kv->nb[1], d * es));
+            q = ggml_reshape_3d(c, q, HN, 1, 8);                                                        // [hd, 1, H]
+            k = ggml_cont(c, ggml_permute(c, ggml_reshape_3d(c, k, HN, 8, 3), 0, 2, 1, 3));             // [hd, 3, H]
+            v = ggml_cont(c, ggml_permute(c, ggml_reshape_3d(c, v, HN, 8, 3), 1, 2, 0, 3));             // [3, hd, H]
+            ggml_tensor* att = ggml_soft_max(c, ggml_scale(c, ggml_mul_mat(c, k, q), 1.0f / std::sqrt((float)HN)));  // [3, 1, H]
+            ggml_tensor* o = ggml_reshape_2d(c, ggml_cont(c, ggml_mul_mat(c, v, att)), d, 1);
+            hh = ggml_add(c, hh, ggml_mul_mat(c, p_out, o));
+        }
         const size_t fs = sizeof(float);
         for (int b = 0; b < hp.head_blocks; b++) {
             const HeadW& HW = heads[b];
@@ -229,6 +261,10 @@ struct LM::Impl {
         if (!ok_alloc) throw std::runtime_error("graph allocation failed");
         ggml_backend_tensor_set(t_latent, latent, 0, ld * sizeof(float));
         ggml_backend_tensor_set(t_noise, noise, 0, ld * sizeof(float));
+        if (t_prev) {  // the previous frame is the latent input; none before the first frame
+            const std::vector<float> zero(ld, 0.f);
+            ggml_backend_tensor_set(t_prev, prefill ? zero.data() : latent, 0, ld * sizeof(float));
+        }
         std::vector<int32_t> pos(T);
         for (int i = 0; i < T; i++) pos[i] = pos0 + i;
         ggml_backend_tensor_set(t_pos, pos.data(), 0, T * sizeof(int32_t));
@@ -264,7 +300,7 @@ void LM::prefill(const int32_t* tokens, int nt, const float* voice, int nv, cons
         nv -= hp.speaker_rows();
     }
     p_->run(0, tokens, nt, voice, nv, latent, noise, latent_out, eos_out);
-    pos_ = 1 + tokens_voice + nt + 1;
+    pos_ = 1 + tokens_voice + hp.text_tokens(nt) + 1;
 }
 void LM::step(const float* latent, const float* noise, float* latent_out, float* eos_out) {
     if (pos_ == 0) throw std::runtime_error("step before prefill");

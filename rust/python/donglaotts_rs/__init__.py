@@ -256,7 +256,7 @@ class RustTTS:
         return load_voice(voice, speaker=self.speaker_voice)
 
     def _seed(self, seed: int | None) -> int:
-        """v1: a different take on every call; v2: seed 42, as the other v2 runtimes."""
+        """v1: a different take on every call; v2: seed 0, as the other v2 runtimes."""
         if seed is not None:
             return seed
         return 42 if self.speaker_voice else random.getrandbits(32)

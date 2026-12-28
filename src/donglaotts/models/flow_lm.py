@@ -100,6 +100,10 @@ class FlowLMModel(nn.Module):
         weight = self.voice_proj_weight
         return F.linear(voice.to(weight.device, weight.dtype), weight)
 
+    def text_prefix(self, text: torch.Tensor) -> torch.Tensor:
+        """Backbone prefix [L, dim] of the embedded phonemes (v2 since 1.2.0 closes it with a separator)."""
+        return text
+
     def head_net(self, voices: list[torch.Tensor]) -> FlowNet:
         """The sampler head for a batch with these voices (v2 binds the speaker embeddings here)."""
         return self.flow_net
@@ -119,7 +123,12 @@ class FlowLMModel(nn.Module):
         if config.flow.speaker_dim:  # DongLao-TTS v2: a speaker embedding conditions the head and the prefix
             from donglaottsv2.model import SpeakerMLPAdaLN
 
-            flow_mlp = SpeakerMLPAdaLN(*head_args, speaker_dim=config.flow.speaker_dim, **head_kwargs)
+            flow_mlp = SpeakerMLPAdaLN(
+                *head_args,
+                speaker_dim=config.flow.speaker_dim,
+                prev_dim=latent_dim if config.flow.prev_latent else 0,
+                **head_kwargs,
+            )
             speaker = {"speaker_dim": config.flow.speaker_dim}
         else:
             flow_mlp = SimpleMLPAdaLN(*head_args, **head_kwargs)

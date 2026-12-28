@@ -11,6 +11,7 @@ import torch
 from donglaotts.models.sampling import generate
 from donglaotts.training.args import TrainArgs
 from donglaotts.training.modules.builders import build_flow_lm, load_model_config
+from donglaotts.training.modules.conditioner import build_sequences_with_conditions
 from donglaotts.training.modules.model import TrainableTTS
 from donglaotts.training.modules.samplers import LSD, lsd_decode
 from donglaottsv2.speaker_table import SpeakerTable, crop_plan
@@ -65,12 +66,33 @@ def test_training_sequences_match_inference(tmp_path):
     out = generate(fl, tokens, [voice], max_frames=6, temp=0.5, eos_threshold=1e9, noises=noises)[0]
     assert out.shape == (6, 64)
     z = model.backbone_z(fl, out[None], tokens, latents[None], None, cfg_dropout=False, speaker=speaker[None])
-    head = partial(fl.flow_net, z[0], spk=speaker[None].expand(6, -1))
+    prev = torch.cat([torch.zeros(1, 64), out[:-1]])  # the head reads the frame before (none for the first)
+    head = partial(fl.flow_net, z[0], spk=speaker[None].expand(6, -1), prev=prev)
     again = lsd_decode(head, torch.cat(noises), 1)
     assert float((again - out).abs().max()) < 1e-4
     other = split_voice(_voice(2))[0]
-    changed = lsd_decode(partial(fl.flow_net, z[0], spk=other[None].expand(6, -1)), torch.cat(noises), 1)
+    changed = lsd_decode(partial(fl.flow_net, z[0], spk=other[None].expand(6, -1), prev=prev), torch.cat(noises), 1)
     assert float((changed - out).abs().max()) > 1e-3  # the head does read the speaker
+
+
+@torch.no_grad()
+def test_prefix_has_separators(tmp_path):
+    model = _tiny(tmp_path)
+    fl = model.flow_lm
+    tokens, voice = torch.tensor([2, 3, 1]), _voice(1)
+    speaker, latents = split_voice(voice)
+    text = fl.text_prefix(fl.conditioner(tokens[None])[0])
+    infer = torch.cat([fl.bos_before_voice[0], fl.voice_prefix(voice), text])
+    assert infer.shape[0] == 1 + 2 + 7 + 1 + 3 + 1  # bos, speaker + end, voice + end, text + end
+    x, lengths, _ = build_sequences_with_conditions(
+        model.args, torch.zeros(1, 2, 64), [tokens], latents[None], False, fl, speaker=speaker[None]
+    )
+    assert int(lengths) == infer.shape[0]
+    torch.testing.assert_close(x[0, : int(lengths)], infer)
+    x, lengths, _ = build_sequences_with_conditions(
+        model.args, torch.zeros(1, 2, 64), [tokens], latents[None], False, fl, force_null=True, speaker=speaker[None]
+    )
+    assert int(lengths) == 1  # the CFG null branch is [bos] alone
 
 
 def test_forward_uses_speaker_and_requires_it(tmp_path):
@@ -84,6 +106,8 @@ def test_forward_uses_speaker_and_requires_it(tmp_path):
     fl = model.flow_lm
     assert float(fl.lm_speaker_proj.weight.grad.abs().sum()) > 0
     assert float(fl.flow_net.spk_final.weight.grad.abs().sum()) > 0
+    for p in (fl.spk_end_emb, fl.voice_end_emb, fl.text_end_emb, fl.flow_net.prev_fusion.cond_proj.weight):
+        assert float(p.grad.abs().sum()) > 0
     with pytest.raises(ValueError):
         model(latents, mask, tokens, prompt)
 

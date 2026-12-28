@@ -23,9 +23,13 @@ struct HParams {
     float frame_rate = 12.5f, temp = 0.7f, eos_threshold = -2.0f, max_sec = 20.f, fade_in_ms = 20.f, fade_out_ms = 40.f, rope_max_period = 10000.f;
     std::vector<std::string> vocab;
     std::vector<int> decoder_states;  // (channels, length) pairs
+    bool prev_latent = false;  // v2 since 1.2.0: separator tokens in the prefix, previous frame as a token in the flow head
     int speaker_rows() const { return speaker_dim / latent_dim; }
     // backbone positions a voice of nv rows takes (v2: the speaker rows become one token)
-    int voice_tokens(int nv) const { return speaker_dim ? nv - speaker_rows() + 1 : nv; }
+    // (with prev_latent also speaker_end and voice_end)
+    int voice_tokens(int nv) const { return speaker_dim ? nv - speaker_rows() + 1 + (prev_latent ? 2 : 0) : nv; }
+    // backbone positions of nt phonemes (with prev_latent also text_end)
+    int text_tokens(int nt) const { return nt + (prev_latent && nt > 0 ? 1 : 0); }
     // throws unless `voice` fits the model (v2: speaker embedding of unit norm in front of the prompt latents)
     void check_voice(const float* voice, int nv) const {
         if (!speaker_dim) return;

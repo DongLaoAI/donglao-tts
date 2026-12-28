@@ -59,6 +59,7 @@ class OptimArgs:
     muon_head: bool = False  # also put the sampler head's 2D weights under Muon
     muon_rms_match: bool = False  # scale updates to AdamW's RMS (then muon_lr should equal lr)
     muon_polar_steps: int = 6  # Polar Express iterations
+    spk_lr_mult: float = 1.0  # v2: learning-rate multiplier of the flow head's speaker layers (no weight decay when != 1)
 
 
 @dataclass
@@ -83,6 +84,10 @@ class TrainArgs:
     eos_loss_weight: float = 0.1
     text_dropout: float = 0.2  # CFG dropout of the text prefix (teacher; 0 for the student)
     voice_dropout: float = 0.2  # CFG dropout of the voice prefix
+    # v2 with flow.prev_latent: noise s ~ U(0, head_prev_sigma_max) mixed into the previous frame the flow head reads, and
+    # the chance of replacing it with zeros. At inference that frame is the model's own output, not clean audio.
+    head_prev_drop: float = 0.15
+    head_prev_sigma_max: float = 0.5
     stats_ema_steps: int = 0  # EMA of emb_mean/emb_std for this many first steps (0 = keep the loaded values)
     stats_ema_decay: float = 0.999
 

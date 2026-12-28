@@ -12,7 +12,7 @@ On the English Seed-TTS-Eval benchmark, v2 has **better speaker similarity than 
 |---|---|---|
 | Voice array | `[frames, 64]` | `[4 + frames, 64]`: speaker embedding, then prompt latents |
 | Reference clip | first 5 s | prompt from the first 5 s, speaker embedding from the whole clip (up to 30 s) |
-| Default temperature / seed | 0.5 (student) / random | 0.5 / 42 |
+| Default temperature / seed | 0.5 (student) / random | 0.6 / 0 |
 
 Voice files saved with v1 do not work with v2: encode the recording again. Built-in voice ids work with both.
-Needs `donglaotts` 1.1.0 or newer.
+Needs `donglaotts` 1.2.0 or newer.

@@ -31,6 +31,10 @@ def build_sequences_with_conditions(
     v2 (a model with `lm_speaker_proj`): one speaker token sits between the BOS and the voice latents and is kept or
     dropped together with them.
 
+    v2 with separators (a model with `spk_end_emb`):
+    [bos, speaker, speaker_end, voice, voice_end, text, text_end, bos latent, audio...]. Each separator goes with its
+    segment, so the null branch stays [bos].
+
     Fully tensorized (no per-row python ints): scatter-placement from
     tensor offsets, so the whole forward stays traceable and returns
     prefix lengths as a tensor. Padding sits after the audio, so with
@@ -80,10 +84,16 @@ def build_sequences_with_conditions(
     if proj is not None and speaker is None:
         raise ValueError("this model has a speaker token: the batch has no speaker embeddings (data.speaker_emb)")
     s_len_cpu = keep_voice_cpu.long() if proj is not None else torch.zeros(B, dtype=torch.long)
+    sep = getattr(fl, "separators", False)
+    if sep:
+        s_len_cpu = 2 * s_len_cpu  # speaker + speaker_end
+    v_sep_cpu = (v_len_cpu > 0).long() if sep else torch.zeros(B, dtype=torch.long)
+    t_sep_cpu = (t_len_cpu > 0).long() if sep else torch.zeros(B, dtype=torch.long)
 
-    prefix_lengths_cpu = 1 + s_len_cpu + v_len_cpu + t_len_cpu
+    prefix_lengths_cpu = 1 + s_len_cpu + v_len_cpu + v_sep_cpu + t_len_cpu + t_sep_cpu
     max_len = int((prefix_lengths_cpu + T_audio).max())
     v_len, t_len, s_len = v_len_cpu.to(device), t_len_cpu.to(device), s_len_cpu.to(device)
+    v_sep, t_sep = v_sep_cpu.to(device), t_sep_cpu.to(device)
     prefix_lengths = prefix_lengths_cpu.to(device)
     x = torch.zeros(B, max_len, audio_emb.shape[-1], device=device, dtype=dtype)
 
@@ -94,8 +104,8 @@ def build_sequences_with_conditions(
     vpos = 1 + s_len[:, None] + torch.arange(Tv, device=device)[None, :]
     vmask = torch.arange(Tv, device=device)[None, :] < v_len[:, None]
     x[rows[:, None].expand(-1, Tv)[vmask], vpos[vmask]] = voice_emb.to(dtype)[vmask]
-    # text: positions 1+s_len+v_len .. +t_len
-    tpos = 1 + s_len[:, None] + v_len[:, None] + torch.arange(Lmax, device=device)[None, :]
+    # text: the t_len positions after the voice (and voice_end)
+    tpos = 1 + s_len[:, None] + v_len[:, None] + v_sep[:, None] + torch.arange(Lmax, device=device)[None, :]
     tmask = torch.arange(Lmax, device=device)[None, :] < t_len[:, None]
     x[rows[:, None].expand(-1, Lmax)[tmask], tpos[tmask]] = text_emb[tmask]
     # Zero-weighted use of the text embeddings: keeps the text LUT in the
@@ -107,6 +117,14 @@ def build_sequences_with_conditions(
         kept = keep_voice_cpu.to(device)
         x[rows[kept], 1] = spk_emb[kept]
         x[:, 0] = x[:, 0] + 0.0 * spk_emb.sum()  # keeps the projection in the graph when every row dropped it
+    if sep:
+        kept = keep_voice_cpu.to(device)
+        x[rows[kept], 2] = fl.spk_end_emb.to(dtype)
+        has_v, has_t = v_sep.bool(), t_sep.bool()
+        x[rows[has_v], (1 + s_len + v_len)[has_v]] = fl.voice_end_emb.to(dtype)
+        x[rows[has_t], (1 + s_len + v_len + v_sep + t_len)[has_t]] = fl.text_end_emb.to(dtype)
+        unused = fl.spk_end_emb.sum() + fl.voice_end_emb.sum() + fl.text_end_emb.sum()
+        x[:, 0] = x[:, 0] + 0.0 * unused.to(dtype)  # in the graph even when every row dropped a segment
     # audio: positions prefix .. prefix+T_audio (always full)
     apos = prefix_lengths[:, None] + torch.arange(T_audio, device=device)[None, :]
     x[rows[:, None].expand(-1, T_audio).reshape(-1), apos.reshape(-1)] = audio_emb.reshape(-1, audio_emb.shape[-1])

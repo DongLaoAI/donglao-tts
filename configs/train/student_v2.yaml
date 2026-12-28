@@ -1,4 +1,5 @@
-# v2 = v1 + a speaker embedding (flow head AdaLN and one backbone prefix token). Extra data step: `donglaotts speaker-emb`.
+# v2 = v1 + a speaker embedding (flow head AdaLN and one backbone prefix token), separator tokens in the prefix and the
+# previous latent frame as a token in the flow head. Extra data step: `donglaotts speaker-emb`.
 # DongLao-TTS v2 STUDENT (6 layers): depth distillation from the teacher with classifier-free guidance baked in (200k steps).
 #   donglaotts train configs/train/student_v2.yaml
 # The student's backbone starts from the teacher's bottom+top layers and regresses onto the teacher's guided output
@@ -48,8 +49,8 @@ optim:
 ema_decay: 0.9999
 compile: true
 
-batch_size: 16
-grad_accum_steps: 4
+batch_size: 32
+grad_accum_steps: 2
 max_steps: 200000
 
 log_freq: 200

@@ -7,12 +7,16 @@ import math
 
 import numpy as np
 
+MIN_RATE, MAX_RATE = 100, 192_000  # the filter grows with the rate: a forged WAV header must not allocate gigabytes
+
 
 def resample(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
     """1-D signal at `sr_in` -> float32 signal at `sr_out`."""
     x = np.asarray(x, np.float32).reshape(-1)
     if int(sr_in) == int(sr_out) or len(x) == 0:
         return x
+    if not (MIN_RATE <= int(sr_in) <= MAX_RATE and MIN_RATE <= int(sr_out) <= MAX_RATE):
+        raise ValueError(f"sample rate must be {MIN_RATE}-{MAX_RATE} Hz, got {sr_in} -> {sr_out}")
     g = math.gcd(int(sr_in), int(sr_out))
     up, down = int(sr_out) // g, int(sr_in) // g
     half = 10 * max(up, down)

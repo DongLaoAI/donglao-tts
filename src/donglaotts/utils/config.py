@@ -18,6 +18,9 @@ class FlowConfig(StrictModel):
     dim: int
     depth: int
     speaker_dim: int = 0  # > 0: DongLao-TTS v2, a speaker embedding conditions the head (AdaLN) and the backbone prefix
+    # True: v2 since 1.2.0. Separator tokens close the speaker token, the voice prompt and the text, and the previous latent
+    # frame enters the flow head as a token of its own.
+    prev_latent: bool = False
 
 
 class FlowLMTransformerConfig(StrictModel):

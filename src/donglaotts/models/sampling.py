@@ -37,7 +37,7 @@ def generate_iter(
 
     rows = []
     for tokens, voice in zip(text_tokens, voice_latents, strict=True):
-        t_emb = fl.conditioner(tokens[None].to(device))[0]
+        t_emb = fl.text_prefix(fl.conditioner(tokens[None].to(device))[0])
         v_emb = fl.voice_prefix(voice.to(device))
         rows.append(torch.cat([fl.bos_before_voice[0], v_emb, t_emb], dim=0))
     widths = [r.shape[0] for r in rows]
@@ -83,7 +83,9 @@ def generate_iter(
         noise = temp**0.5 * torch.randn(B, fl.ldim, device=device, dtype=z.dtype)
         if noises is not None:
             noises.append(noise)
-        latent = lsd_decode(partial(head, z), noise, n_steps)
+        # v2 since 1.2.0: the head also reads the previous frame (none for the first one)
+        prev = {"prev": x_lat[:, 0].to(z.dtype)} if t and getattr(fl.flow_net, "prev_dim", 0) else {}
+        latent = lsd_decode(partial(head, z, **prev), noise, n_steps)
         eos_logit = fl.out_eos(z).squeeze(-1)
         if eos_trace is not None:
             eos_trace.append(eos_logit.float())

@@ -3,6 +3,9 @@
     prefix.onnx    same inputs as v1: `voice` is a v2 voice [1, 4 + Tv, 64] and the graph splits it
     lm_step*.onnx, lm_batch.onnx    one more input, `spk` [B, 256]
     speaker.onnx   (16 kHz wave [1, N]) -> speaker embedding [1, 256]
+
+With `flow.prev_latent` the prefix has separator tokens and the flow head reads the previous frame. That frame is the graphs'
+`latent` input (zeros while the KV cache is empty, when `latent` is the bos latent), so no further inputs are needed.
 """
 
 from __future__ import annotations
@@ -40,13 +43,20 @@ class PrefixEmbed(nn.Module):
         fl = self.fl
         token = fl.lm_speaker_proj(speaker_of(voice))[:, None, :]
         prompt = F.linear(voice[:, SPEAKER_ROWS:], fl.voice_proj_weight)
-        return torch.cat([fl.bos_before_voice, token, prompt, fl.conditioner(tokens)], dim=1)
+        text = fl.conditioner(tokens)
+        if not fl.separators:
+            return torch.cat([fl.bos_before_voice, token, prompt, text], dim=1)
+        spk_end, voice_end, text_end = (e.view(1, 1, -1) for e in (fl.spk_end_emb, fl.voice_end_emb, fl.text_end_emb))
+        return torch.cat([fl.bos_before_voice, token, spk_end, prompt, voice_end, text, text_end], dim=1)
 
 
 def _head(self, z: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
     head, spk = self.fl.flow_net, self._spk
-    y_act = F.silu(head.cond_embed(z) + self.tcond)
+    y = head.cond_embed(z) + self.tcond
+    y_act = F.silu(y)
     h = head.input_proj(noise)
+    if head.prev_fusion is not None:
+        h = head.prev_fusion(h, y, self._prev)
     for block, layer in zip(head.res_blocks, head.spk_mod):
         shift, scale, gate = (block.adaLN_modulation[1](y_act) + layer(spk)).chunk(3, dim=-1)
         h = h + gate * block.mlp(block.in_ln(h) * (1 + scale) + shift)
@@ -55,11 +65,16 @@ def _head(self, z: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
     return noise + final.linear(final.norm_final(h) * (1 + scale) + shift)
 
 
+def _after_first_frame(past_k: torch.Tensor) -> torch.Tensor:
+    """[B, 1]: 1 when the KV cache holds positions, 0 during the prefill (traced, so it works on an empty cache)."""
+    return torch.ones_like(past_k[:, 0, :, 0]).sum(dim=1, keepdim=True).clamp(max=1.0)
+
+
 class LMStep(v1.LMStep):
     head = _head
 
     def forward(self, prefix, latent, noise, spk, *past):
-        self._spk = spk
+        self._spk, self._prev = spk, latent * _after_first_frame(past[0])
         return super().forward(prefix, latent, noise, *past)
 
 
@@ -67,7 +82,7 @@ class LMStepFast(v1.LMStepFast):
     head = _head
 
     def forward(self, latent, noise, spk, cos, sin, *past):
-        self._spk = spk
+        self._spk, self._prev = spk, latent  # never the first frame
         return super().forward(latent, noise, cos, sin, *past)
 
 
@@ -75,7 +90,7 @@ class LMStepBatch(v1.LMStepBatch):
     head = _head
 
     def forward(self, prefix, latent, noise, spk, cos, sin, bias, *past):
-        self._spk = spk
+        self._spk, self._prev = spk, latent * _after_first_frame(past[0])
         return super().forward(prefix, latent, noise, cos, sin, bias, *past)
 
 

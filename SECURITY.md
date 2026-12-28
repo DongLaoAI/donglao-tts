@@ -34,6 +34,7 @@ Ngoài phạm vi: lỗi của thư viện bên thứ ba (hãy báo cho dự án 
 - Mặc định server chỉ nghe `127.0.0.1`. Nếu mở ra mạng (`--host 0.0.0.0`) thì **luôn đặt khóa API** và đặt sau HTTPS (reverse proxy).
 - Truyền khóa qua biến môi trường `DONGLAOTTS_API_KEY` thay vì `--api-key` (tham số dòng lệnh hiện trong danh sách tiến trình).
 - Server từ chối request chéo nguồn (header `Origin` khác `Host`); reverse proxy phải giữ nguyên header `Host`.
+- Khi không đặt `--api-key`, header `Host` phải là địa chỉ IP, tên không có dấu chấm (`localhost`) hoặc nằm trong `DONGLAOTTS_ALLOWED_HOSTS` (chống DNS rebinding).
 - Chỉ tải weight từ nguồn bạn tin cậy (repo Hugging Face chính thức của dự án).
 
 ---
@@ -72,4 +73,5 @@ Out of scope: bugs in third-party libraries (report them to those projects), use
 - The server listens on `127.0.0.1` by default. If you expose it (`--host 0.0.0.0`), **always set an API key** and put it behind HTTPS (reverse proxy).
 - Pass the key with the `DONGLAOTTS_API_KEY` environment variable rather than `--api-key` (command-line arguments show up in the process list).
 - The server refuses cross-origin requests (an `Origin` that differs from `Host`); a reverse proxy must keep the original `Host` header.
+- Without `--api-key` the `Host` header must be an IP address, a name without a dot (`localhost`) or a name listed in `DONGLAOTTS_ALLOWED_HOSTS` (against DNS rebinding).
 - Only download weights from sources you trust (the project's official Hugging Face repositories).
